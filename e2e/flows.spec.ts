@@ -52,6 +52,10 @@ test("F2 일정 투표 → 평일 날짜 선택 → 득표 현황", async ({
   await page.getByRole("link", { name: "일정", exact: true }).click();
   const day = page.getByRole("button", { name: /^9\s+\d+명$/ });
   await expect(day).toBeVisible();
+  // V9 서연은 관리자가 아니라서 삭제 버튼이 없다
+  await expect(
+    page.getByRole("button", { name: "삭제", exact: true }),
+  ).toHaveCount(0);
   await checkScreen("일정 투표");
   await day.click();
   await expect(
