@@ -12,9 +12,10 @@ npm run dev:local # 로컬 Supabase(`supabase start`)에 붙는 개발 서버. �
 npm run build     # TypeScript check + Vite production build
 npm run lint      # ESLint
 npm run preview   # Preview production build locally
+npm run check     # 포맷 → 린트 → 타입 → 시크릿 검사. 커밋 전 훅과 PR CI가 같은 검사를 돈다
 ```
 
-No test framework is configured. Do not run or reference `npm test`.
+테스트 도구는 에픽 #138에서 차례로 들어온다: DB(pgTAP) → 프론트(Vitest) → Edge Function(`deno test`) → 브라우저(Playwright). 들어온 도구는 `npm run check`와 CI에 붙인다.
 
 For Supabase Edge Functions (Deno runtime in `supabase/functions/`):
 
@@ -71,6 +72,27 @@ UI 작업 시 [`DESIGN.md`](DESIGN.md)를 참고한다. 컬러 토큰, 타이포
 - Component files: PascalCase (`ArticleCard.tsx`)
 - Utility/lib files: camelCase or kebab-case (`url-utils.ts`)
 
+## 작업 순서와 테스트
+
+1. **합격 기준을 먼저** — [`docs/acceptance.md`](docs/acceptance.md)나 이슈의 "합격 기준" 칸에서 이번 작업의 ID를 찾는다. 없으면 "무엇이 통과해야 끝인가"를 먼저 적고 확인받는다
+2. **실패하는 테스트를 먼저** — 테스트를 쓰고 실패하는 것을 확인한다. 처음부터 통과하는 테스트는 아무것도 지키지 않는다. 실패를 확인한 테스트 이름은 PR의 "구현 전에 실패한 테스트" 칸에 적는다
+3. 구현한다
+4. `npm run check`가 통과해야 커밋한다. 커밋 전 훅을 건너뛰지 않는다 (`--no-verify` 금지)
+
+테스트를 쓰지 않아도 되는 변경: 문구, 스타일, 문서만 바꾸는 변경. 이런 변경에 의미 없는 테스트를 지어내지 않는다. 그 영역의 테스트 도구가 아직 없으면 합격 기준과 손으로 확인한 방법을 PR에 적는다.
+
+- 테스트 이름에 합격 기준 ID를 붙인다 (예: `R3 멤버가 아니면 회고를 읽을 수 없다`)
+- 테스트를 지우거나 `skip`하거나 기대값을 느슨하게 바꿔 통과시키지 않는다. 기준을 바꿔야 하면 별도 PR로 올리고 이유를 적는다
+- 버그를 고칠 때는 그 버그를 재현하는 테스트부터 쓴다
+- 새 기능의 기준은 이슈의 "합격 기준" 칸에서 정하고, 병합할 때 `docs/acceptance.md`로 옮긴다
+
+## PR
+
+- PR 본문은 [PR 템플릿](.github/PULL_REQUEST_TEMPLATE.md)을 채운다 (`pr-new`)
+- 리뷰할 변경은 400줄 안팎으로 한다. 테스트, 잠금 파일, 순수 이동은 세지 않는다. 넘으면 나눈다
+- 위치 이동·이름 바꾸기와 내용 수정은 다른 PR로 올린다
+- 화면이 바뀌면 1280px·390px 스크린샷을 붙인다
+
 ## Commit Convention
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):
@@ -92,11 +114,11 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 | Claude Code           | Codex                                | 설명                                              |
 | --------------------- | ------------------------------------ | ------------------------------------------------- |
 | `/issue-start <번호>` | `$source-command-issue-start <번호>` | 이슈 정보 로드 + 브랜치 생성                      |
-| `/issue-new`          | `$source-command-issue-new`          | 현재 작업 기반으로 새 이슈 생성                   |
+| `/issue-new`          | `$source-command-issue-new`          | 이슈 템플릿(합격 기준 포함)으로 새 이슈 생성      |
 | `/checkpoint-init`    | `$source-command-checkpoint-init`    | 작업 계획 → `local/progress-issue-N.md` 생성      |
 | `/checkpoint-update`  | `$source-command-checkpoint-update`  | 커밋 완료 후 progress 파일 업데이트               |
 | `/commit`             | `$source-command-commit`             | 이슈 참조(`Closes #X`) 포함 커밋 가이드           |
-| `/pr-new`             | `$source-command-pr-new`             | PR 생성                                           |
+| `/pr-new`             | `$source-command-pr-new`             | PR 템플릿을 채워 PR 생성                          |
 | `/design-preview`     | `$source-command-design-preview`     | UI 변경 전 다양한 스타일 프리뷰를 `/dev/*`에 생성 |
 | `/galpi-reminder`     | `$galpi-reminder`                    | 회고 리마인더 톤과 체크리스트 확인                |
 
@@ -144,7 +166,6 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 ## Key Constraints
 
 - **Member-only app** — do not remove or weaken auth guards
-- **No test framework** — do not add test files or test scripts without being asked
 - **Supabase Edge Functions use Deno**, not Node.js — imports use URL syntax (`https://deno.land/...`), not npm packages
 - Do not add `console.log` statements to production code
 - UI language is **Korean** — keep user-facing strings in Korean
