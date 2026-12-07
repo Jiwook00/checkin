@@ -12,7 +12,8 @@ npm run dev:local # 로컬 Supabase(`supabase start`)에 붙는 개발 서버. �
 npm run build     # TypeScript check + Vite production build
 npm run lint      # ESLint
 npm run preview   # Preview production build locally
-npm run check     # 포맷 → 린트 → 타입 → 시크릿 검사. 커밋 전 훅과 PR CI가 같은 검사를 돈다
+npm test          # Vitest (src/**/*.test.ts, *.test.tsx)
+npm run check     # 포맷 → 린트 → 타입 → 시크릿 → Vitest. PR CI가 같은 검사를 돈다 (커밋 전 훅은 시크릿·포맷·린트)
 ```
 
 테스트 도구는 에픽 #138에서 차례로 들어온다: DB(pgTAP) → 프론트(Vitest) → Edge Function(`deno test`) → 브라우저(Playwright). 들어온 도구는 `npm run check`와 CI에 붙인다.
@@ -138,7 +139,7 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 
 ## 일정 투표 시스템 (VotePage)
 
-**관련 파일**: `src/components/VotePage.tsx`, `src/lib/vote.ts`, `src/types/index.ts`
+**관련 파일**: `src/components/VotePage.tsx`, `src/lib/vote.ts`, `src/lib/vote-tally.ts`, `src/types/index.ts`
 **전체 플로우 다이어그램**: [`docs/vote-flow.md`](docs/vote-flow.md)
 
 ### selected_dates 구조 — 주의
@@ -148,15 +149,11 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 - `date`: 일(day) 숫자. 월 정보 없음 — poll의 `year`/`month`로 맥락 파악
 - `hours`: 선택한 시(hour) 배열. 평일은 고정 1개, 주말은 복수 가능
 
-### 집계 로직 두 종류 — 혼동 주의
+### 집계 단위
 
-|            | `buildCalendarVotes`     | `computeVoteTally`                   |
-| ---------- | ------------------------ | ------------------------------------ |
-| 용도       | 캘린더 셀 색상/인원 표시 | 득표 현황 팝업                       |
-| 단위       | **날짜별**               | **주말: 날짜×시간별** / 평일: 날짜별 |
-| count 의미 | 그 날짜를 선택한 인원 수 | 그 날짜+시간대를 선택한 인원 수      |
+캘린더 칸과 득표 현황은 세는 단위가 달라 숫자가 다를 수 있다. 규칙은 [`docs/acceptance.md`](docs/acceptance.md#v-프론트-로직) V 항목이고, [`src/lib/vote-tally.test.tsx`](src/lib/vote-tally.test.tsx)가 지킨다.
 
-→ 캘린더의 "4일 5명"과 현황 팝업의 "4일 20:00 4명"이 다른 것은 정상.
+시간 그리드 날(주말, 오프라인은 모든 날)의 캘린더 숫자는 지금 "가장 많이 고른 시간대의 인원"이다. 여러 사람이 서로 다른 시간을 고른 경우의 기준은 아직 없다.
 
 ### 데이터 흐름
 
