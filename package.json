@@ -11,8 +11,9 @@
     "preview": "vite preview",
     "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore",
     "typecheck": "tsc -b",
+    "test": "vitest run",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm test",
     "prepare": "node .husky/install.mjs"
   },
   "dependencies": {
@@ -52,7 +53,8 @@
     "tailwindcss": "^4.2.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.0",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown",

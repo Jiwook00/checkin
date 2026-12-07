@@ -160,17 +160,17 @@ VotePage에는 목적이 다른 두 가지 집계가 존재한다. 혼동 주의
 flowchart LR
     DATA[(checkin_vote_responses)]
 
-    DATA --> CAL[buildCalendarVotes<br>캘린더 셀 색상·인원 표시]
+    DATA --> CAL[computeWeekdayVotes<br>computeWeekendHourVotes<br>캘린더 셀 색상·인원 표시]
     DATA --> TALLY[computeVoteTally<br>득표 현황 팝업]
 
-    CAL --> CAL_OUT["날짜 → 응답자 수<br>예: {4: 5, 5: 3}"]
+    CAL --> CAL_OUT["평일: 날짜 → 응답자 수<br>시간 그리드 날: 시간대별 인원의 최댓값"]
     TALLY --> TALLY_OUT["TallyItem[]<br>주말: 날짜×시간 단위<br>평일: 날짜 단위<br>득표 수 내림차순 정렬"]
 ```
 
 > **왜 숫자가 다른가?**
-> 캘린더의 "4일 5명"은 "4일을 하루라도 선택한 사람" 수.
-> 득표 현황의 "4일 20:00 4명"은 "4일 20시를 선택한 사람" 수.
-> 동일 날짜라도 시간대마다 선택자가 다르므로 두 값이 다른 것은 정상 동작.
+> 시간 그리드 날(주말, 오프라인은 모든 날)의 캘린더 "4일 5명"은 "가장 많이 고른 시간대의 인원"이다.
+> 득표 현황은 "4일 20:00 4명"처럼 시간대마다 따로 센다. 시간대마다 선택자가 다르므로 두 값이 다를 수 있다.
+> 기준은 [합격 기준](acceptance.md#v-프론트-로직) V 항목에 있고, 집계 코드는 `src/lib/vote-tally.ts`다.
 
 ---
 
