@@ -21,6 +21,24 @@ export function computeWeekdayVotes(
   return result;
 }
 
+// 시간을 고르는 날의 캘린더 인원: 그날 한 시간이라도 고른 사람 수 (응답은 멤버당 1개)
+export function computeHourGridVotes(
+  responses: VoteResponse[],
+  dates: DateInfo[],
+  pollType: "online" | "offline",
+): Record<number, number> {
+  const result: Record<number, number> = {};
+  for (const { date } of dates.filter((d) =>
+    usesHourGrid(d.isWeekend, pollType),
+  )) {
+    const count = responses.filter((r) =>
+      r.selected_dates.some((s) => s.date === date && s.hours.length > 0),
+    ).length;
+    if (count > 0) result[date] = count;
+  }
+  return result;
+}
+
 export function computeWeekendHourVotes(
   others: VoteResponse[],
   dates: DateInfo[],

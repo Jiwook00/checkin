@@ -8,7 +8,7 @@ interface VoteCalendarProps {
   selectedDates: Set<number>;
   activeDate: number | null;
   allWeekdayVotes: Record<number, number>;
-  allWeekendHourVotes: Record<number, Record<number, number>>;
+  allHourGridVotes: Record<number, number>;
   maxVoteCount: number;
   dateLabel: string;
   monthKO: string;
@@ -22,7 +22,7 @@ export default function VoteCalendar({
   selectedDates,
   activeDate,
   allWeekdayVotes,
-  allWeekendHourVotes,
+  allHourGridVotes,
   maxVoteCount,
   dateLabel,
   monthKO,
@@ -65,10 +65,7 @@ export default function VoteCalendar({
             const hourGrid = inRange && usesHourGrid(isWeekend, poll.type);
             const weekdayCount =
               inRange && !hourGrid ? (allWeekdayVotes[day] ?? 0) : 0;
-            const weekendMaxCount =
-              hourGrid && allWeekendHourVotes[day]
-                ? Math.max(...Object.values(allWeekendHourVotes[day]))
-                : 0;
+            const hourGridCount = hourGrid ? (allHourGridVotes[day] ?? 0) : 0;
             const isTopVote = weekdayCount === maxVoteCount && weekdayCount > 0;
 
             if (!inRange || !clickable) {
@@ -100,14 +97,14 @@ export default function VoteCalendar({
                     {weekdayCount}명
                   </span>
                 )}
-                {hourGrid && weekendMaxCount > 0 && (
+                {hourGrid && hourGridCount > 0 && (
                   <span
                     className={`text-[9px] leading-none mt-0.5 font-bold ${isMarked ? "text-on-primary/60" : "text-blue-400"}`}
                   >
-                    {weekendMaxCount}명
+                    {hourGridCount}명
                   </span>
                 )}
-                {isWeekend && weekendMaxCount === 0 && (
+                {isWeekend && hourGridCount === 0 && (
                   <span
                     className={`text-[9px] leading-none ${isMarked ? "opacity-60" : "opacity-40"}`}
                   >
@@ -137,7 +134,7 @@ export default function VoteCalendar({
           </div>
         )}
         {(Object.keys(allWeekdayVotes).length > 0 ||
-          Object.keys(allWeekendHourVotes).length > 0) && (
+          Object.keys(allHourGridVotes).length > 0) && (
           <div className="flex items-center gap-1 text-xs text-muted">
             <span className="text-[10px] font-bold">N명</span>
             <span>= 셀 안 응답 인원</span>
