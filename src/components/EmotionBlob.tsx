@@ -13,19 +13,6 @@ interface EmotionBlobProps {
   className?: string;
 }
 
-const COLOR_HEX: Record<AvatarColor, string> = {
-  yellow: "#f5d061",
-  orange: "#f4a44e",
-  green: "#4cb878",
-  blue: "#90b8d8",
-  purple: "#b8a9d9",
-  red: "#e8606b",
-  gray: "#b5b5b5",
-  navy: "#3b4e7a",
-  pink: "#e8a0b8",
-  teal: "#5bbfb5",
-};
-
 // navy처럼 어두운 배경에선 얼굴 요소를 밝게
 const DARK_COLORS = new Set<AvatarColor>(["navy"]);
 
@@ -657,7 +644,7 @@ export default function EmotionBlob({
   size = 52,
   className,
 }: EmotionBlobProps) {
-  const fill = COLOR_HEX[avatar.color];
+  const fill = `var(--color-emo-${avatar.color})`;
   const ink = DARK_COLORS.has(avatar.color) ? "#e8eaf6" : "#1a1a1a";
 
   return (
