@@ -20,6 +20,8 @@ npm run check     # 포맷 → 린트 → 타입 → 시크릿 → Vitest → �
 
 #148 브라우저 검사를 처음 돌릴 때는 로컬 시드 DB(`supabase start`)와 Chromium(`npx playwright install chromium`)을 준비한다. Playwright가 `dev:local`을 직접 실행한다. HTML 리포트는 `playwright-report/`, 단계별 스크린샷은 `test-results/`에 남는다.
 
+DB 변경 시 로컬 Supabase에서 `supabase test db`(`npm run test:db`)를 실행한다. PR CI의 `db-permissions`가 같은 검사를 시드 없이 실행한다.
+
 테스트 도구는 에픽 #138에서 차례로 들어온다: DB(pgTAP) → 프론트(Vitest) → Edge Function(`deno test`) → 브라우저(Playwright). 들어온 도구는 `npm run check`와 CI에 붙인다.
 
 For Supabase Edge Functions (Deno runtime in `supabase/functions/`):
