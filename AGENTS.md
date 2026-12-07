@@ -1,6 +1,8 @@
 # AGENTS.md
 
-This file provides guidance to Codex when working with this repository.
+> 코드는 대부분 AI가 쓴다. 사람이 모든 줄을 읽는 대신 테스트와 자동 검사가 먼저 확인하고, 사람은 합격 기준·화면·결정 기록을 본다.
+
+This file provides guidance to AI coding agents (Claude Code, Codex, etc.) when working with this repository. It is the single source of instructions — `CLAUDE.md` only imports it, so edit this file.
 
 ## Commands
 
@@ -83,20 +85,20 @@ refactor: 리팩토링
 
 Breaking changes use `!` suffix (e.g., `feat!: ...`). Versioning is managed by `release-please` — do not manually edit `CHANGELOG.md` or bump version in `package.json`.
 
-## Codex 스킬
+## 도구별 커맨드·스킬
 
-`.agents/skills/`의 스킬은 아래 이름으로 호출한다.
+Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, Codex는 스킬(`.agents/skills/`)로 호출한다. 이 문서의 다른 곳에서는 접두사 없이 이름만 쓴다.
 
-| 호출                                 | 용도                                              |
-| ------------------------------------ | ------------------------------------------------- |
-| `$source-command-issue-start <번호>` | GitHub 이슈를 확인하고 작업 브랜치를 생성한다.    |
-| `$source-command-issue-new`          | 현재 작업 내용을 바탕으로 GitHub 이슈를 만든다.   |
-| `$source-command-checkpoint-init`    | 이슈별 작업 계획과 진행 파일을 만든다.            |
-| `$source-command-checkpoint-update`  | 최근 커밋을 이슈 진행 파일에 기록한다.            |
-| `$source-command-commit`             | 변경을 검토하고 이슈를 참조하는 커밋을 만든다.    |
-| `$source-command-pr-new`             | 현재 브랜치의 변경으로 풀 리퀘스트를 만든다.      |
-| `$source-command-design-preview`     | UI 변경 전에 /dev/\* 경로에 디자인 시안을 만든다. |
-| `$galpi-reminder`                    | 회고 리마인더 톤과 체크리스트 확인                |
+| Claude Code           | Codex                                | 설명                                              |
+| --------------------- | ------------------------------------ | ------------------------------------------------- |
+| `/issue-start <번호>` | `$source-command-issue-start <번호>` | 이슈 정보 로드 + 브랜치 생성                      |
+| `/issue-new`          | `$source-command-issue-new`          | 현재 작업 기반으로 새 이슈 생성                   |
+| `/checkpoint-init`    | `$source-command-checkpoint-init`    | 작업 계획 → `local/progress-issue-N.md` 생성      |
+| `/checkpoint-update`  | `$source-command-checkpoint-update`  | 커밋 완료 후 progress 파일 업데이트               |
+| `/commit`             | `$source-command-commit`             | 이슈 참조(`Closes #X`) 포함 커밋 가이드           |
+| `/pr-new`             | `$source-command-pr-new`             | PR 생성                                           |
+| `/design-preview`     | `$source-command-design-preview`     | UI 변경 전 다양한 스타일 프리뷰를 `/dev/*`에 생성 |
+| `/galpi-reminder`     | `$galpi-reminder`                    | 회고 리마인더 톤과 체크리스트 확인                |
 
 ## Data Flow
 
@@ -146,7 +148,7 @@ Breaking changes use `!` suffix (e.g., `feat!: ...`). Versioning is managed by `
 - **Supabase Edge Functions use Deno**, not Node.js — imports use URL syntax (`https://deno.land/...`), not npm packages
 - Do not add `console.log` statements to production code
 - UI language is **Korean** — keep user-facing strings in Korean
-- **UI 대규모 변경 시** (새 페이지, 레이아웃 교체 등) `$source-command-design-preview` 스킬로 실물 프리뷰 먼저 생성 후 확정
+- **UI 대규모 변경 시** (새 페이지, 레이아웃 교체 등) `design-preview`([도구별 커맨드·스킬](#도구별-커맨드스킬))로 실물 프리뷰 먼저 생성 후 확정
 - **운영 반영은 메인테이너만** — 사용자가 저장소 오너(`Jiwook00`)가 아니면 운영 DB 마이그레이션 적용(`supabase db push`, Supabase MCP `apply_migration`), Edge Function 배포, 시크릿 등록을 하지 않는다. 파일만 만들고 PR 본문에 "운영 반영 필요"를 적는다 ([CONTRIBUTING](.github/CONTRIBUTING.md#메인테이너만-하는-일))
 - **main은 언제든 릴리즈할 수 있어야 한다** (ADR 0016) — 미완성 UI는 `/dev/*`에 두고 라우트·메뉴 연결은 기능을 끝내는 PR에서 한다. 마이그레이션은 추가형(하위 호환)으로 쓴다. 운영 반영(마이그레이션·함수 배포)은 릴리즈 PR 병합 직전에 한다. 급한 수정은 "고친 PR 병합 → 릴리즈 PR 병합"이고, 비상이면 `deploy.yml`을 수동 실행한다 (`ref`에 릴리즈 태그 등)
 - **DB·앱 테스트는 로컬 Supabase에서** — `supabase start` → `npm run dev:local`. 마이그레이션을 추가하면 `supabase db reset`으로 처음부터 적용되는지 확인한다. 가짜 데이터는 `supabase/seed.sql`(실제 멤버 데이터 금지). `npm run dev`는 운영 DB에 붙어서 글·댓글·투표가 실제 멤버에게 보이고 디스코드 알림이 나간다

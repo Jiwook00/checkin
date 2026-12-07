@@ -1,6 +1,6 @@
 #!/bin/bash
-# CLAUDE.md 업데이트가 필요한지 감지하는 훅
-# Stop 이벤트 시 실행 — CLAUDE.md 관련 파일이 변경됐으면 알림
+# AGENTS.md 업데이트가 필요한지 감지하는 훅 (CLAUDE.md는 AGENTS.md를 import만 한다)
+# Stop 이벤트 시 실행 — AGENTS.md 관련 파일이 변경됐으면 알림
 
 WATCHED=(
   "package.json"
@@ -11,7 +11,7 @@ WATCHED=(
   "eslint.config.js"
   ".prettierrc"
   "supabase/config.toml"
-  "CLAUDE.md"
+  "AGENTS.md"
 )
 
 # git이 없거나 repo가 아니면 조용히 종료
@@ -30,7 +30,7 @@ done
 
 if [ ${#changed[@]} -gt 0 ]; then
   echo ""
-  echo "📝 CLAUDE.md 업데이트 검토 필요"
+  echo "📝 AGENTS.md 업데이트 검토 필요"
   echo "   변경된 파일: ${changed[*]}"
-  echo "   → 새 명령어, 의존성, 컨벤션이 생겼으면 CLAUDE.md에 반영하세요."
+  echo "   → 새 명령어, 의존성, 컨벤션이 생겼으면 AGENTS.md에 반영하세요."
 fi
