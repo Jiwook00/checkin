@@ -11,6 +11,7 @@ interface MiniCalendarProps {
   canGoPrevious: boolean;
   canGoNext: boolean;
   onMonthChange: (delta: number) => void;
+  onYearOpen: () => void;
   onMeetingHover: (hovering: boolean) => void;
 }
 
@@ -53,6 +54,7 @@ export default function MiniCalendar({
   canGoPrevious,
   canGoNext,
   onMonthChange,
+  onYearOpen,
   onMeetingHover,
 }: MiniCalendarProps) {
   return (
@@ -62,6 +64,23 @@ export default function MiniCalendar({
           {Number(month.slice(5))}월{" "}
           <span className="text-paper-faint">{month.slice(0, 4)}</span>
         </b>
+        <button
+          type="button"
+          aria-label="연도 보기"
+          onClick={onYearOpen}
+          className="grid size-[30px] place-items-center rounded-paper-day hover:bg-black/5"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+          >
+            <rect x="4" y="4" width="6" height="6" rx="1.5" />
+            <rect x="14" y="4" width="6" height="6" rx="1.5" />
+            <rect x="4" y="14" width="6" height="6" rx="1.5" />
+            <rect x="14" y="14" width="6" height="6" rx="1.5" />
+          </svg>
+        </button>
         <MonthButton
           label="이전 달"
           path="M15 6l-6 6 6 6"

@@ -273,3 +273,23 @@
     cursor: not-allowed;
   }
 }
+
+@keyframes record-year-hop {
+  0% {
+    transform: translateY(14px) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-5px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes record-bubble-in {
+  from {
+    opacity: 0;
+  }
+}
