@@ -46,8 +46,9 @@ export interface Stage<I = unknown, O = unknown> {
   grade?(c: EvalCase, input: I, output: O): Record<string, Score>;
 }
 
+// 이종 단계를 한 배열에 담을 때만 입력·출력 타입을 지운다.
 // deno-lint-ignore no-explicit-any
-export type AnyStage = Stage<any, any>;
+export type AnyStage = Stage<any, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 // --- 더미 단계: 입력 그대로 돌려주기 ----------------------------------------------------
 

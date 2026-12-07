@@ -13,6 +13,8 @@
 // - run에 없는 case는 "이 run에 없음"으로 표시한다 (--only로 9건만 돌려도 된다)
 // - 출력은 기본 <마지막 runId>/reference.html. local/은 git 제외이고 회고 원문·개인 정보가 들어 있으니 밖으로 내보내지 않는다
 
+import type { GenerateOutput } from "../../supabase/functions/_shared/reminder/generate.ts";
+import type { RunConfig } from "./harness.ts";
 import type { EvalCase } from "./types.ts";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -30,7 +32,7 @@ interface Rec {
   caseId: string;
   stage: string;
   status: string;
-  output: any;
+  output: unknown;
   scores: Record<string, Score>;
 }
 interface LoadedRun {
@@ -54,7 +56,7 @@ const esc = (s: string) =>
 
 async function loadRun(id: string): Promise<LoadedRun> {
   const dir = `${RUNS_DIR}/${id}`;
-  let config: any;
+  let config: Partial<Pick<RunConfig, "stages" | "judge">>;
   let raw: string;
   try {
     config = JSON.parse(await Deno.readTextFile(`${dir}/config.json`));
@@ -68,7 +70,7 @@ async function loadRun(id: string): Promise<LoadedRun> {
     const r = JSON.parse(l) as Rec;
     records.set(`${r.caseId}\u0000${r.stage}`, r);
   }
-  const gen = config.stages?.find((s: any) => s.name === "generate");
+  const gen = config.stages?.find((s) => s.name === "generate");
   return {
     id,
     label: `${id} (생성 프롬프트 ${gen ? gen.promptSha256.slice(0, 8) : "?"}, 채점 ${config.judge?.model ?? "없음"})`,
@@ -152,13 +154,12 @@ function scoreRows(run: LoadedRun, caseId: string): string {
 function generatedCell(run: LoadedRun, caseId: string): string {
   const g = run.records.get(`${caseId}\u0000generate`);
   if (!g) return `<p class="muted">이 run에 없음</p>`;
-  const o = g.output;
+  const o = g.output as GenerateOutput | null | undefined;
   if (!o?.result) {
     return `<p class="bad">생성 실패: ${esc(o?.parseError ?? g.status)}</p>`;
   }
   const r = o.result;
-  const materials: { kind: string; evidence: string; text: string }[] =
-    o.materials ?? [];
+  const materials = o.materials ?? [];
   const chosen = r.callbackItem > 0 ? materials[r.callbackItem - 1] : null;
   const sec = (title: string, text: string) =>
     text.trim()

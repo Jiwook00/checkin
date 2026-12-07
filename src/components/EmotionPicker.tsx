@@ -121,14 +121,6 @@ function PartPreview({
   return <EmotionBlob avatar={config} size={size} />;
 }
 
-export const DEFAULT_AVATAR: AvatarConfig = {
-  color: "yellow",
-  shape: "blob1",
-  eyes: "dots",
-  nose: "none",
-  mouth: "smile",
-};
-
 export default function EmotionPicker({ value, onChange }: EmotionPickerProps) {
   const set = <K extends keyof AvatarConfig>(key: K, val: AvatarConfig[K]) =>
     onChange({ ...value, [key]: val });

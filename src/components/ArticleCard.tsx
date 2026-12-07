@@ -54,7 +54,7 @@ export default function ArticleCard({
       ? extractTextFromTiptapJson(article.content_markdown)
       : article.content_markdown
           .slice(0, 120)
-          .replace(/[#*`>\-\[\]]/g, "")
+          .replace(/[#*`>\-[\]]/g, "")
           .trim();
 
   useEffect(() => {
