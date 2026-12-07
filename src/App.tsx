@@ -154,17 +154,21 @@ export default function App() {
     setAnnouncement(data ?? null);
   };
 
+  const memberId =
+    authState.status === "authenticated" ? authState.member.id : null;
+
   useEffect(() => {
+    if (!memberId) return;
     void fetchArticles();
     void getActivePoll().then(setActivePoll);
     void fetchAnnouncement();
     void fetchSessionQuestions().then(setSessionQuestions);
-  }, []);
+  }, [memberId]);
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
-    if (location.pathname === "/") void fetchEngagement();
-  }, [location.pathname]);
+    if (memberId && location.pathname === "/") void fetchEngagement();
+  }, [location.pathname, memberId]);
 
   const handleAddAnnouncement = async (content: string) => {
     const { data: sessionData } = await supabase.auth.getSession();
