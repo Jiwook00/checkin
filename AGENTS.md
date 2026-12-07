@@ -87,16 +87,16 @@ Breaking changes use `!` suffix (e.g., `feat!: ...`). Versioning is managed by `
 
 `.agents/skills/`의 스킬은 아래 이름으로 호출한다.
 
-| 호출 | 용도 |
-| --- | --- |
-| `$source-command-issue-start <번호>` | GitHub 이슈를 확인하고 작업 브랜치를 생성한다. |
-| `$source-command-issue-new` | 현재 작업 내용을 바탕으로 GitHub 이슈를 만든다. |
-| `$source-command-checkpoint-init` | 이슈별 작업 계획과 진행 파일을 만든다. |
-| `$source-command-checkpoint-update` | 최근 커밋을 이슈 진행 파일에 기록한다. |
-| `$source-command-commit` | 변경을 검토하고 이슈를 참조하는 커밋을 만든다. |
-| `$source-command-pr-new` | 현재 브랜치의 변경으로 풀 리퀘스트를 만든다. |
-| `$source-command-design-preview` | UI 변경 전에 /dev/* 경로에 디자인 시안을 만든다. |
-| `$galpi-reminder` | 회고 리마인더 톤과 체크리스트 확인 |
+| 호출                                 | 용도                                              |
+| ------------------------------------ | ------------------------------------------------- |
+| `$source-command-issue-start <번호>` | GitHub 이슈를 확인하고 작업 브랜치를 생성한다.    |
+| `$source-command-issue-new`          | 현재 작업 내용을 바탕으로 GitHub 이슈를 만든다.   |
+| `$source-command-checkpoint-init`    | 이슈별 작업 계획과 진행 파일을 만든다.            |
+| `$source-command-checkpoint-update`  | 최근 커밋을 이슈 진행 파일에 기록한다.            |
+| `$source-command-commit`             | 변경을 검토하고 이슈를 참조하는 커밋을 만든다.    |
+| `$source-command-pr-new`             | 현재 브랜치의 변경으로 풀 리퀘스트를 만든다.      |
+| `$source-command-design-preview`     | UI 변경 전에 /dev/\* 경로에 디자인 시안을 만든다. |
+| `$galpi-reminder`                    | 회고 리마인더 톤과 체크리스트 확인                |
 
 ## Data Flow
 
