@@ -46,9 +46,9 @@ export interface Stage<I = unknown, O = unknown> {
   grade?(c: EvalCase, input: I, output: O): Record<string, Score>;
 }
 
-// 이종 단계를 한 배열에 담을 때만 입력·출력 타입을 지운다.
-// deno-lint-ignore no-explicit-any
-export type AnyStage = Stage<any, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+// 하네스는 한 단계에서 만든 입력과 출력을 같은 단계의 실행·채점에 사용한다.
+// 서로 다른 단계를 묶는 레지스트리에서는 입력과 출력을 unknown으로 둔다.
+export type AnyStage = Stage;
 
 // --- 더미 단계: 입력 그대로 돌려주기 ----------------------------------------------------
 
