@@ -64,12 +64,16 @@ function extractStorageImagePaths(
   if (html) {
     const imgRegex = /<img[^>]+src="([^"]+)"/gi;
     let m: RegExpExecArray | null;
-    while ((m = imgRegex.exec(html)) !== null) urls.add(m[1]);
+    while ((m = imgRegex.exec(html)) !== null) {
+      if (m[1] !== undefined) urls.add(m[1]);
+    }
   }
 
   const mdRegex = /!\[[^\]]*\]\(([^)]+)\)/g;
   let m: RegExpExecArray | null;
-  while ((m = mdRegex.exec(markdown)) !== null) urls.add(m[1]);
+  while ((m = mdRegex.exec(markdown)) !== null) {
+    if (m[1] !== undefined) urls.add(m[1]);
+  }
 
   const paths: string[] = [];
   for (const url of urls) {

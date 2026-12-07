@@ -4,7 +4,7 @@ import type { VotePoll } from "../types";
 import SessionQuestionCard from "./SessionQuestionCard";
 
 function formatTime(t: string) {
-  const [h, m] = t.split(":").map(Number);
+  const [h = NaN, m] = t.split(":").map(Number);
   const ampm = h < 12 ? "오전" : "오후";
   const hour = h > 12 ? h - 12 : h;
   return m === 0 ? `${ampm} ${hour}시` : `${ampm} ${hour}시 ${m}분`;

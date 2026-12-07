@@ -14,14 +14,14 @@ const AVATAR_COLORS = [
   "bg-badge-pink",
   "bg-badge-emerald",
   "bg-brand-accent",
-];
+] as const;
 
 export function memberColorClass(memberId: string): string {
   let hash = 0;
   for (let i = 0; i < memberId.length; i++) {
     hash = (hash * 31 + memberId.charCodeAt(i)) & 0xffff;
   }
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? AVATAR_COLORS[0];
 }
 
 export async function getActivePoll(): Promise<VotePoll | null> {
@@ -247,7 +247,7 @@ export async function upsertVoteResponse(
   cannotAttend: boolean = false,
 ): Promise<{ error: string | null }> {
   const weekdayHour = poll.time_weekday
-    ? parseInt(poll.time_weekday.split(":")[0])
+    ? parseInt(poll.time_weekday.split(":")[0] ?? "")
     : 22;
 
   const selected: VoteDateSelection[] = [];
@@ -257,9 +257,7 @@ export async function upsertVoteResponse(
       if (!info) continue;
 
       if (usesHourGrid(info.isWeekend, poll.type)) {
-        const hours = weekendHours[date]
-          ? [...weekendHours[date]].sort((a, b) => a - b)
-          : [];
+        const hours = [...(weekendHours[date] ?? [])].sort((a, b) => a - b);
         selected.push({ date, hours });
       } else {
         selected.push({ date, hours: [weekdayHour] });

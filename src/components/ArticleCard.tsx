@@ -14,7 +14,7 @@ interface ArticleCardProps {
 
 function formatSession(session: string): string {
   const [year, month] = session.split("-");
-  return `${year}년 ${parseInt(month)}월`;
+  return `${year}년 ${parseInt(month ?? "")}월`;
 }
 
 function extractTextFromTiptapJson(jsonStr: string): string {

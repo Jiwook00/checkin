@@ -91,8 +91,8 @@ export default function ArchivePage({ articles }: ArchivePageProps) {
       b.localeCompare(a),
     )) {
       const [y, m] = session.split("-");
-      const year = +y;
-      const label = `${parseInt(m)}월 (${arts.length})`;
+      const year = Number(y);
+      const label = `${parseInt(m ?? "")}월 (${arts.length})`;
       if (!yearMap.has(year)) yearMap.set(year, []);
       yearMap.get(year)!.push({ session, label, articles: arts });
     }

@@ -114,9 +114,9 @@ export function splitEdited(
 // "다음 모임 일정은 … → https://…"처럼 끝에 링크가 붙은 일정 줄은 앞 문구를 링크 텍스트로 쓴다
 function meetingToHtml(scheduleLine: string): string {
   const line = scheduleLine.trim();
-  const m = /^(.*?)\s*→\s*(https?:\/\/\S+)$/.exec(line);
-  if (!m) return escapeHtml(line);
-  return `<a href="${escapeHtml(m[2])}" style="${LINK_STYLE}">${escapeHtml(m[1])}</a>`;
+  const [, label, url] = /^(.*?)\s*→\s*(https?:\/\/\S+)$/.exec(line) ?? [];
+  if (label === undefined || url === undefined) return escapeHtml(line);
+  return `<a href="${escapeHtml(url)}" style="${LINK_STYLE}">${escapeHtml(label)}</a>`;
 }
 
 function buildSlots(draft: ReminderDraft): SlotResult {
@@ -175,19 +175,24 @@ export function renderReminderMail(
   const built = buildSlots(draft);
   if (!built.ok) return built;
 
-  // 채우지 못한 슬롯이 메일에 그대로 나가지 않게 먼저 걸러 낸다
-  const keys = new Set(
-    [...template.matchAll(/\{\{([A-Z_]+)\}\}/g)].map((m) => m[1]),
-  );
-  const missing = [...keys].filter((k) => !(k in built.slots));
-  if (missing.length > 0) {
-    return { ok: false, reason: `채우지 못한 슬롯: ${missing.join(", ")}` };
-  }
-
+  // 채우지 못한 슬롯이 있으면 HTML을 내보내지 않는다.
+  const missing = new Set<string>();
   const html = template.replace(
     /\{\{([A-Z_]+)\}\}/g,
-    (_, key: string) => built.slots[key],
+    (placeholder: string, key: string) => {
+      const value = built.slots[key];
+      if (value !== undefined) return value;
+      missing.add(key);
+      return placeholder;
+    },
   );
+  if (missing.size > 0) {
+    return {
+      ok: false,
+      reason: `채우지 못한 슬롯: ${[...missing].join(", ")}`,
+    };
+  }
+
   return { ok: true, html };
 }
 

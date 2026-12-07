@@ -37,7 +37,7 @@ function dateInfoOf(d: Date): DateInfo {
   const dow = d.getDay();
   return {
     date: d.getDate(),
-    dayName: DAY_NAMES[dow],
+    dayName: DAY_NAMES[dow] ?? "",
     isWeekend: dow === 0 || dow === 6,
   };
 }
@@ -67,8 +67,8 @@ function buildDates(
 }
 
 function getWeekendHourRange(poll: VotePoll): number[] {
-  const start = parseInt(poll.time_start.split(":")[0]);
-  const end = parseInt(poll.time_end.split(":")[0]);
+  const start = parseInt(poll.time_start.split(":")[0] ?? "");
+  const end = parseInt(poll.time_end.split(":")[0] ?? "");
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
 
@@ -449,13 +449,16 @@ export default function VotePage({
   const respondedCount = new Set(responses.map((r) => r.member_id)).size;
   const cannotAttendCount = responses.filter((r) => r.cannot_attend).length;
   const activeDateInfo = dates.find((d) => d.date === activeDate);
+  const activeDateHourVotes = activeDateInfo
+    ? weekendHourVotes[activeDateInfo.date]
+    : undefined;
   const maxVoteCount =
     Object.keys(allWeekdayVotes).length > 0
       ? Math.max(...Object.values(allWeekdayVotes))
       : 0;
 
-  const dateFromDay = parseInt(poll.date_from.split("-")[2]);
-  const dateToDay = parseInt(poll.date_to.split("-")[2]);
+  const dateFromDay = parseInt(poll.date_from.split("-")[2] ?? "");
+  const dateToDay = parseInt(poll.date_to.split("-")[2] ?? "");
   const dateLabel =
     poll.dates && poll.dates.length > 0
       ? `${dates.map((d) => d.date).join(", ")}일`
@@ -487,7 +490,7 @@ export default function VotePage({
         if (
           info &&
           usesHourGrid(info.isWeekend, poll.type) &&
-          !(weekendHours[date]?.size > 0)
+          (weekendHours[date]?.size ?? 0) === 0
         )
           return false;
       }
@@ -544,7 +547,7 @@ export default function VotePage({
   const sessionLabel = `${poll.month}월에 하는 ${retroYear}년 ${retroMonth}월 회고`;
 
   const confirmedDay = poll.confirmed_date
-    ? parseInt(poll.confirmed_date.split("-")[2])
+    ? parseInt(poll.confirmed_date.split("-")[2] ?? "")
     : null;
   const confirmedDateInfo = confirmedDay
     ? dates.find((d) => d.date === confirmedDay)
@@ -559,7 +562,9 @@ export default function VotePage({
 
   const deadlineLabel = (() => {
     if (!poll.vote_deadline) return null;
-    const [y, m, d] = poll.vote_deadline.split("-").map(Number);
+    const [y = NaN, m = NaN, d = NaN] = poll.vote_deadline
+      .split("-")
+      .map(Number);
     const dow = DAY_NAMES[new Date(y, m - 1, d).getDay()];
     return `${m}월 ${d}일(${dow})`;
   })();
@@ -1007,9 +1012,8 @@ export default function VotePage({
                       <p className="text-[10px] text-muted mt-0.5">
                         {activeDateInfo.isWeekend ? "주말" : "평일"}
                         {usesHourGrid(activeDateInfo.isWeekend, poll.type) &&
-                          weekendHourVotes[activeDateInfo.date] &&
-                          Object.keys(weekendHourVotes[activeDateInfo.date])
-                            .length > 0 && (
+                          activeDateHourVotes &&
+                          Object.keys(activeDateHourVotes).length > 0 && (
                             <span>
                               {" "}
                               · 다른 멤버{" "}
