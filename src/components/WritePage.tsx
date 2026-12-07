@@ -10,7 +10,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import type { AvatarConfig, SessionQuestions } from "../types";
-import EmotionPicker, { DEFAULT_AVATAR } from "./EmotionPicker";
+import { DEFAULT_AVATAR } from "../lib/avatar";
+import EmotionPicker from "./EmotionPicker";
 import EmotionBlob from "./EmotionBlob";
 import SessionQuestionCard from "./SessionQuestionCard";
 

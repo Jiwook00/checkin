@@ -7,7 +7,8 @@ import type {
   SessionQuestions,
 } from "../types";
 import { parseErrorMessage } from "../lib/parse-errors";
-import EmotionPicker, { DEFAULT_AVATAR } from "./EmotionPicker";
+import { DEFAULT_AVATAR } from "../lib/avatar";
+import EmotionPicker from "./EmotionPicker";
 import EmotionBlob from "./EmotionBlob";
 import SessionQuestionCard from "./SessionQuestionCard";
 

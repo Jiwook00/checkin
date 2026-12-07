@@ -40,8 +40,8 @@ export function normalizeStrict(input: string): string {
   // 남은 대괄호: 모델이 링크 [text](url)에서 URL만 떼고 [text]로 옮기는 경우가 있어 양쪽에서 지운다
   s = s.replace(/[[\]]/g, "");
   // 공백류: 폭 없는 문자는 지우고, nbsp·전각 공백을 포함한 모든 공백을 한 칸으로
-  s = s.replace(/[​-‍⁠﻿]/g, "");
-  s = s.replace(/[\s 　]+/g, " ").trim();
+  s = s.replace(/[\u200b-\u200d\u2060\ufeff]/g, "");
+  s = s.replace(/[\s\u00a0\u3000]+/g, " ").trim();
   return s;
 }
 

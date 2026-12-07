@@ -346,9 +346,13 @@ export default function VotePage({
   const initializedRef = useRef(false);
 
   // useMemo는 early return 전에 반드시 호출되어야 함 (hooks 순서 고정)
+  const { date_from, date_to, dates: candidateDates } = poll ?? {};
   const dates = useMemo(
-    () => (poll ? buildDates(poll.date_from, poll.date_to, poll.dates) : []),
-    [poll?.date_from, poll?.date_to, poll?.dates],
+    () =>
+      date_from === undefined || date_to === undefined
+        ? []
+        : buildDates(date_from, date_to, candidateDates),
+    [date_from, date_to, candidateDates],
   );
   const voteTally = useMemo(
     () =>

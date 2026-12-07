@@ -147,7 +147,7 @@ export function extractBlog(html: string): ParsedContent {
   let contentHtml = "";
   // deno_dom Element — TurndownService에 직접 전달해 내부 HTML 재파싱을 건너뜀
   // deno-lint-ignore no-explicit-any
-  let contentNode: any = null;
+  let contentNode: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
 
   title = pickTitle(doc);
 

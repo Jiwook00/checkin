@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 interface Props {
   imageSrc: string;
@@ -72,7 +78,9 @@ export default function AvatarCropModal({
 
   // Track latest dispSize for use in move handlers without stale closure issues
   const dispSizeRef = useRef(dispSize);
-  dispSizeRef.current = dispSize;
+  useLayoutEffect(() => {
+    dispSizeRef.current = dispSize;
+  }, [dispSize]);
 
   useEffect(() => {
     const img = new Image();

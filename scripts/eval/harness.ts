@@ -1040,7 +1040,7 @@ function printSummary(
 
 // --- compare ------------------------------------------------------------------
 
-interface RunConfig {
+export interface RunConfig {
   runId: string;
   provider: string;
   model: string;
