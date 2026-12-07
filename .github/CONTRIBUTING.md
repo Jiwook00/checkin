@@ -74,15 +74,15 @@ npm run dev:local   # 로컬 Supabase에 붙은 개발 서버
 
 | 파일                        | 내용                                         |
 | --------------------------- | -------------------------------------------- |
-| [`CLAUDE.md`](../CLAUDE.md) | 구조, 명령어, 코드 컨벤션, 데이터 흐름, 제약 |
+| [`AGENTS.md`](../AGENTS.md) | 구조, 명령어, 코드 컨벤션, 데이터 흐름, 제약 |
 | 이 문서                     | 작업 흐름과 운영 반영 경계                   |
 | [`DESIGN.md`](../DESIGN.md) | UI 작업일 때                                 |
 | 이슈에 링크된 ADR           | 이전에 내린 결정과 그 이유                   |
 
-Claude Code는 `CLAUDE.md`를 자동으로 읽습니다. 다른 도구(Cursor, Codex 등)를 쓴다면 작업을 시작할 때 이렇게 붙여 넣어 주세요.
+Codex는 `AGENTS.md`를 자동으로 읽고, Claude Code는 `CLAUDE.md`(`@AGENTS.md` 한 줄)를 통해 같은 내용을 읽습니다. 지침은 `AGENTS.md`만 고칩니다. 다른 도구를 쓴다면 작업을 시작할 때 이렇게 붙여 넣어 주세요.
 
 ```
-이 저장소의 CLAUDE.md와 .github/CONTRIBUTING.md를 먼저 읽고 규칙을 따라줘.
+이 저장소의 AGENTS.md와 .github/CONTRIBUTING.md를 먼저 읽고 규칙을 따라줘.
 작업할 이슈는 #번호야. 이슈 본문과 댓글, 링크된 ADR을 읽고 계획부터 보여줘.
 ```
 
@@ -113,7 +113,7 @@ Claude Code를 쓴다면 `.claude/commands/`의 커맨드로 위 흐름을 그�
 | `/pr-new`             | PR 템플릿에 맞춰 PR 생성                   |
 | `/design-preview`     | UI 변경 전 미리보기 생성                   |
 
-파일을 저장하면 prettier가 자동으로 돕니다. 세션이 끝날 때 `CLAUDE.md`를 고칠 필요가 있으면 훅이 알려 줍니다.
+파일을 저장하면 prettier가 자동으로 돕니다. 세션이 끝날 때 `AGENTS.md`를 고칠 필요가 있으면 훅이 알려 줍니다.
 
 ### AI 협업 로그 (선택)
 
