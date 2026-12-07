@@ -62,6 +62,17 @@ values
    E'## 읽은 책\n\n- 데이터 중심 애플리케이션 설계 (절반)\n\n## 메모\n\n복제 지연 챕터가 제일 재밌었다.',
    '2026-11', 2, now() - interval '1 day', '{"color":"pink","shape":"blob3","eyes":"closed","nose":"none","mouth":"flat"}');
 
+-- 기록 읽기 화면의 원문 링크와 파싱 상태 (F5, F6)
+update public.checkin_retrospectives
+set content_type = 'url', source_url = 'https://example.com/checkin/failed',
+    parse_status = 'failed', content_markdown = ''
+where id = '00000000-0000-4000-b000-000000000001';
+
+update public.checkin_retrospectives
+set content_type = 'url', source_url = 'https://example.com/checkin/degraded',
+    parse_status = 'degraded'
+where id = '00000000-0000-4000-b000-000000000002';
+
 -- 댓글과 반응 ---------------------------------------------------------------
 
 insert into public.checkin_comments (id, retrospective_id, member_id, body, created_at, updated_at)

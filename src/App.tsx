@@ -5,6 +5,7 @@ import {
   Navigate,
   useNavigate,
   useLocation,
+  useMatch,
 } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import type {
@@ -39,6 +40,7 @@ import PhotoAlbumPage from "./components/PhotoAlbumPage";
 import WritePage from "./components/WritePage";
 import AdminRemindersPage from "./components/admin/AdminRemindersPage";
 import RecordPage from "./components/record/RecordPage";
+import { parseRecordPath, RECORD_ROUTE } from "./lib/record-route";
 
 // parse-content와 upload-image 응답에서 이 화면이 읽는 필드.
 type ParseContentResponse =
@@ -53,9 +55,6 @@ type ParseContentResponse =
 type UploadImageResponse =
   | { success: true; original_url: string; storage_url: string }
   | { success: false; storage_url?: never };
-
-// 기록 화면 개편의 미완성 화면. 개발 서버에서만 열리고 라우트 연결은 에픽 #173의 라우트 이슈에서 한다
-const RECORD_DEV_PATH = "/dev/record";
 
 const BUCKET_PREFIX = "/checkin-images/";
 
@@ -97,6 +96,10 @@ export default function App() {
   } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const recordMatch = useMatch(RECORD_ROUTE);
+  const isRecord = import.meta.env.DEV && recordMatch !== null;
+  const recordRoute = parseRecordPath(recordMatch?.params["*"]);
+  const isRecordList = isRecord && !recordRoute.id;
   const [articles, setArticles] = useState<Retrospective[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -171,12 +174,9 @@ export default function App() {
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
-    if (
-      memberId &&
-      (location.pathname === "/" || location.pathname === RECORD_DEV_PATH)
-    )
+    if (memberId && (location.pathname === "/" || isRecordList))
       void fetchEngagement();
-  }, [location.pathname, memberId]);
+  }, [location.pathname, isRecordList, memberId]);
 
   const handleAddAnnouncement = async (content: string) => {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -435,16 +435,18 @@ export default function App() {
     );
   }
 
-  if (import.meta.env.DEV && location.pathname === RECORD_DEV_PATH) {
+  if (isRecord) {
     return (
       <>
         <RecordPage
+          route={recordRoute}
           member={authState.member}
           articles={articles}
           loading={loading}
           sessionQuestions={sessionQuestions}
           engagement={engagement}
           onAddClick={() => setShowAddModal(true)}
+          addModalOpen={showAddModal}
         />
         <AddArticleModal
           isOpen={showAddModal}
