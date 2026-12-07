@@ -24,7 +24,7 @@ export type RecordMonthStatus =
   | "past-estimated"
   | "upcoming";
 
-const FIRST_MEETING_MONTH = "2023-02";
+export const FIRST_MEETING_MONTH = "2023-02";
 const FIRST_RELIABLE_ARTICLE_SESSION = "2026-02";
 
 // #175에서 확인된 날짜. 표에서 추정으로 표시한 달은 둘째 토요일 규칙으로 계산한다.
@@ -200,4 +200,115 @@ export function getRecordNeighbors<T extends Pick<Retrospective, "id">>(
   const index = cards.findIndex(({ id }) => id === articleId);
   if (index < 0) return { previous: null, next: null };
   return { previous: cards[index - 1] ?? null, next: cards[index + 1] ?? null };
+}
+
+const PREVIEW_LENGTH = 140;
+const INLINE_NODES = new Set(["text", "hardBreak"]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function nodeType(node: unknown): unknown {
+  return isRecord(node) ? node.type : undefined;
+}
+
+function tiptapText(node: unknown): string {
+  if (!isRecord(node)) return "";
+  if (node.type === "hardBreak") return " ";
+  if (typeof node.text === "string") return node.text;
+  const { content } = node;
+  if (!Array.isArray(content)) return "";
+  const inline = content.every((child) =>
+    INLINE_NODES.has(String(nodeType(child))),
+  );
+  return content.map(tiptapText).join(inline ? "" : " ");
+}
+
+function plainText(content: string): string {
+  if (content.trimStart().startsWith("{")) {
+    try {
+      const doc: unknown = JSON.parse(content);
+      if (nodeType(doc) === "doc") return tiptapText(doc);
+    } catch {
+      // 중괄호로 시작하는 평범한 글이다.
+    }
+  }
+  return content
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/^\s{0,3}(#{1,6}|[-*+>]|\d+\.)\s+/gm, "")
+    .replace(/[*_`~]/g, "");
+}
+
+// 카드 미리보기: 서식과 JSON을 걷어낸 글자만 남기고, 두 줄에 들어갈 만큼 자른다.
+export function getRecordPreview(content: string): string {
+  const text = plainText(content).replace(/\s+/g, " ").trim();
+  return text.length > PREVIEW_LENGTH
+    ? text.slice(0, PREVIEW_LENGTH) + "…"
+    : text;
+}
+
+export function getRecordToday(now: Date): string {
+  return seoulDate.format(now);
+}
+
+export function getRecordCurrentMonth(now: Date): string {
+  return getRecordToday(now).slice(0, 7);
+}
+
+export function shiftRecordMonth(month: string, delta: number): string {
+  const index = Number(month.slice(0, 4)) * 12 + Number(month.slice(5)) - 1;
+  const next = index + delta;
+  const year = String(Math.floor(next / 12)).padStart(4, "0");
+  return `${year}-${String((next % 12) + 1).padStart(2, "0")}`;
+}
+
+export interface RecordCalendarCell {
+  date: string;
+  day: number;
+  inMonth: boolean;
+  isMeeting: boolean;
+}
+
+// 일요일부터 시작하는 온전한 주로 채운 달력. 모임 날은 날짜가 여럿이어도 모두 표시한다.
+export function getRecordCalendar(
+  month: string,
+  meetingDates: readonly string[],
+): RecordCalendarCell[] {
+  const first = Date.parse(`${month}-01T00:00:00Z`);
+  const lead = new Date(first).getUTCDay();
+  const daysInMonth = new Date(
+    Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0),
+  ).getUTCDate();
+  const total = Math.ceil((lead + daysInMonth) / 7) * 7;
+  return Array.from({ length: total }, (_, index) => {
+    const at = new Date(first + (index - lead) * 86_400_000);
+    const date = at.toISOString().slice(0, 10);
+    return {
+      date,
+      day: at.getUTCDate(),
+      inMonth: date.startsWith(month),
+      isMeeting: meetingDates.includes(date),
+    };
+  });
+}
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"] as const;
+
+// "11월 7일 (토) 오전 11시". 시각이 없으면 날짜만 쓴다.
+export function formatRecordMeetingDate(
+  date: string,
+  time: string | null,
+): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  const label = `${day.getUTCMonth() + 1}월 ${day.getUTCDate()}일 (${WEEKDAYS[day.getUTCDay()]})`;
+  if (!time) return label;
+  const [hour = NaN, minute] = time.split(":").map(Number);
+  if (Number.isNaN(hour)) return label;
+  const half = hour < 12 ? "오전" : "오후";
+  const clock = `${half} ${hour > 12 ? hour - 12 : hour || 12}시`;
+  return minute ? `${label} ${clock} ${minute}분` : `${label} ${clock}`;
 }

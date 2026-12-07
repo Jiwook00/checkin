@@ -43,24 +43,24 @@ select id, email, nickname, is_admin from seed;
 -- 회고 글 -------------------------------------------------------------------
 
 insert into public.checkin_retrospectives
-  (id, member_id, title, source_type, content_type, content_markdown, session, presentation_order, created_at)
+  (id, member_id, title, source_type, content_type, content_markdown, session, presentation_order, created_at, avatar)
 values
   ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000002',
    '10월 회고: 사이드 프로젝트를 다시 시작했다', 'other', 'written',
    E'## 잘한 것\n\n- 매일 30분씩 커밋했다\n\n## 아쉬운 것\n\n- 문서를 거의 못 썼다\n\n## 다음 달\n\n- 배포까지 가 보기',
-   '2026-10', 1, now() - interval '30 days'),
+   '2026-10', 1, now() - interval '30 days', '{"color":"blue","shape":"round","eyes":"dots","nose":"none","mouth":"smile"}'),
   ('00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000003',
    '10월 회고: 이직 준비 한 달', 'other', 'written',
    E'## 한 일\n\n- 이력서 정리\n- 면접 두 번\n\n## 느낀 점\n\n말로 설명하는 연습이 생각보다 중요했다.',
-   '2026-10', 2, now() - interval '29 days'),
+   '2026-10', 2, now() - interval '29 days', '{"color":"orange","shape":"blob2","eyes":"happy","nose":"none","mouth":"grin"}'),
   ('00000000-0000-4000-b000-000000000003', '00000000-0000-4000-a000-000000000002',
    '11월 회고: 배포까지 갔다', 'other', 'written',
    E'## 한 일\n\n- 첫 배포\n- 피드백 세 건 반영\n\n## 다음 달\n\n- 테스트 붙이기',
-   '2026-11', 1, now() - interval '2 days'),
+   '2026-11', 1, now() - interval '2 days', '{"color":"green","shape":"blob1","eyes":"dots","nose":"none","mouth":"smile"}'),
   ('00000000-0000-4000-b000-000000000004', '00000000-0000-4000-a000-000000000004',
    '11월 회고: 읽은 책 정리', 'other', 'written',
    E'## 읽은 책\n\n- 데이터 중심 애플리케이션 설계 (절반)\n\n## 메모\n\n복제 지연 챕터가 제일 재밌었다.',
-   '2026-11', 2, now() - interval '1 day');
+   '2026-11', 2, now() - interval '1 day', '{"color":"pink","shape":"blob3","eyes":"closed","nose":"none","mouth":"flat"}');
 
 -- 댓글과 반응 ---------------------------------------------------------------
 

@@ -1,0 +1,125 @@
+import type { RecordCalendarCell } from "../../lib/record";
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+interface MiniCalendarProps {
+  month: string;
+  cells: RecordCalendarCell[];
+  today: string;
+  // 확정 날짜면 칠하고, 다가오는·추정 날짜는 테두리만 그린다
+  meetingFilled: boolean;
+  canGoPrevious: boolean;
+  canGoNext: boolean;
+  onMonthChange: (delta: number) => void;
+  onMeetingHover: (hovering: boolean) => void;
+}
+
+function MonthButton({
+  label,
+  path,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  path: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid size-[30px] place-items-center rounded-paper-day hover:bg-black/5 disabled:opacity-30 disabled:hover:bg-transparent"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+      >
+        <path d={path} />
+      </svg>
+    </button>
+  );
+}
+
+// 모임 날만 그달 색으로 칠한다. 글 쓴 날 점은 없다.
+export default function MiniCalendar({
+  month,
+  cells,
+  today,
+  meetingFilled,
+  canGoPrevious,
+  canGoNext,
+  onMonthChange,
+  onMeetingHover,
+}: MiniCalendarProps) {
+  return (
+    <div>
+      <div className="flex items-center gap-0.5">
+        <b className="flex-1 font-paper-title text-[19px] font-normal">
+          {Number(month.slice(5))}월{" "}
+          <span className="text-paper-faint">{month.slice(0, 4)}</span>
+        </b>
+        <MonthButton
+          label="이전 달"
+          path="M15 6l-6 6 6 6"
+          disabled={!canGoPrevious}
+          onClick={() => onMonthChange(-1)}
+        />
+        <MonthButton
+          label="다음 달"
+          path="M9 6l6 6-6 6"
+          disabled={!canGoNext}
+          onClick={() => onMonthChange(1)}
+        />
+      </div>
+      <div
+        role="grid"
+        aria-label={`${month} 달력`}
+        className="mt-1.5 grid grid-cols-7 gap-y-0.5 text-center font-paper-title text-sm leading-[26px]"
+      >
+        {WEEKDAYS.map((weekday) => (
+          <span key={weekday} className="text-[13px] text-paper-faint">
+            {weekday}
+          </span>
+        ))}
+        {cells.map(({ date, day, inMonth, isMeeting }) => {
+          const style = `inline-block min-w-[26px] rounded-paper-day ${
+            date === today
+              ? "underline decoration-2 underline-offset-[3px]"
+              : ""
+          }`;
+          return (
+            <span
+              key={date}
+              role="gridcell"
+              className={`h-8 ${inMonth ? "" : "text-paper-faint opacity-55"}`}
+            >
+              {isMeeting ? (
+                <button
+                  type="button"
+                  aria-label={`${date} 모임 날`}
+                  onMouseEnter={() => onMeetingHover(true)}
+                  onMouseLeave={() => onMeetingHover(false)}
+                  onFocus={() => onMeetingHover(true)}
+                  onBlur={() => onMeetingHover(false)}
+                  className={`${style} cursor-pointer font-normal ${
+                    meetingFilled
+                      ? "bg-(--mc) text-(--on)"
+                      : "text-(--mc) shadow-[inset_0_0_0_2px_var(--mc)]"
+                  }`}
+                >
+                  {day}
+                </button>
+              ) : (
+                <b className={`${style} font-normal`}>{day}</b>
+              )}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

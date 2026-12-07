@@ -1,0 +1,129 @@
+import EmotionBlob from "../EmotionBlob";
+import { getArticleAvatar } from "../../lib/avatar";
+import type { Retrospective } from "../../types";
+
+const ENGLISH_MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+interface MonthBannerProps {
+  month: string;
+  articles: Retrospective[];
+  highlightedAuthor: string | null;
+  allFacesUp: boolean;
+  onHighlight: (author: string | null) => void;
+  // 다가오는 모임이면 D-day와 글 추가 버튼을 붙인다
+  countdown: number | null;
+  onAddClick: () => void;
+}
+
+function BannerFace({
+  article,
+  up,
+  dimmed,
+  onHighlight,
+}: {
+  article: Retrospective;
+  up: boolean;
+  dimmed: boolean;
+  onHighlight: (author: string | null) => void;
+}) {
+  const nickname = article.checkin_members?.nickname ?? "알 수 없음";
+  return (
+    <span
+      tabIndex={0}
+      role="img"
+      aria-label={`${nickname}의 글`}
+      data-testid="banner-face"
+      data-up={up}
+      onMouseEnter={() => onHighlight(article.member_id)}
+      onMouseLeave={() => onHighlight(null)}
+      onFocus={() => onHighlight(article.member_id)}
+      onBlur={() => onHighlight(null)}
+      className={`-ml-2.5 block rounded-full transition-[transform,opacity] duration-200 first:ml-0 focus-visible:outline-2 focus-visible:outline-(--on) motion-reduce:transition-none ${
+        up ? "-translate-y-4 scale-105 motion-reduce:transform-none" : ""
+      } ${dimmed ? "opacity-55" : ""}`}
+    >
+      <EmotionBlob
+        avatar={getArticleAvatar(article.avatar)}
+        size={62}
+        outline
+        className="block size-[46px] md:size-[62px]"
+      />
+    </span>
+  );
+}
+
+// 그달 색 바탕에 연·월, 제목, 쓴 사람 수와 쓴 사람 얼굴이 쪼르르 선다.
+export default function MonthBanner({
+  month,
+  articles,
+  highlightedAuthor,
+  allFacesUp,
+  onHighlight,
+  countdown,
+  onAddClick,
+}: MonthBannerProps) {
+  const monthNumber = Number(month.slice(5));
+  const writers = new Set(articles.map((article) => article.member_id)).size;
+  const active = allFacesUp || highlightedAuthor !== null;
+  return (
+    <header className="relative grid min-h-[190px] grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[18px] overflow-hidden rounded-paper-banner bg-(--mc) px-[26px] pt-[22px] pb-16 text-(--on) md:h-[176px] md:min-h-0 md:grid-cols-[auto_minmax(0,1fr)_auto] md:pb-[22px]">
+      <p className="font-paper-title text-[80px] leading-[0.82] tracking-[-0.02em] md:text-[104px]">
+        {monthNumber}
+      </p>
+      <div className="pt-1.5">
+        <p className="font-paper-title text-[15px] opacity-80">
+          {ENGLISH_MONTHS[monthNumber - 1]} {month.slice(0, 4)}
+        </p>
+        <h1 className="mt-1 font-paper-title text-[21px] leading-tight md:text-[26px]">
+          {monthNumber === 1 ? 12 : monthNumber - 1}월을 돌아보는 날
+        </h1>
+        {countdown === null && (
+          <p className="mt-1.5 font-paper-title text-sm opacity-80">
+            {writers}명이 썼어요
+          </p>
+        )}
+      </div>
+      {countdown !== null && (
+        <div className="relative z-10 col-span-full mt-2.5 flex items-center gap-2 md:col-span-1 md:mt-0">
+          <span className="rounded-paper-pill bg-[color-mix(in_srgb,var(--on)_18%,transparent)] px-3 py-1.5 font-paper-title text-[15px] whitespace-nowrap">
+            {countdown === 0 ? "D-DAY" : `D-${countdown}`}
+          </span>
+          <button
+            type="button"
+            onClick={onAddClick}
+            className="min-h-[38px] rounded-paper-pill bg-(--on) px-4 py-2 font-paper-title text-[15px] whitespace-nowrap text-(--mc)"
+          >
+            + 글 추가
+          </button>
+        </div>
+      )}
+      <div className="absolute right-[22px] -bottom-3.5 flex items-end">
+        {articles.map((article) => {
+          const up = allFacesUp || highlightedAuthor === article.member_id;
+          return (
+            <BannerFace
+              key={article.id}
+              article={article}
+              up={up}
+              dimmed={active && !up}
+              onHighlight={onHighlight}
+            />
+          );
+        })}
+      </div>
+    </header>
+  );
+}
