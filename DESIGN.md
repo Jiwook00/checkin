@@ -51,6 +51,6 @@
 - **메뉴 줄**은 탭을 바꿔도 같은 자리에 표시한다. 선택한 항목은 먹색 바탕과 밝은 글자로 표시한다. 달력과 질문은 기록의 달 화면에서 옆 맥락 칸에 둔다.
 - **읽기**는 카드 종이 바탕 위에 Jua 제목과 Pretendard Variable 본문을 놓는다. 원문 링크와 읽기 안내에는 화면 본문용 글꼴을 쓴다.
 
-## 옛 화면용 토큰
+## 기본 토큰
 
-`src/index.css`의 첫 번째 `@theme`에 있는 `--color-primary`, `--color-ink`, `--color-surface-*` 등은 옛 화면용이다. 옛 화면과 토큰은 정리 이슈 [#180](https://github.com/Jiwook00/checkin/issues/180)에서 지운다.
+`src/index.css`의 첫 번째 `@theme`에 있는 `--color-primary`, `--color-ink`, `--color-surface-*` 등은 기록 밖의 일정·프로필·로그인·관리자 화면이 쓴다. 아무 화면도 쓰지 않는 토큰은 정리 이슈 [#180](https://github.com/Jiwook00/checkin/issues/180)에서 지웠다(`--color-surface-dark`, `--color-surface-dark-elevated`).

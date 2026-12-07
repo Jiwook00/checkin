@@ -75,7 +75,7 @@
   - **표시 = 슬랙식 칩(이모지 + 숫자).** 반응한 사람 얼굴은 호버 툴팁으로. 랭킹/정렬 없음. (프리뷰 A/B/C 중 **B** 채택)
   - **댓글은 글에만, flat**(대댓글 없음).
   - **도달**: 웹 푸시 없음. 결석자에게 "네 글에 이런 말 달렸어"는 **레터 다이제스트**가 배달(§4-4). 인앱 배지는 phase-2 보류.
-- **배치:** 상세 페이지(`/articles/:id`, `ArticleReader`)에서만 노출/자체 fetch — `App.tsx` 전역 fetch·목록 카드는 v1에서 안 건드림(VotePage가 responses를 자체 fetch하는 패턴과 동일).
+- **배치:** 상세 페이지(당시 `/articles/:id` 상세 화면, 지금은 `RecordReader`)에서만 노출/자체 fetch — `App.tsx` 전역 fetch·목록 카드는 v1에서 안 건드림(VotePage가 responses를 자체 fetch하는 패턴과 동일).
 - **데이터 모델:** `checkin_comments`(retrospective_id cascade) + `checkin_reactions`(polymorphic: target_type `retrospective`|`comment`). polymorphic이라 orphan 청소는 삭제 트리거로.
 
 ### 4-2. 월간 공통 주제 — 우선순위 1 (거의 무료)

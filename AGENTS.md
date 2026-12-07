@@ -79,7 +79,7 @@ UI 작업 시 [`DESIGN.md`](DESIGN.md)를 참고한다. 컬러 토큰, 타이포
 - **Prettier**: double quotes, semicolons required (see [.prettierrc](.prettierrc))
 - **TypeScript**: strict mode enabled
 - **Tailwind CSS v4** for styling — use utility classes, avoid inline styles
-- Component files: PascalCase (`ArticleCard.tsx`)
+- Component files: PascalCase (`RecordCard.tsx`)
 - Utility/lib files: camelCase or kebab-case (`url-utils.ts`)
 
 ## 작업 순서와 테스트
