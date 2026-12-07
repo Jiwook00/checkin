@@ -38,6 +38,7 @@ import ArchivePage from "./components/ArchivePage";
 import PhotoAlbumPage from "./components/PhotoAlbumPage";
 import WritePage from "./components/WritePage";
 import AdminRemindersPage from "./components/admin/AdminRemindersPage";
+import RecordPage from "./components/record/RecordPage";
 
 // parse-content와 upload-image 응답에서 이 화면이 읽는 필드.
 type ParseContentResponse =
@@ -52,6 +53,9 @@ type ParseContentResponse =
 type UploadImageResponse =
   | { success: true; original_url: string; storage_url: string }
   | { success: false; storage_url?: never };
+
+// 기록 화면 개편의 미완성 화면. 개발 서버에서만 열리고 라우트 연결은 에픽 #173의 라우트 이슈에서 한다
+const RECORD_DEV_PATH = "/dev/record";
 
 const BUCKET_PREFIX = "/checkin-images/";
 
@@ -167,7 +171,11 @@ export default function App() {
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
-    if (memberId && location.pathname === "/") void fetchEngagement();
+    if (
+      memberId &&
+      (location.pathname === "/" || location.pathname === RECORD_DEV_PATH)
+    )
+      void fetchEngagement();
   }, [location.pathname, memberId]);
 
   const handleAddAnnouncement = async (content: string) => {
@@ -424,6 +432,29 @@ export default function App() {
         onLocalLogin={(email) => void signInAsLocalSeed(email)}
         error={authState.error}
       />
+    );
+  }
+
+  if (import.meta.env.DEV && location.pathname === RECORD_DEV_PATH) {
+    return (
+      <>
+        <RecordPage
+          member={authState.member}
+          articles={articles}
+          loading={loading}
+          sessionQuestions={sessionQuestions}
+          engagement={engagement}
+          onAddClick={() => setShowAddModal(true)}
+        />
+        <AddArticleModal
+          isOpen={showAddModal}
+          onClose={() => setShowAddModal(false)}
+          onSubmit={handleAddArticle}
+          onSaveAvatar={handleSaveAvatar}
+          defaultSession={defaultSession}
+          sessionQuestions={sessionQuestions}
+        />
+      </>
     );
   }
 

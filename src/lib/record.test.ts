@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   formatRecordArticleDate,
   getMeetingMonth,
+  formatRecordMeetingDate,
+  getRecordCalendar,
+  getRecordCurrentMonth,
   getRecordDayCountdown,
   getRecordMeeting,
   getRecordMonthStatus,
   getRecordNeighbors,
+  getRecordPreview,
   groupRecordArticles,
+  shiftRecordMonth,
 } from "./record";
 
 const confirmedPoll = {
@@ -181,5 +186,73 @@ describe("기록 모임 달", () => {
       "first",
       "early",
     ]);
+  });
+});
+
+describe("기록 카드와 달력", () => {
+  it("V16 카드 미리보기는 글자만 뽑아 두 줄로 자른다", () => {
+    const doc = JSON.stringify({
+      type: "doc",
+      content: [
+        { type: "heading", content: [{ type: "text", text: "한 일" }] },
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "첫 " },
+            { type: "text", text: "배포", marks: [{ type: "bold" }] },
+            { type: "text", text: "까지 갔다" },
+          ],
+        },
+        { type: "bulletList", content: [] },
+      ],
+    });
+    expect(getRecordPreview(doc)).toBe("한 일 첫 배포까지 갔다");
+
+    const markdown =
+      "## 잘한 것\n\n- **매일** 30분 [커밋](https://a.dev)\n![이미지](https://a.dev/x.png)\n\n`코드` 끝";
+    expect(getRecordPreview(markdown)).toBe("잘한 것 매일 30분 커밋 코드 끝");
+
+    const long = getRecordPreview("가".repeat(300));
+    expect(long).toBe("가".repeat(140) + "…");
+    expect(getRecordPreview("")).toBe("");
+    expect(getRecordPreview('{"type":"doc","content":[]}')).toBe("");
+  });
+
+  it("V17 이번 모임 달은 서울 날짜의 달이고 이전·다음 달은 해를 넘어 간다", () => {
+    expect(getRecordCurrentMonth(new Date("2026-11-30T16:00:00Z"))).toBe(
+      "2026-12",
+    );
+    expect(getRecordCurrentMonth(new Date("2026-11-30T14:59:00Z"))).toBe(
+      "2026-11",
+    );
+    expect(shiftRecordMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftRecordMonth("2026-01", -1)).toBe("2025-12");
+    expect(shiftRecordMonth("2026-11", 0)).toBe("2026-11");
+  });
+
+  it("V17 달력은 일요일부터 온전한 주로 채우고 모임 날을 모두 표시한다", () => {
+    // 2026-11-01은 일요일, 30일은 월요일
+    const cells = getRecordCalendar("2026-11", ["2026-11-07", "2026-11-14"]);
+    expect(cells).toHaveLength(35);
+    expect(cells[0]).toMatchObject({ date: "2026-11-01", inMonth: true });
+    expect(cells[34]).toMatchObject({ date: "2026-12-05", inMonth: false });
+    expect(cells.filter((cell) => cell.isMeeting).map((c) => c.date)).toEqual([
+      "2026-11-07",
+      "2026-11-14",
+    ]);
+    // 2026-12-01은 화요일이라 앞 두 칸이 11월 말
+    const december = getRecordCalendar("2026-12", []);
+    expect(december[0]).toMatchObject({ date: "2026-11-29", inMonth: false });
+    expect(december.some((cell) => cell.isMeeting)).toBe(false);
+  });
+
+  it("V17 모임 날짜는 요일과 시각까지 한 줄로 쓴다", () => {
+    expect(formatRecordMeetingDate("2026-11-07", "11:00")).toBe(
+      "11월 7일 (토) 오전 11시",
+    );
+    expect(formatRecordMeetingDate("2026-12-12", "21:30")).toBe(
+      "12월 12일 (토) 오후 9시 30분",
+    );
+    expect(formatRecordMeetingDate("2026-12-12", null)).toBe("12월 12일 (토)");
   });
 });

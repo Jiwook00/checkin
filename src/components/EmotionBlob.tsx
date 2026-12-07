@@ -11,6 +11,8 @@ interface EmotionBlobProps {
   avatar: AvatarConfig;
   size?: number;
   className?: string;
+  // 같은 계열 배경 위에서도 얼굴이 구분되도록 얇은 흰 테두리를 두른다
+  outline?: boolean;
 }
 
 // navy처럼 어두운 배경에선 얼굴 요소를 밝게
@@ -643,6 +645,7 @@ export default function EmotionBlob({
   avatar,
   size = 52,
   className,
+  outline = false,
 }: EmotionBlobProps) {
   const fill = `var(--color-emo-${avatar.color})`;
   const ink = DARK_COLORS.has(avatar.color) ? "#e8eaf6" : "#1a1a1a";
@@ -656,7 +659,12 @@ export default function EmotionBlob({
       className={className}
       aria-hidden="true"
     >
-      <path d={SHAPE_PATH[avatar.shape]} fill={fill} />
+      <path
+        d={SHAPE_PATH[avatar.shape]}
+        fill={fill}
+        stroke={outline ? "var(--color-paper-white)" : undefined}
+        strokeWidth={outline ? 1.6 : undefined}
+      />
       <Eyes type={avatar.eyes} ink={ink} />
       <Nose type={avatar.nose} ink={ink} />
       <Mouth type={avatar.mouth} ink={ink} />

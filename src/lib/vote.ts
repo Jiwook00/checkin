@@ -45,6 +45,29 @@ export async function getActivePoll(): Promise<VotePoll | null> {
   return confirmedPoll;
 }
 
+// 기록 화면의 지난 모임 날짜에 쓰는, 날짜가 확정된 일정 전부
+export type ConfirmedPoll = Pick<
+  VotePoll,
+  | "year"
+  | "month"
+  | "status"
+  | "type"
+  | "location"
+  | "confirmed_date"
+  | "confirmed_time"
+>;
+
+export async function getConfirmedPolls(): Promise<ConfirmedPoll[]> {
+  const { data } = await supabase
+    .from("checkin_vote_polls")
+    .select(
+      "year, month, status, type, location, confirmed_date, confirmed_time",
+    )
+    .eq("status", "confirmed")
+    .overrideTypes<ConfirmedPoll[], { merge: false }>();
+  return data ?? [];
+}
+
 export async function getVoteResponses(
   pollId: string,
 ): Promise<VoteResponse[]> {
