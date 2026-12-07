@@ -226,15 +226,17 @@ export async function updatePollSchedule(
   return { error: error?.message ?? null };
 }
 
+/** 응답은 DB의 ON DELETE CASCADE 가 지운다. RLS 에 막힌 삭제는 에러 없이 0행이라 지운 행을 돌려받아 확인한다 */
 export async function deletePoll(
   pollId: string,
 ): Promise<{ error: string | null }> {
-  await supabase.from("checkin_vote_responses").delete().eq("poll_id", pollId);
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("checkin_vote_polls")
     .delete()
-    .eq("id", pollId);
-  return { error: error?.message ?? null };
+    .eq("id", pollId)
+    .select("id");
+  if (error) return { error: error.message };
+  return { error: data.length === 0 ? "삭제한 일정이 없어요" : null };
 }
 
 export async function upsertVoteResponse(

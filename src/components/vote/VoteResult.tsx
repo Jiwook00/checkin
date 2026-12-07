@@ -85,12 +85,14 @@ export default function VoteResult({
             >
               일정 수정
             </button>
-            <button
-              onClick={onDelete}
-              className="flex-1 border border-hairline text-muted rounded-[8px] py-2 text-xs font-medium hover:border-red-200 hover:text-red-500 transition-colors"
-            >
-              일정 삭제
-            </button>
+            {isAdmin && (
+              <button
+                onClick={onDelete}
+                className="flex-1 border border-hairline text-muted rounded-[8px] py-2 text-xs font-medium hover:border-red-200 hover:text-red-500 transition-colors"
+              >
+                일정 삭제
+              </button>
+            )}
           </div>
         </div>
         {isAdmin && <DiscordEventStatus pollId={poll.id} />}

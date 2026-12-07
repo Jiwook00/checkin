@@ -227,6 +227,7 @@ export default function VotePage({
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [voteState, dispatch] = useReducer(voteReducer, initialVoteState);
   const {
@@ -393,12 +394,15 @@ export default function VotePage({
 
   const handleDeletePoll = async () => {
     setDeleting(true);
+    setDeleteError(null);
     const { error } = await deletePoll(poll.id);
-    if (!error) {
-      onPollChange(null);
-    }
     setDeleting(false);
+    if (error) {
+      setDeleteError("삭제에 실패했어요. 다시 시도해주세요.");
+      return;
+    }
     setDeleteConfirmOpen(false);
+    onPollChange(null);
   };
 
   const handleUpdateMeta = async (data: UpdatePollMetaData) => {
@@ -588,12 +592,14 @@ export default function VotePage({
                 >
                   수정
                 </button>
-                <button
-                  onClick={() => setDeleteConfirmOpen(true)}
-                  className="hidden md:inline-flex text-xs text-muted-soft border border-hairline rounded-full px-3 py-1.5 hover:border-red-200 hover:text-red-500 transition-all"
-                >
-                  삭제
-                </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => setDeleteConfirmOpen(true)}
+                    className="hidden md:inline-flex text-xs text-muted-soft border border-hairline rounded-full px-3 py-1.5 hover:border-red-200 hover:text-red-500 transition-all"
+                  >
+                    삭제
+                  </button>
+                )}
                 <button
                   onClick={() => setClosePhase("tally")}
                   className="text-xs text-muted border border-hairline rounded-full px-3 py-1.5 hover:border-hairline hover:text-ink transition-all"
@@ -1224,9 +1230,15 @@ export default function VotePage({
             <p className="text-xs text-muted mb-5">
               투표 응답도 함께 삭제되며 되돌릴 수 없어요.
             </p>
+            {deleteError && (
+              <p className="text-xs text-red-500 mb-3">{deleteError}</p>
+            )}
             <div className="flex gap-2">
               <button
-                onClick={() => setDeleteConfirmOpen(false)}
+                onClick={() => {
+                  setDeleteConfirmOpen(false);
+                  setDeleteError(null);
+                }}
                 className="flex-1 py-2.5 border border-hairline rounded-[8px] text-sm text-muted hover:border-hairline transition-colors"
               >
                 취소
