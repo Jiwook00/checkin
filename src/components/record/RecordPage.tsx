@@ -7,11 +7,16 @@ import {
   getRecordMeeting,
   getRecordMonthStatus,
   getRecordToday,
+  getRecordYears,
   type RecordMonthStatus,
   groupRecordArticles,
   shiftRecordMonth,
 } from "../../lib/record";
-import { recordPath, type parseRecordPath } from "../../lib/record-route";
+import {
+  recordPath,
+  recordYearPath,
+  type parseRecordPath,
+} from "../../lib/record-route";
 import { getConfirmedPolls, type ConfirmedPoll } from "../../lib/vote";
 import type { Member } from "../../hooks/useAuth";
 import type {
@@ -26,6 +31,7 @@ import MonthBanner from "./MonthBanner";
 import RecordCardGrid from "./RecordCardGrid";
 import RecordContextPanel from "./RecordContextPanel";
 import RecordReader from "./RecordReader";
+import YearView from "./YearView";
 
 interface RecordPageProps {
   route: ReturnType<typeof parseRecordPath>;
@@ -36,6 +42,14 @@ interface RecordPageProps {
   engagement: Record<string, RetrospectiveEngagement>;
   onAddClick: () => void;
   addModalOpen: boolean;
+}
+
+// 연도 보기로 올 때 달력이 실어 보낸 "보던 모임 달"
+function getFromMonth(state: unknown): string | null {
+  if (typeof state !== "object" || state === null || !("from" in state))
+    return null;
+  const { from } = state;
+  return typeof from === "string" && /^\d{4}-\d{2}$/.test(from) ? from : null;
 }
 
 function getEmptyMessage(status: RecordMonthStatus): string | undefined {
@@ -77,6 +91,32 @@ export default function RecordPage({
     return (
       <div className="grid min-h-screen place-items-center bg-paper-bg font-paper-ui text-paper-soft">
         불러오는 중...
+      </div>
+    );
+  }
+
+  if (route.year !== null) {
+    const years = getRecordYears(now);
+    if (!years.includes(route.year))
+      return <Navigate replace to={recordYearPath(years[0]!)} />;
+    return (
+      <div className="grid min-h-screen grid-cols-1 grid-rows-[auto_1fr] bg-paper-bg font-paper-ui text-paper-ink [grid-template-areas:'bar'_'main'] md:grid-cols-[76px_minmax(0,1fr)] md:grid-rows-1 md:[grid-template-areas:'rail_main']">
+        <MobileTopBar isAdmin={member.is_admin} />
+        <IconRail
+          memberId={member.id}
+          nickname={member.nickname}
+          avatarUrl={member.avatar_url}
+          isAdmin={member.is_admin}
+        />
+        <main className="min-w-0 px-4 pt-6 pb-9 [grid-area:main] md:px-7 md:pt-[22px] md:pb-[30px]">
+          <YearView
+            year={route.year}
+            now={now}
+            articles={articles}
+            polls={polls}
+            backMonth={getFromMonth(location.state) ?? currentMonth}
+          />
+        </main>
       </div>
     );
   }
@@ -141,6 +181,11 @@ export default function RecordPage({
         question={sessionQuestions[shiftRecordMonth(month, -1)]}
         onMonthChange={(delta) =>
           void navigate(recordPath(shiftRecordMonth(month, delta)))
+        }
+        onYearOpen={() =>
+          void navigate(recordYearPath(Number(month.slice(0, 4))), {
+            state: { from: month },
+          })
         }
         onMeetingHover={setAllFacesUp}
       />

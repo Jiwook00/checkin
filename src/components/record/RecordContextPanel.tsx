@@ -19,6 +19,7 @@ interface RecordContextPanelProps {
   poll: ConfirmedPoll | null;
   question: string | undefined;
   onMonthChange: (delta: number) => void;
+  onYearOpen: () => void;
   onMeetingHover: (hovering: boolean) => void;
 }
 
@@ -60,6 +61,7 @@ export default function RecordContextPanel({
   poll,
   question,
   onMonthChange,
+  onYearOpen,
   onMeetingHover,
 }: RecordContextPanelProps) {
   const { title, detail } = describeMeeting(meeting, status, poll);
@@ -79,6 +81,7 @@ export default function RecordContextPanel({
           canGoPrevious={month > FIRST_MEETING_MONTH}
           canGoNext={month < lastMonth}
           onMonthChange={onMonthChange}
+          onYearOpen={onYearOpen}
           onMeetingHover={onMeetingHover}
         />
         <div className="mt-2.5 grid grid-cols-[10px_minmax(0,1fr)] items-start gap-2.5">

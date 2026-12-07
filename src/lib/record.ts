@@ -312,3 +312,61 @@ export function formatRecordMeetingDate(
   const clock = `${half} ${hour > 12 ? hour - 12 : hour || 12}시`;
   return minute ? `${label} ${clock} ${minute}분` : `${label} ${clock}`;
 }
+
+export type RecordYearMonthStatus = RecordMonthStatus | "later";
+
+export interface RecordYearMonth<T> {
+  month: string;
+  meeting: RecordMeeting;
+  status: RecordYearMonthStatus;
+  articles: T[];
+}
+
+// 연도 탭: 첫 모임 해부터 올해까지, 가까운 해가 먼저다.
+export function getRecordYears(now: Date): number[] {
+  const first = Number(FIRST_MEETING_MONTH.slice(0, 4));
+  const last = Number(getRecordCurrentMonth(now).slice(0, 4));
+  return Array.from({ length: last - first + 1 }, (_, i) => last - i);
+}
+
+// 연도 보기의 열두 달. 달 화면으로 갈 수 있는 마지막 달(다음 모임 달)보다 뒤는 "later"다.
+export function getRecordYear<T extends RecordArticle>(
+  year: number,
+  articles: readonly T[],
+  polls: readonly RecordPoll[],
+  now: Date,
+): RecordYearMonth<T>[] {
+  const groups = groupRecordArticles(articles);
+  const lastMonth = shiftRecordMonth(getRecordCurrentMonth(now), 1);
+  return Array.from({ length: 12 }, (_, index) => {
+    const month = `${String(year).padStart(4, "0")}-${String(index + 1).padStart(2, "0")}`;
+    if (month > lastMonth) {
+      return {
+        month,
+        meeting: { month, dates: [], representativeDate: null, source: null },
+        status: "later" as const,
+        articles: [],
+      };
+    }
+    const meeting = getRecordMeeting(month, polls);
+    const cards = groups.get(month) ?? [];
+    return {
+      month,
+      meeting,
+      status: getRecordMonthStatus(meeting, cards.length, now),
+      articles: cards,
+    };
+  });
+}
+
+export type RecordDayMark = "confirmed" | "estimated" | "upcoming";
+
+// 달력 속 모임 날의 모양: 확정은 채움, 추정은 빈 동그라미, 다가오는 모임은 점선
+export function getRecordDayMark(
+  meeting: RecordMeeting,
+  status: RecordYearMonthStatus,
+): RecordDayMark | null {
+  if (!meeting.representativeDate || status === "later") return null;
+  if (status === "upcoming") return "upcoming";
+  return meeting.source === "estimated" ? "estimated" : "confirmed";
+}

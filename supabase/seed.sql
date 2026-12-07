@@ -62,6 +62,15 @@ values
    E'## 읽은 책\n\n- 데이터 중심 애플리케이션 설계 (절반)\n\n## 메모\n\n복제 지연 챕터가 제일 재밌었다.',
    '2026-11', 2, now() - interval '1 day', '{"color":"pink","shape":"blob3","eyes":"closed","nose":"none","mouth":"flat"}');
 
+-- 연도 보기의 "지난 확정 모임" 상태(2026년 2월 모임은 알려진 날짜) (F7)
+insert into public.checkin_retrospectives
+  (id, member_id, title, source_type, content_type, content_markdown, session, presentation_order, created_at, avatar)
+values
+  ('00000000-0000-4000-b000-000000000005', '00000000-0000-4000-a000-000000000003',
+   '1월 회고: 운동 습관 만들기', 'other', 'written',
+   E'## 한 일\n\n- 주 3회 달리기\n\n## 다음 달\n\n- 기록 이어 가기',
+   '2026-01', 1, now() - interval '300 days', '{"color":"purple","shape":"blob2","eyes":"happy","nose":"none","mouth":"smile"}');
+
 -- 기록 읽기 화면의 원문 링크와 파싱 상태 (F5, F6)
 update public.checkin_retrospectives
 set content_type = 'url', source_url = 'https://example.com/checkin/failed',

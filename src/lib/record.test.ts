@@ -6,10 +6,13 @@ import {
   getRecordCalendar,
   getRecordCurrentMonth,
   getRecordDayCountdown,
+  getRecordDayMark,
   getRecordMeeting,
   getRecordMonthStatus,
   getRecordNeighbors,
   getRecordPreview,
+  getRecordYear,
+  getRecordYears,
   groupRecordArticles,
   shiftRecordMonth,
 } from "./record";
@@ -254,5 +257,62 @@ describe("기록 카드와 달력", () => {
       "12월 12일 (토) 오후 9시 30분",
     );
     expect(formatRecordMeetingDate("2026-12-12", null)).toBe("12월 12일 (토)");
+  });
+});
+
+describe("기록 연도 보기", () => {
+  const now = new Date("2026-12-02T03:00:00Z");
+
+  it("V18 연도 탭은 첫 모임 해부터 올해까지, 가까운 해가 먼저다", () => {
+    expect(getRecordYears(now)).toEqual([2026, 2025, 2024, 2023]);
+    expect(getRecordYears(new Date("2023-02-05T03:00:00Z"))).toEqual([2023]);
+  });
+
+  it("V18 열두 달은 V14 상태와 그달 글을 담고, 다음 모임 달 너머는 아직으로 둔다", () => {
+    const articles = [
+      article("jan-1", "2026-01"),
+      article("jan-2", "2026-01"),
+      article("oct", "2026-10"),
+    ];
+    const year = getRecordYear(2026, articles, [], now);
+    expect(year.map(({ month }) => month)).toEqual(
+      Array.from(
+        { length: 12 },
+        (_, i) => `2026-${String(i + 1).padStart(2, "0")}`,
+      ),
+    );
+    const at = (month: number) => year[month - 1]!;
+    expect(at(1).status).toBe("past-empty");
+    expect(at(2).status).toBe("past-confirmed");
+    expect(at(2).articles.map(({ id }) => id)).toEqual(["jan-1", "jan-2"]);
+    expect(at(11).status).toBe("past-estimated");
+    expect(at(12).status).toBe("upcoming");
+
+    const early = getRecordYear(
+      2026,
+      articles,
+      [],
+      new Date("2026-03-10T03:00:00Z"),
+    );
+    expect(early[3]!.status).toBe("upcoming");
+    expect(early[4]!.status).toBe("later");
+    expect(early[4]!.articles).toEqual([]);
+    expect(early[4]!.meeting.representativeDate).toBeNull();
+    expect(getRecordYear(2023, [], [], now)[0]!.status).toBe("before-records");
+    expect(getRecordYear(2023, [], [], now)[1]!.status).toBe("past-empty");
+  });
+
+  it("V18 달력의 모임 날 표시는 확정은 채움, 추정은 빈 동그라미, 다가오는 모임은 점선이다", () => {
+    const mark = (month: string, count: number) => {
+      const meeting = getRecordMeeting(month, []);
+      return getRecordDayMark(
+        meeting,
+        getRecordMonthStatus(meeting, count, now),
+      );
+    };
+    expect(mark("2026-02", 1)).toBe("confirmed");
+    expect(mark("2026-11", 2)).toBe("estimated");
+    expect(mark("2026-12", 0)).toBe("upcoming");
+    expect(mark("2023-01", 0)).toBeNull();
   });
 });
