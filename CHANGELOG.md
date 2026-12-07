@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.4.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.3.0...checkin-v1.4.0) (2026-12-07)
+
+
+### Features
+
+* 회고 댓글 알림 설정 분리 ([a98d81d](https://github.com/Jiwook00/checkin/commit/a98d81dfaa37b23d4ae417333e6164bc0f04520e))
+* 회고 댓글 알림 설정 분리 ([220c6b1](https://github.com/Jiwook00/checkin/commit/220c6b175f79a06c40514e0ed72f70ee55e3a3de)), closes [#123](https://github.com/Jiwook00/checkin/issues/123)
+
+
+### Bug Fixes
+
+* 글 상세에서 조회가 끝난 뒤에만 없는 글 안내 표시 ([e6d7791](https://github.com/Jiwook00/checkin/commit/e6d7791fa650dde9c4596b3a275b439ceb7217df))
+* 글 상세에서 조회가 끝난 뒤에만 없는 글 안내 표시 ([814b53d](https://github.com/Jiwook00/checkin/commit/814b53d89a46c4d0302f9cbe7ca7753d8462f7e9)), closes [#122](https://github.com/Jiwook00/checkin/issues/122)
+* 멤버 로그인 직후 회고 목록과 공통 데이터 조회 ([b57be12](https://github.com/Jiwook00/checkin/commit/b57be1298c61358f7a4d572e4917e15c69845ed6))
+* 멤버 로그인 직후 회고 목록과 공통 데이터 조회 ([7d4c0f3](https://github.com/Jiwook00/checkin/commit/7d4c0f3320194e812fe6ac03f9efc5bbb249f61b))
+* 시간 고르는 날의 캘린더 인원을 고른 사람 수로 표시 ([88f6ef3](https://github.com/Jiwook00/checkin/commit/88f6ef36d1163905984c7f5a76f33e3343dfdd76))
+* 시간 고르는 날의 캘린더 인원을 고른 사람 수로 표시 ([#164](https://github.com/Jiwook00/checkin/issues/164)) ([8f55af7](https://github.com/Jiwook00/checkin/commit/8f55af7b36d1164c8435c66eba546d7fa5ac6b17))
+* 일정 삭제가 DB에서 지워지도록 관리자 DELETE 정책 추가 ([4f8ad13](https://github.com/Jiwook00/checkin/commit/4f8ad13598e711f0b2c5403cf8de9af5095a6aa3)), closes [#115](https://github.com/Jiwook00/checkin/issues/115)
+* 일정 삭제가 DB에서 지워지지 않는 문제 수정 ([3fcd2c5](https://github.com/Jiwook00/checkin/commit/3fcd2c52efeeacba930d10e54e7fd30da97ed099))
+* 포맷 훅이 저장소 전체 대신 수정한 파일만 포맷 ([2843536](https://github.com/Jiwook00/checkin/commit/284353610984b60de7b260a1f18dd7b3ba7c0c05))
+* 화이트리스트에서 빠진 멤버의 데이터 접근 차단 ([cb5f08d](https://github.com/Jiwook00/checkin/commit/cb5f08df8e2bf629c5c044a0b4ceaea4f1bbe2c0))
+* 화이트리스트에서 빠진 멤버의 데이터 접근 차단 ([9c82ede](https://github.com/Jiwook00/checkin/commit/9c82ede6cc815adbc585ec9b58d4be2726557be2)), closes [#165](https://github.com/Jiwook00/checkin/issues/165)
+
 ## [1.3.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.2.0...checkin-v1.3.0) (2026-11-17)
 
 
