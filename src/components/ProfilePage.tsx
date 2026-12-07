@@ -49,7 +49,9 @@ export default function ProfilePage({
 
     const reader = new FileReader();
     reader.onload = (ev) => {
-      if (ev.target?.result) setCropSrc(ev.target.result as string);
+      if (typeof ev.target?.result === "string" && ev.target.result) {
+        setCropSrc(ev.target.result);
+      }
     };
     reader.readAsDataURL(file);
   };

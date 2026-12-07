@@ -6,7 +6,8 @@ export async function fetchSessionQuestions(): Promise<SessionQuestions> {
   const { data, error } = await supabase
     .from("checkin_session_questions")
     .select("session, question")
-    .eq("status", "approved");
+    .eq("status", "approved")
+    .overrideTypes<{ session: string; question: string }[], { merge: false }>();
   if (error || !data) return {};
   return Object.fromEntries(data.map((r) => [r.session, r.question]));
 }

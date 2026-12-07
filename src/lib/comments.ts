@@ -8,9 +8,10 @@ export async function fetchComments(
     .from("checkin_comments")
     .select("*, checkin_members!member_id(nickname, avatar_url)")
     .eq("retrospective_id", retrospectiveId)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .overrideTypes<Comment[], { merge: false }>();
   if (error || !data) return [];
-  return data as Comment[];
+  return data;
 }
 
 export async function addComment(

@@ -55,7 +55,7 @@ function MiniMonthPicker({
 }) {
   const firstDow = new Date(year, month - 1, 1).getDay();
   const daysInMonth = new Date(year, month, 0).getDate();
-  const cells: (number | null)[] = Array(firstDow).fill(null);
+  const cells: (number | null)[] = Array<null>(firstDow).fill(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
   while (cells.length % 7 !== 0) cells.push(null);
   const rows: (number | null)[][] = [];

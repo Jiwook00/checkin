@@ -9,9 +9,10 @@ export async function fetchReactions(targetIds: string[]): Promise<Reaction[]> {
     .from("checkin_reactions")
     .select("*, checkin_members!member_id(nickname)")
     .in("target_id", targetIds)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .overrideTypes<Reaction[], { merge: false }>();
   if (error || !data) return [];
-  return data as Reaction[];
+  return data;
 }
 
 // 특정 대상의 반응을 이모지별로 묶는다 (렌더 타임 집계, 최초 등장 순서 유지).

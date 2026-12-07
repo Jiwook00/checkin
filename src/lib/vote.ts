@@ -28,21 +28,21 @@ export async function getActivePoll(): Promise<VotePoll | null> {
   // open poll 우선, 없으면 가장 최근 confirmed
   const { data: openPoll } = await supabase
     .from("checkin_vote_polls")
-    .select("*")
+    .select<"*", VotePoll>("*")
     .eq("status", "open")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (openPoll) return openPoll as VotePoll;
+  if (openPoll) return openPoll;
 
   const { data: confirmedPoll } = await supabase
     .from("checkin_vote_polls")
-    .select("*")
+    .select<"*", VotePoll>("*")
     .eq("status", "confirmed")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  return confirmedPoll as VotePoll | null;
+  return confirmedPoll;
 }
 
 export async function getVoteResponses(
@@ -51,8 +51,9 @@ export async function getVoteResponses(
   const { data } = await supabase
     .from("checkin_vote_responses")
     .select("*")
-    .eq("poll_id", pollId);
-  return (data ?? []) as VoteResponse[];
+    .eq("poll_id", pollId)
+    .overrideTypes<VoteResponse[], { merge: false }>();
+  return data ?? [];
 }
 
 export async function getTotalMemberCount(): Promise<number> {
@@ -70,12 +71,16 @@ export interface MemberInfo {
 export async function getMemberInfo(): Promise<Record<string, MemberInfo>> {
   const { data } = await supabase
     .from("checkin_members")
-    .select("id, nickname, avatar_url");
+    .select("id, nickname, avatar_url")
+    .overrideTypes<
+      { id: string; nickname: string; avatar_url: string | null }[],
+      { merge: false }
+    >();
   const map: Record<string, MemberInfo> = {};
   for (const m of data ?? []) {
-    map[m.id as string] = {
-      nickname: m.nickname as string,
-      avatarUrl: (m.avatar_url as string | null) ?? null,
+    map[m.id] = {
+      nickname: m.nickname,
+      avatarUrl: m.avatar_url ?? null,
     };
   }
   return map;
@@ -123,10 +128,10 @@ export async function createPoll(
       year,
       month,
     })
-    .select()
+    .select<"*", VotePoll>()
     .single();
 
-  return { poll: poll as VotePoll | null, error: error?.message ?? null };
+  return { poll, error: error?.message ?? null };
 }
 
 export async function confirmPoll(
@@ -154,17 +159,20 @@ export async function getPollDiscordEvent(
     .from("checkin_vote_polls")
     .select("discord_event_id, discord_event_error, discord_event_synced_at")
     .eq("id", pollId)
-    .maybeSingle();
-  return (data as PollDiscordEvent | null) ?? null;
+    .maybeSingle()
+    .overrideTypes<PollDiscordEvent, { merge: false }>();
+  return data ?? null;
 }
 
 /** 관리자 "다시 시도". 요청을 넣기만 하고 결과는 getPollDiscordEvent 로 다시 읽는다 */
 export async function syncDiscordEvent(
   pollId: string,
 ): Promise<{ error: string | null }> {
-  const { data, error } = await supabase.rpc("checkin_sync_discord_event", {
-    p_poll_id: pollId,
-  });
+  const { data, error } = await supabase
+    .rpc("checkin_sync_discord_event", {
+      p_poll_id: pollId,
+    })
+    .overrideTypes<boolean, { merge: false }>();
   if (error) return { error: error.message };
   return { error: data === false ? "요청을 보내지 못했어요" : null };
 }

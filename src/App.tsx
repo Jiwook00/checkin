@@ -39,6 +39,20 @@ import PhotoAlbumPage from "./components/PhotoAlbumPage";
 import WritePage from "./components/WritePage";
 import AdminRemindersPage from "./components/admin/AdminRemindersPage";
 
+// parse-content와 upload-image 응답에서 이 화면이 읽는 필드.
+type ParseContentResponse =
+  | {
+      success: true;
+      data: Pick<Retrospective, "id" | "content_html" | "content_markdown">;
+      image_urls: string[];
+    }
+  | { success: false; article_id: string | null; error_code: string }
+  | { success: false; article_id?: never; error_code?: never };
+
+type UploadImageResponse =
+  | { success: true; original_url: string; storage_url: string }
+  | { success: false; storage_url?: never };
+
 const BUCKET_PREFIX = "/checkin-images/";
 
 function extractStorageImagePaths(
@@ -113,10 +127,11 @@ export default function App() {
   const fetchEngagement = async () => {
     const { data } = await supabase
       .from("checkin_retrospective_engagement")
-      .select("*");
+      .select("*")
+      .overrideTypes<RetrospectiveEngagement[], { merge: false }>();
     if (data) {
       const map: Record<string, RetrospectiveEngagement> = {};
-      for (const row of data as RetrospectiveEngagement[]) {
+      for (const row of data) {
         map[row.retrospective_id] = row;
       }
       setEngagement(map);
@@ -124,9 +139,10 @@ export default function App() {
   };
 
   const fetchAnnouncement = async () => {
+    const columns = "*, checkin_members!created_by(nickname)";
     const { data } = await supabase
       .from("checkin_announcements")
-      .select("*, checkin_members!created_by(nickname)")
+      .select<typeof columns, Announcement>(columns)
       .eq("is_active", true)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -238,13 +254,13 @@ export default function App() {
       () => setStatus("본문 위치를 찾는 중..."),
       1500,
     );
-    const { data, error } = await supabase.functions
-      .invoke("parse-content", { body: form })
+    const parseResult = await supabase.functions
+      .invoke<ParseContentResponse>("parse-content", { body: form })
       .finally(() => clearTimeout(slowTimer));
 
     // 서버에 닿지 못한 경우(401, 함수 다운 등)만 프론트가 링크를 저장한다.
     // 서버가 응답했다면 파싱 실패 시 링크 저장은 서버가 이미 했다.
-    if (error) {
+    if (parseResult.error) {
       const { data: linkRow, error: linkError } = await supabase
         .from("checkin_retrospectives")
         .insert({
@@ -259,11 +275,13 @@ export default function App() {
           presentation_order: Math.floor(Math.random() * 1000) + 1,
         })
         .select("id")
-        .single();
+        .single()
+        .overrideTypes<Pick<Retrospective, "id">, { merge: false }>();
       if (linkError) throw new Error(linkError.message);
       await fetchArticles();
       return { articleId: linkRow.id, parseError: "UNREACHABLE" };
     }
+    const { data } = parseResult;
     if (!data?.success) {
       if (!data?.article_id)
         throw new Error(parseErrorMessage(data?.error_code));
@@ -279,9 +297,12 @@ export default function App() {
 
       const results = await Promise.allSettled(
         imageUrls.map(async (url: string) => {
-          const result = await supabase.functions.invoke("upload-image", {
-            body: { image_url: url },
-          });
+          const result = await supabase.functions.invoke<UploadImageResponse>(
+            "upload-image",
+            {
+              body: { image_url: url },
+            },
+          );
           processed++;
           setStatus(`이미지 처리 중... (${processed}/${imageUrls.length})`);
           return result;
