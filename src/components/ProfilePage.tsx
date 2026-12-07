@@ -176,7 +176,7 @@ export default function ProfilePage({
                     role="switch"
                     aria-checked={member[key]}
                     aria-labelledby={`${key}-label`}
-                    onClick={() => handleNotifyToggle(key)}
+                    onClick={() => void handleNotifyToggle(key)}
                     disabled={savingNotify}
                     className={`relative shrink-0 w-11 h-6 rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
                       member[key] ? "bg-primary" : "bg-surface-strong"
@@ -211,7 +211,7 @@ export default function ProfilePage({
       {cropSrc && (
         <AvatarCropModal
           imageSrc={cropSrc}
-          onConfirm={handleCropConfirm}
+          onConfirm={(blob) => void handleCropConfirm(blob)}
           onCancel={() => setCropSrc(null)}
         />
       )}

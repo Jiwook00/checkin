@@ -246,7 +246,7 @@ export default function AddArticleModal({
               ) : (
                 /* API 완료 — 수동 확인 */
                 <button
-                  onClick={handleConfirmAvatar}
+                  onClick={() => void handleConfirmAvatar()}
                   disabled={saving}
                   className="w-full rounded-[8px] bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active disabled:opacity-50"
                 >

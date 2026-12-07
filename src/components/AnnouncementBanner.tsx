@@ -55,7 +55,7 @@ export default function AnnouncementBanner({
             취소
           </button>
           <button
-            onClick={handleSubmit}
+            onClick={() => void handleSubmit()}
             disabled={submitting || !text.trim()}
             className="rounded-[8px] bg-amber-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-600 disabled:opacity-50 transition-colors"
           >
@@ -80,7 +80,7 @@ export default function AnnouncementBanner({
             </span>
           )}
           <button
-            onClick={handleDeactivate}
+            onClick={() => void handleDeactivate()}
             className="text-amber-400 hover:text-amber-700 transition-colors text-sm leading-none"
             title="공지 해제"
           >

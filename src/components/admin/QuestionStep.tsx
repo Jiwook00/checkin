@@ -104,7 +104,7 @@ export default function QuestionStep({
           />
           <button
             type="button"
-            onClick={suggest}
+            onClick={() => void suggest()}
             disabled={suggesting}
             className="shrink-0 rounded-[8px] border border-hairline px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
           >
@@ -112,7 +112,7 @@ export default function QuestionStep({
           </button>
           <button
             type="button"
-            onClick={approve}
+            onClick={() => void approve()}
             disabled={!text.trim() || saving}
             className="shrink-0 rounded-[8px] bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-active disabled:bg-primary-disabled disabled:text-muted-soft"
           >

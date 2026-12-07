@@ -481,7 +481,7 @@ export default function VotePage({
         <PollForm
           pollType={pollType}
           onBack={() => setCreateStep("preset")}
-          onSubmit={handleCreatePoll}
+          onSubmit={(data) => void handleCreatePoll(data)}
           disabled={creating}
         />
       </div>
@@ -941,7 +941,7 @@ export default function VotePage({
                             </p>
                           )}
                           <button
-                            onClick={handleSave}
+                            onClick={() => void handleSave()}
                             disabled={saving}
                             className="w-full py-2.5 bg-primary text-white text-sm font-semibold rounded-[8px] hover:bg-primary/90 transition-colors disabled:opacity-50"
                           >
@@ -1004,7 +1004,7 @@ export default function VotePage({
                               </p>
                             )}
                             <button
-                              onClick={handleSave}
+                              onClick={() => void handleSave()}
                               disabled={!canSave || saving}
                               className="w-full py-2.5 bg-primary text-white text-sm font-semibold rounded-[8px] hover:bg-primary/90 transition-colors disabled:opacity-50"
                             >
@@ -1260,7 +1260,7 @@ export default function VotePage({
                     날짜 선택으로
                   </button>
                   <button
-                    onClick={handleSave}
+                    onClick={() => void handleSave()}
                     disabled={saving}
                     className="flex-[2] bg-primary text-white rounded-[12px] py-2.5 text-sm font-bold disabled:opacity-50"
                   >
@@ -1278,7 +1278,7 @@ export default function VotePage({
                     참석 불가
                   </button>
                   <button
-                    onClick={handleSave}
+                    onClick={() => void handleSave()}
                     disabled={!canSave || saving}
                     className="flex-[2] bg-primary text-white rounded-[12px] py-2.5 text-sm font-bold disabled:opacity-40"
                   >
@@ -1305,7 +1305,7 @@ export default function VotePage({
           confirmedDate={confirmedDate}
           onSelectConfirmedDate={setConfirmedDate}
           confirming={confirming}
-          onConfirm={handleConfirm}
+          onConfirm={() => void handleConfirm()}
         />
       )}
 
@@ -1338,7 +1338,7 @@ export default function VotePage({
                 취소
               </button>
               <button
-                onClick={handleDeletePoll}
+                onClick={() => void handleDeletePoll()}
                 disabled={deleting}
                 className="flex-1 py-2.5 bg-red-500 text-white rounded-[8px] text-sm font-semibold hover:bg-red-600 transition-colors disabled:opacity-40"
               >

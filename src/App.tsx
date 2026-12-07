@@ -391,8 +391,8 @@ export default function App() {
   if (authState.status === "unauthenticated") {
     return (
       <LoginPage
-        onLogin={signInWithGoogle}
-        onLocalLogin={signInAsLocalSeed}
+        onLogin={() => void signInWithGoogle()}
+        onLocalLogin={(email) => void signInAsLocalSeed(email)}
         error={authState.error}
       />
     );
@@ -402,7 +402,7 @@ export default function App() {
     <Layout
       nickname={authState.member.nickname}
       isAdmin={authState.member.is_admin}
-      onLogout={signOut}
+      onLogout={() => void signOut()}
       onAddClick={() => setShowAddModal(true)}
       fullBleed={
         location.pathname === "/archive" ||
@@ -441,7 +441,7 @@ export default function App() {
                   articles={filteredArticles}
                   engagement={engagement}
                   onArticleClick={(article) =>
-                    navigate(`/articles/${article.id}`)
+                    void navigate(`/articles/${article.id}`)
                   }
                   currentMemberId={authState.member.id}
                   onEdit={handleEditArticleAction}
@@ -488,7 +488,7 @@ export default function App() {
               memberId={authState.member.id}
               defaultSession={defaultSession}
               sessionQuestions={sessionQuestions}
-              onSave={fetchArticles}
+              onSave={() => void fetchArticles()}
             />
           }
         />
@@ -499,7 +499,7 @@ export default function App() {
               memberId={authState.member.id}
               defaultSession={defaultSession}
               sessionQuestions={sessionQuestions}
-              onSave={fetchArticles}
+              onSave={() => void fetchArticles()}
             />
           }
         />

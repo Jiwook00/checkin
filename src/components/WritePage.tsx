@@ -6,7 +6,7 @@ import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import type { AvatarConfig, SessionQuestions } from "../types";
@@ -236,6 +236,17 @@ export default function WritePage({
     }
   };
 
+  const handleImageInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await handleImageFile(file);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "이미지 업로드 실패");
+    }
+    e.target.value = "";
+  };
+
   return (
     <div className="h-full overflow-y-auto bg-canvas">
       {/* 감정 아바타 선택 오버레이 */}
@@ -262,7 +273,7 @@ export default function WritePage({
             )}
             <button
               type="button"
-              onClick={handleConfirmAvatar}
+              onClick={() => void handleConfirmAvatar()}
               disabled={savingAvatar}
               className="mt-5 w-full rounded-[8px] bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active disabled:opacity-50"
             >
@@ -275,7 +286,7 @@ export default function WritePage({
       <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-hairline bg-canvas px-4 py-3">
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() => void navigate("/")}
           className="text-sm text-muted transition-colors hover:text-body"
         >
           ← 뒤로
@@ -284,7 +295,7 @@ export default function WritePage({
         {error && <span className="text-xs text-error">{error}</span>}
         <button
           type="button"
-          onClick={handleSave}
+          onClick={() => void handleSave()}
           disabled={saving}
           className="rounded-[8px] bg-primary px-4 py-1.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active disabled:opacity-50"
         >
@@ -413,16 +424,7 @@ export default function WritePage({
         type="file"
         accept="image/*"
         className="hidden"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            await handleImageFile(file);
-          } catch (err) {
-            setError(err instanceof Error ? err.message : "이미지 업로드 실패");
-          }
-          e.target.value = "";
-        }}
+        onChange={(event) => void handleImageInputChange(event)}
       />
     </div>
   );

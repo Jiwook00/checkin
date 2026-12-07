@@ -104,7 +104,7 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
       </p>
       {canRetry && (
         <button
-          onClick={handleRetry}
+          onClick={() => void handleRetry()}
           className="flex-shrink-0 text-xs text-body border border-hairline rounded-full px-3 py-1 hover:border-muted hover:text-ink transition-colors"
         >
           {event?.discord_event_error || requestError ? "다시 시도" : "만들기"}
