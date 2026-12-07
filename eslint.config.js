@@ -6,7 +6,8 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  // supabase/functions 는 Deno라 deno lint 가 본다 (scripts/check-functions.sh, #146)
+  globalIgnores(["dist", "supabase/functions"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -21,7 +22,7 @@ export default defineConfig([
     },
   },
   // Type-aware rules follow the app and Vite tsconfig files.
-  // Deno Edge Functions (#146) and standalone scripts keep their existing lint rules.
+  // Standalone scripts keep their existing lint rules.
   //
   // #147 이후에도 strictTypeChecked는 일괄 적용하지 않는다.
   // - 스타일: no-confusing-void-expression, restrict-template-expressions는

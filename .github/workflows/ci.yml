@@ -60,3 +60,19 @@ jobs:
 
       - name: 프론트 테스트
         run: npm test
+
+  deno:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Deno 설정
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.7
+
+      - name: Edge Function 린트·타입·테스트
+        run: npm run test:functions

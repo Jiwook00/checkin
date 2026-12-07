@@ -13,12 +13,16 @@ npm run build     # TypeScript check + Vite production build
 npm run lint      # ESLint
 npm run preview   # Preview production build locally
 npm test          # Vitest (src/**/*.test.ts, *.test.tsx)
-npm run check     # 포맷 → 린트 → 타입 → 시크릿 → Vitest. PR CI가 같은 검사를 돈다 (커밋 전 훅은 시크릿·포맷·린트)
+npm run test:functions # Edge Function: deno lint → deno check → deno test (Deno 2 필요)
+npm run check     # 포맷 → 린트 → 타입 → 시크릿 → Vitest → 함수. PR CI가 같은 검사를 돈다 (커밋 전 훅은 시크릿·포맷·린트)
 ```
 
 테스트 도구는 에픽 #138에서 차례로 들어온다: DB(pgTAP) → 프론트(Vitest) → Edge Function(`deno test`) → 브라우저(Playwright). 들어온 도구는 `npm run check`와 CI에 붙인다.
 
 For Supabase Edge Functions (Deno runtime in `supabase/functions/`):
+
+- 린트는 ESLint가 아니라 `deno lint`가 본다. 테스트는 함수 옆 `*.test.ts`이고, 외부 호출은 `_shared/testing.ts`의 가짜 `fetch`로 받는다 (네트워크 권한 없이 돈다)
+- `deno.lock`을 만들거나 커밋하지 않는다(`--no-lock`). 함수 폴더에 남은 lockfile은 배포를 막는다
 
 ```bash
 supabase functions serve parse-content  # Local function dev
