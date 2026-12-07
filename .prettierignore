@@ -1,2 +1,6 @@
 # release-please가 생성한다. 손으로 고치거나 포맷하지 않는다
 CHANGELOG.md
+
+# Claude Code가 직접 다시 쓴다. Prettier와 줄바꿈 규칙이 달라 매번 diff가 생긴다
+.claude/settings.json
+.claude/settings.local.json
