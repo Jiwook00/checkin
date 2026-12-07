@@ -115,3 +115,23 @@ jobs:
         with:
           name: playwright-screenshots
           path: test-results/*/*.png
+
+  db-permissions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+
+      - name: 로컬 Supabase 시작
+        run: supabase start -x storage-api,imgproxy,edge-runtime,studio,postgres-meta,mailpit,realtime,logflare,vector,supavisor
+
+      - name: 마이그레이션 검증
+        run: supabase db reset --local --no-seed
+
+      - name: 인증·권한 검사
+        run: npm run test:db
