@@ -1,0 +1,1 @@
+npm run check:secrets -- --staged && npx --no-install lint-staged --concurrent false

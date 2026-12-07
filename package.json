@@ -7,8 +7,13 @@
     "dev": "vite",
     "dev:local": "VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0 vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "lint": "eslint . --max-warnings 0",
+    "preview": "vite preview",
+    "format:check": "prettier --check . \"!AGENTS.md\" \"!.claude/settings.json\" --ignore-path .gitignore --ignore-path .prettierignore",
+    "typecheck": "tsc -b",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets",
+    "prepare": "node .husky/install.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.97.0",
@@ -41,10 +46,16 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "~16.2.7",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.2.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.0",
     "vite": "^7.3.1"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown",
+    "**/*.{js,mjs,cjs,ts,tsx}": "eslint --max-warnings 0"
   }
 }

@@ -62,6 +62,7 @@ npm run dev:local   # 로컬 Supabase에 붙은 개발 서버
 ## 규칙
 
 - **커밋**: [Conventional Commits](https://www.conventionalcommits.org/). `feat:` `fix:` `chore:` `docs:` `refactor:` 뒤에 한국어로 적습니다. `CHANGELOG.md`와 `package.json`의 버전은 직접 고치지 않습니다.
+- **커밋 전 검사**는 `npm install`로 설치됩니다. 커밋 훅을 건너뛰는 `--no-verify`는 사용하지 않습니다.
 - **UI**: 색은 [`DESIGN.md`](../DESIGN.md)의 토큰 이름으로만 씁니다. 새 페이지나 레이아웃처럼 크게 바꿀 때는 미리보기를 먼저 만들어 이슈에서 함께 고릅니다.
 - **화면 문구**는 한국어로 씁니다.
 - **설계 결정**: 방식을 두고 고민한 결정(DB 구조, 알림 규칙, 권한 등)은 [`docs/madr/`](../docs/madr/)에 ADR로 남깁니다. 기존 ADR과 같은 형식으로, 번호는 이어서 붙입니다. 기존 ADR의 결정을 바꾸는 작업이라면 그 ADR을 고치거나 새 ADR에서 링크합니다.
