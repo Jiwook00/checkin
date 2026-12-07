@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
-    "format:check": "prettier --check . \"!AGENTS.md\" \"!.claude/settings.json\" --ignore-path .gitignore --ignore-path .prettierignore",
+    "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore",
     "typecheck": "tsc -b",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets",
