@@ -55,7 +55,7 @@ export default function EditArticleModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium text-body">
               제목 <span className="text-error">*</span>

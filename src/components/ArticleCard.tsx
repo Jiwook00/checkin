@@ -122,7 +122,7 @@ export default function ArticleCard({
                 {confirmDelete ? (
                   <>
                     <button
-                      onClick={handleDelete}
+                      onClick={(e) => void handleDelete(e)}
                       className="text-xs text-error hover:text-red-700 px-1"
                     >
                       확인
@@ -139,7 +139,7 @@ export default function ArticleCard({
                   </>
                 ) : (
                   <button
-                    onClick={handleDelete}
+                    onClick={(e) => void handleDelete(e)}
                     className="text-xs text-muted hover:text-error px-1"
                   >
                     삭제

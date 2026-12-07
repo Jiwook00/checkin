@@ -243,7 +243,7 @@ export default function AdminRemindersPage({
           draftByMember={draftByMember}
           progress={state.progress}
           busy={busy}
-          onGenerate={generate}
+          onGenerate={(ids) => void generate(ids)}
         />
       )}
 
@@ -253,7 +253,7 @@ export default function AdminRemindersPage({
           writtenIds={writtenIds}
           draftByMember={draftByMember}
           progress={state.progress}
-          onGenerate={generate}
+          onGenerate={(ids) => void generate(ids)}
           onReview={handleReview}
           onSend={handleSend}
         />

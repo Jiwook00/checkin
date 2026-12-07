@@ -675,7 +675,7 @@ export function EditPollModal({
 
         <div className="p-5 border-t border-hairline-soft">
           <button
-            onClick={handleSave}
+            onClick={() => void handleSave()}
             disabled={saving}
             className="w-full py-2.5 bg-primary text-on-primary rounded-[8px] text-sm font-semibold hover:bg-primary-active transition-colors disabled:opacity-40"
           >

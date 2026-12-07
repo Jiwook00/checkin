@@ -45,7 +45,7 @@ export default function ArticleReader({
         {/* 상단 네비게이션 */}
         <div className="mb-8 flex items-center justify-between">
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => void navigate(-1)}
             className="flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink"
           >
             <span>&larr;</span> 목록으로

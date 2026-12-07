@@ -83,7 +83,7 @@ function MailPreview({ draft }: { draft: ReminderDraft }) {
         </p>
         <button
           type="button"
-          onClick={copy}
+          onClick={() => void copy()}
           disabled={!text}
           className="rounded-[8px] border border-hairline px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
         >
@@ -228,7 +228,7 @@ function ReviewActions({
           <button
             type="button"
             disabled={busy}
-            onClick={() => submit({ status: "draft" })}
+            onClick={() => void submit({ status: "draft" })}
             className="shrink-0 rounded-[8px] border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
           >
             다시 검토
@@ -276,7 +276,7 @@ function ReviewActions({
             type="button"
             disabled={!canSubmit || busy}
             onClick={() =>
-              submit(
+              void submit(
                 isEdit
                   ? { status: "edited", editedMail: text, note }
                   : { status: "rejected", note },
@@ -313,7 +313,7 @@ function ReviewActions({
         <button
           type="button"
           disabled={busy || !draft.mail}
-          onClick={() => submit({ status: "approved" })}
+          onClick={() => void submit({ status: "approved" })}
           className="rounded-[8px] bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-active disabled:bg-primary-disabled disabled:text-muted-soft"
         >
           승인
@@ -398,7 +398,7 @@ function HtmlExportActions({
           </button>
           <button
             type="button"
-            onClick={copyHtml}
+            onClick={() => void copyHtml()}
             disabled={!rendered.ok}
             className={EXPORT_BUTTON}
           >
@@ -449,7 +449,7 @@ function SendActions({
         <button
           type="button"
           disabled={busy}
-          onClick={() => submit(!draft.sent_at)}
+          onClick={() => void submit(!draft.sent_at)}
           className={
             draft.sent_at
               ? "shrink-0 rounded-[8px] border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"

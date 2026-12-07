@@ -151,7 +151,9 @@ export default function CommentSection({
       <div className="border-t border-hairline pt-6">
         <ReactionBar
           groups={postGroups}
-          onToggle={(e) => handleToggle("retrospective", retrospectiveId, e)}
+          onToggle={(e) =>
+            void handleToggle("retrospective", retrospectiveId, e)
+          }
         />
       </div>
 
@@ -195,7 +197,7 @@ export default function CommentSection({
                       {c.member_id === currentMemberId && (
                         <button
                           type="button"
-                          onClick={() => handleDelete(c.id)}
+                          onClick={() => void handleDelete(c.id)}
                           className="ml-auto text-xs text-muted-soft opacity-0 transition hover:text-error group-hover:opacity-100"
                         >
                           삭제
@@ -208,7 +210,7 @@ export default function CommentSection({
                     <ReactionBar
                       size="sm"
                       groups={groups}
-                      onToggle={(e) => handleToggle("comment", c.id, e)}
+                      onToggle={(e) => void handleToggle("comment", c.id, e)}
                     />
                   </div>
                 </li>
@@ -229,7 +231,7 @@ export default function CommentSection({
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={handleSubmit}
+              onClick={() => void handleSubmit()}
               disabled={!draft.trim() || submitting}
               className="h-8 rounded-[8px] bg-primary px-4 text-[13px] font-semibold text-on-primary transition-colors hover:bg-primary-active disabled:bg-primary-disabled disabled:text-muted"
             >
