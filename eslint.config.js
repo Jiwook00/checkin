@@ -7,7 +7,12 @@ import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
   // supabase/functions 는 Deno라 deno lint 가 본다 (scripts/check-functions.sh, #146)
-  globalIgnores(["dist", "supabase/functions"]),
+  globalIgnores([
+    "dist",
+    "supabase/functions",
+    "playwright-report",
+    "test-results",
+  ]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
