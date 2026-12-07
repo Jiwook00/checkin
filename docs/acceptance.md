@@ -45,6 +45,7 @@
 | V4  | 오프라인 투표의 평일 현황                 | 날짜×시간별 인원                                |
 | V5  | 현황의 순서                               | 날짜 순서와 상관없이 득표가 많은 순             |
 | V6  | 참여 불가로 저장                          | 고른 날짜가 남지 않아 어느 집계에도 세지 않는다 |
+| V7  | 시간을 고르는 날의 캘린더                 | 한 시간이라도 고른 사람 수(중복 없이)           |
 
 다음 후보: `src/lib/reactions.ts`, `src/lib/parse-errors.ts`, `src/lib/source-type.ts`, `src/lib/reminder-mail/render.ts`
 

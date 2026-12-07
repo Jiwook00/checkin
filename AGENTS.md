@@ -160,7 +160,7 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 
 캘린더 칸과 득표 현황은 세는 단위가 달라 숫자가 다를 수 있다. 규칙은 [`docs/acceptance.md`](docs/acceptance.md#v-프론트-로직) V 항목이고, [`src/lib/vote-tally.test.tsx`](src/lib/vote-tally.test.tsx)가 지킨다.
 
-시간 그리드 날(주말, 오프라인은 모든 날)의 캘린더 숫자는 지금 "가장 많이 고른 시간대의 인원"이다. 여러 사람이 서로 다른 시간을 고른 경우의 기준은 아직 없다.
+시간 그리드 날(주말, 오프라인은 모든 날)의 캘린더 숫자는 "그날 한 시간이라도 고른 사람 수"(중복 없이)다.
 
 ### 데이터 흐름
 

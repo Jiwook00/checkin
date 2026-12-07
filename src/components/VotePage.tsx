@@ -18,6 +18,7 @@ import {
 import {
   computeVoteTally,
   computeWeekdayVotes,
+  computeHourGridVotes,
   computeWeekendHourVotes,
 } from "../lib/vote-tally";
 import VoteCalendar from "./vote/VoteCalendar";
@@ -439,12 +440,7 @@ export default function VotePage({
   );
   // 달력 셀 인원 표시용 (나 포함 전체)
   const allWeekdayVotes = computeWeekdayVotes(responses, dates, poll.type);
-  const allWeekendHourVotes = computeWeekendHourVotes(
-    responses,
-    dates,
-    weekendHourRange,
-    poll.type,
-  );
+  const allHourGridVotes = computeHourGridVotes(responses, dates, poll.type);
 
   const respondedCount = new Set(responses.map((r) => r.member_id)).size;
   const cannotAttendCount = responses.filter((r) => r.cannot_attend).length;
@@ -653,7 +649,7 @@ export default function VotePage({
                 selectedDates={selectedDates}
                 activeDate={activeDate}
                 allWeekdayVotes={allWeekdayVotes}
-                allWeekendHourVotes={allWeekendHourVotes}
+                allHourGridVotes={allHourGridVotes}
                 maxVoteCount={maxVoteCount}
                 dateLabel={dateLabel}
                 monthKO={MONTH_KO}

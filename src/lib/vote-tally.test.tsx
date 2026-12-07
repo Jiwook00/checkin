@@ -11,9 +11,9 @@ import type {
 } from "../types";
 import { upsertVoteResponse } from "./vote";
 import {
+  computeHourGridVotes,
   computeVoteTally,
   computeWeekdayVotes,
-  computeWeekendHourVotes,
 } from "./vote-tally";
 
 const upsert = vi.hoisted(() => vi.fn());
@@ -25,8 +25,6 @@ vi.mock("./supabase", () => ({
 const THU: DateInfo = { date: 5, dayName: "목", isWeekend: false };
 const FRI: DateInfo = { date: 6, dayName: "금", isWeekend: false };
 const SAT: DateInfo = { date: 7, dayName: "토", isWeekend: true };
-
-const HOURS = Array.from({ length: 13 }, (_, i) => 10 + i);
 
 function makePoll(type: VotePoll["type"] = "online"): VotePoll {
   return {
@@ -82,12 +80,7 @@ function calendarCounts(
       selectedDates={new Set()}
       activeDate={null}
       allWeekdayVotes={computeWeekdayVotes(responses, dates, poll.type)}
-      allWeekendHourVotes={computeWeekendHourVotes(
-        responses,
-        dates,
-        HOURS,
-        poll.type,
-      )}
+      allHourGridVotes={computeHourGridVotes(responses, dates, poll.type)}
       maxVoteCount={0}
       dateLabel=""
       monthKO=""
@@ -215,5 +208,24 @@ describe("일정 투표 집계", () => {
       expect.objectContaining({ selected_dates: [], cannot_attend: true }),
       expect.anything(),
     );
+  });
+
+  it("V7 시간을 고르는 날의 캘린더는 하나라도 고른 사람 수를 중복 없이 센다", () => {
+    // 가장 많이 겹친 시간대는 2명, 고른 시간을 모두 더하면 5, 사람은 3명
+    const weekend = [
+      vote("minji", [{ date: 7, hours: [14, 15] }]),
+      vote("junho", [{ date: 7, hours: [20] }]),
+      vote("seoyeon", [{ date: 7, hours: [15, 20] }]),
+    ];
+    // 오프라인 투표는 평일도 시간을 고른다
+    const offline = [
+      vote("minji", [{ date: 5, hours: [14] }]),
+      vote("junho", [{ date: 5, hours: [20] }]),
+    ];
+
+    expect(calendarCounts(weekend, [SAT], makePoll())).toEqual({ 7: 3 });
+    expect(calendarCounts(offline, [THU], makePoll("offline"))).toEqual({
+      5: 2,
+    });
   });
 });
