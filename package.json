@@ -12,8 +12,9 @@
     "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "test:functions": "bash scripts/check-functions.sh",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm test && npm run test:functions",
     "prepare": "node .husky/install.mjs"
   },
   "dependencies": {
@@ -58,6 +59,6 @@
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown",
-    "**/*.{js,mjs,cjs,ts,tsx}": "eslint --max-warnings 0"
+    "**/*.{js,mjs,cjs,ts,tsx}": "eslint --max-warnings 0 --no-warn-ignored"
   }
 }
