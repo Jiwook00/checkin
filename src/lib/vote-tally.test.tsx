@@ -97,6 +97,7 @@ function calendarCounts(
 
   const counts: Record<number, number> = {};
   for (const [, cell] of html.matchAll(/<button[^>]*>(.*?)<\/button>/g)) {
+    if (cell === undefined) continue;
     const day = /^<span>(\d+)<\/span>/.exec(cell)?.[1];
     const count = />(\d+)명</.exec(cell)?.[1];
     if (day && count) counts[Number(day)] = Number(count);

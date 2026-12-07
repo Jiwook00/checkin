@@ -85,8 +85,8 @@ function buildGroups(articles: MockArticle[]): YearGroup[] {
     b.localeCompare(a),
   )) {
     const [y, m] = session.split("-");
-    const year = +y;
-    const label = `${parseInt(m)}월`;
+    const year = Number(y);
+    const label = `${parseInt(m ?? "")}월`;
     if (!yearMap.has(year)) yearMap.set(year, []);
     yearMap.get(year)!.push({ session, label, articles: arts });
   }
@@ -261,7 +261,7 @@ export default function Archive3() {
                 const [y, m] = s.split("-");
                 return (
                   <option key={s} value={s}>
-                    {y}년 {parseInt(m)}월
+                    {y}년 {parseInt(m ?? "")}월
                   </option>
                 );
               })}

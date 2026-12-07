@@ -4,7 +4,7 @@ import ArticleCard from "./ArticleCard";
 
 function formatSessionLabel(session: string): string {
   const [year, month] = session.split("-");
-  return `${year}년 ${parseInt(month)}월 회고`;
+  return `${year}년 ${parseInt(month ?? "")}월 회고`;
 }
 
 interface ArticleListProps {

@@ -21,7 +21,7 @@ export interface MockArticle {
   checkin_members: { nickname: string; avatar_url: string | null };
 }
 
-export const MOCK_MEMBERS: MockMember[] = [
+export const MOCK_MEMBERS: [MockMember, ...MockMember[]] = [
   { member_id: "m1", nickname: "지우크", avatar_url: null, articleCount: 42 },
   { member_id: "m2", nickname: "danny", avatar_url: null, articleCount: 38 },
   { member_id: "m3", nickname: "서진", avatar_url: null, articleCount: 35 },
@@ -90,11 +90,16 @@ const MEMBERS = MOCK_MEMBERS;
 
 function makeArticle(idx: number, session: string): MockArticle {
   const m = MEMBERS[idx % MEMBERS.length];
+  const title = TITLES[idx % TITLES.length];
+  const preview = PREVIEWS[idx % PREVIEWS.length];
+  if (m === undefined || title === undefined || preview === undefined) {
+    throw new Error("회고 미리보기 데이터가 비어 있습니다.");
+  }
   return {
     id: `a${idx}-${session}`,
     member_id: m.member_id,
-    title: TITLES[idx % TITLES.length],
-    preview_text: PREVIEWS[idx % PREVIEWS.length],
+    title,
+    preview_text: preview,
     source_url: "https://example.com",
     source_type: idx % 3 === 0 ? "notion" : idx % 3 === 1 ? "tistory" : "other",
     content_markdown:

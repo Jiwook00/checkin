@@ -289,9 +289,12 @@ export function PollForm({
   const handleSubmit = () => {
     if (!canSubmit) return;
     const isSpecific = dateMode === "specific";
+    const firstDate = isSpecific ? sortedSpecific[0] : dateFrom;
+    const lastDate = isSpecific ? sortedSpecific.at(-1) : dateTo;
+    if (firstDate === undefined || lastDate === undefined) return;
     onSubmit({
-      dateFrom: isSpecific ? sortedSpecific[0] : dateFrom,
-      dateTo: isSpecific ? sortedSpecific[sortedSpecific.length - 1] : dateTo,
+      dateFrom: firstDate,
+      dateTo: lastDate,
       dates: isSpecific ? sortedSpecific : null,
       timeWeekday: isOnline ? weekdayTime : null,
       timeStart: weekendStart,
@@ -373,7 +376,7 @@ export function PollForm({
               />
               <p className="text-xs text-muted mt-3">
                 {sortedSpecific.length > 0
-                  ? `${sortedSpecific.map((d) => parseInt(d.split("-")[2])).join(", ")}일 · ${sortedSpecific.length}일 선택`
+                  ? `${sortedSpecific.map((d) => parseInt(d.split("-")[2] ?? "")).join(", ")}일 · ${sortedSpecific.length}일 선택`
                   : "가능한 날짜를 탭해서 선택하세요."}
               </p>
             </div>

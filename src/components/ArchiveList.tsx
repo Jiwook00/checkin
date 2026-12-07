@@ -36,7 +36,7 @@ interface ArchiveListProps {
 
 function formatSessionLabel(session: string): string {
   const [y, m] = session.split("-");
-  return `${y}년 ${parseInt(m)}월`;
+  return `${y}년 ${parseInt(m ?? "")}월`;
 }
 
 function extractPreview(markdown: string): string {

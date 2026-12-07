@@ -180,6 +180,7 @@ export default function AvatarCropModal({
   const onTouchMove = (e: React.TouchEvent) => {
     e.preventDefault();
     const t = e.touches[0];
+    if (!t) return;
     applyCornerMove(t.clientX, t.clientY);
     applyPanMove(t.clientX, t.clientY);
   };
@@ -323,6 +324,7 @@ export default function AvatarCropModal({
               }}
               onTouchStart={(e) => {
                 const t = e.touches[0];
+                if (!t) return;
                 panDrag.current = { mx: t.clientX, my: t.clientY, crop };
               }}
             >
@@ -390,6 +392,7 @@ export default function AvatarCropModal({
                   onTouchStart={(e) => {
                     e.stopPropagation();
                     const t = e.touches[0];
+                    if (!t) return;
                     cornerDrag.current = {
                       corner,
                       mx: t.clientX,

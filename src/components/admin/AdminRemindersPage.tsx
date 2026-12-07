@@ -76,7 +76,7 @@ function reducer(state: State, action: Action): State {
 }
 
 function shiftSession(session: string, delta: number): string {
-  const [y, m] = session.split("-").map(Number);
+  const [y = NaN, m = NaN] = session.split("-").map(Number);
   const d = new Date(y, m - 1 + delta, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
