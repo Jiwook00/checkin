@@ -128,7 +128,7 @@ export function useAuth() {
       }
       const { id, email } = session.user;
       // INITIAL_SESSION: 기존 세션 복원 시에도 upsert 필요 (nickname 조회)
-      validateAndUpsertMember(id, email ?? "");
+      void validateAndUpsertMember(id, email ?? "");
     });
 
     return () => subscription.unsubscribe();

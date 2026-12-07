@@ -47,7 +47,7 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
 
   useEffect(() => {
     alive.current = true;
-    (async () => {
+    void (async () => {
       const current = await getPollDiscordEvent(pollId);
       if (!alive.current) return;
       setEvent(current);

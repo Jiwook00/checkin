@@ -135,15 +135,15 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchArticles();
-    getActivePoll().then(setActivePoll);
-    fetchAnnouncement();
-    fetchSessionQuestions().then(setSessionQuestions);
+    void fetchArticles();
+    void getActivePoll().then(setActivePoll);
+    void fetchAnnouncement();
+    void fetchSessionQuestions().then(setSessionQuestions);
   }, []);
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
-    if (location.pathname === "/") fetchEngagement();
+    if (location.pathname === "/") void fetchEngagement();
   }, [location.pathname]);
 
   const handleAddAnnouncement = async (content: string) => {
@@ -353,7 +353,7 @@ export default function App() {
   // 수정 진입점 분기: written → /write/:id, url → 모달
   const handleEditArticleAction = (article: Retrospective) => {
     if (article.content_type === "written") {
-      navigate(`/write/${article.id}`);
+      void navigate(`/write/${article.id}`);
     } else {
       setEditingArticle(article);
     }

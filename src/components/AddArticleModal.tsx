@@ -157,7 +157,7 @@ export default function AddArticleModal({
             <button
               onClick={() => {
                 handleClose();
-                navigate("/write");
+                void navigate("/write");
               }}
               className="w-full rounded-[8px] border border-hairline bg-surface-card px-4 py-4 text-left transition-colors hover:border-ink hover:bg-surface-hover"
             >
