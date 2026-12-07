@@ -190,7 +190,7 @@ export default function WritePage({
           .eq("id", editId);
         if (updateError) throw new Error(updateError.message);
         onSave();
-        navigate("/");
+        void navigate("/");
       } else {
         const { data: inserted, error: insertError } = await supabase
           .from("checkin_retrospectives")
@@ -229,7 +229,7 @@ export default function WritePage({
         .eq("id", savedArticleId);
       if (updateError) throw new Error(updateError.message);
       onSave();
-      navigate("/");
+      void navigate("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "저장에 실패했습니다");
       setSavingAvatar(false);

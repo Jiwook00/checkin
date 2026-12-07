@@ -178,7 +178,7 @@ export default function ArticleCard({
                             e.stopPropagation();
                             setMenuOpen(false);
                             setMobileConfirmDelete(false);
-                            onDelete(article.id);
+                            void onDelete(article.id);
                           }}
                           className="w-full text-left px-4 py-2 text-xs text-error hover:bg-red-50"
                         >

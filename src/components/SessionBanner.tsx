@@ -34,7 +34,7 @@ export default function SessionBanner({
   const [copied, setCopied] = useState(false);
 
   function copyPassword(pw: string) {
-    navigator.clipboard.writeText(pw).then(() => {
+    void navigator.clipboard.writeText(pw).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });

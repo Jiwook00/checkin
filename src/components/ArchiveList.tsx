@@ -142,7 +142,7 @@ export default function ArchiveList({
                         key={article.id}
                         onClick={() => {
                           if (window.innerWidth < 768) {
-                            navigate(`/articles/${article.id}`);
+                            void navigate(`/articles/${article.id}`);
                           } else {
                             onArticleClick(article);
                           }

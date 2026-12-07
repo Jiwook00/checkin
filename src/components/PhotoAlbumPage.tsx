@@ -33,7 +33,7 @@ export default function PhotoAlbumPage() {
       }
       setLoading(false);
     }
-    loadPhotos();
+    void loadPhotos();
   }, []);
 
   useEffect(() => {

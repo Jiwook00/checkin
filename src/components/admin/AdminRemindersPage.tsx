@@ -106,12 +106,12 @@ export default function AdminRemindersPage({
   const [state, dispatch] = useReducer(reducer, { drafts: [], progress: {} });
 
   useEffect(() => {
-    fetchMembers().then(setMembers);
+    void fetchMembers().then(setMembers);
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    fetchLatestDrafts(session).then((drafts) => {
+    void fetchLatestDrafts(session).then((drafts) => {
       if (cancelled) return;
       dispatch({ type: "loaded", drafts });
       setLoadedSession(session);

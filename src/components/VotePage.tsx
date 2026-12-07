@@ -420,7 +420,7 @@ export default function VotePage({
       }
     }
 
-    load();
+    void load();
   }, [memberId, poll]);
 
   if (loading) {
