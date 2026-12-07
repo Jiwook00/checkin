@@ -9,7 +9,7 @@ import TaskItem from "@tiptap/extension-task-item";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import type { AvatarConfig, SessionQuestions } from "../types";
+import type { AvatarConfig, Retrospective, SessionQuestions } from "../types";
 import { DEFAULT_AVATAR } from "../lib/avatar";
 import EmotionPicker from "./EmotionPicker";
 import EmotionBlob from "./EmotionBlob";
@@ -119,11 +119,16 @@ export default function WritePage({
       .select("title, session, content_markdown")
       .eq("id", editId)
       .single()
+      .overrideTypes<
+        Pick<Retrospective, "title" | "session" | "content_markdown">,
+        { merge: false }
+      >()
       .then(({ data }) => {
         if (!data) return;
         setTitle(data.title);
         setSession(data.session);
         try {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- 기존 편집기 문서는 Tiptap의 기존 파서로 전달한다.
           setPendingContent(JSON.parse(data.content_markdown));
         } catch {
           /* no-op */
@@ -153,7 +158,9 @@ export default function WritePage({
   handleImageFileRef.current = handleImageFile;
 
   const handleSetLink = () => {
-    const prev = editor?.getAttributes("link").href ?? "";
+    const { href }: { href?: string | null } =
+      editor?.getAttributes("link") ?? {};
+    const prev = href ?? "";
     const url = window.prompt("링크 URL을 입력하세요", prev);
     if (url === null) return;
     if (url === "") {
@@ -206,7 +213,8 @@ export default function WritePage({
             presentation_order: Math.floor(Math.random() * 1000) + 1,
           })
           .select("id")
-          .single();
+          .single()
+          .overrideTypes<Pick<Retrospective, "id">, { merge: false }>();
         if (insertError) throw new Error(insertError.message);
         setSavedArticleId(inserted.id);
         setAvatarPhase(true);

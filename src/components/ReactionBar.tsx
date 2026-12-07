@@ -21,7 +21,11 @@ export default function ReactionBar({
   useEffect(() => {
     if (!pickerOpen) return;
     const onDoc = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+      if (
+        rootRef.current &&
+        (e.target === null ||
+          (e.target instanceof Node && !rootRef.current.contains(e.target)))
+      ) {
         setPickerOpen(false);
       }
     };

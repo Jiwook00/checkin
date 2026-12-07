@@ -58,7 +58,8 @@ export function useAuth() {
       .from("checkin_allowed_members")
       .select("nickname")
       .eq("email", email)
-      .maybeSingle();
+      .maybeSingle()
+      .overrideTypes<Pick<Member, "nickname">, { merge: false }>();
 
     if (!allowed) {
       await supabase.auth.signOut();
@@ -92,7 +93,17 @@ export function useAuth() {
         "avatar_url, is_admin, discord_user_id, notify_comment_dm, notify_comment_participant_dm",
       )
       .eq("id", userId)
-      .single();
+      .single()
+      .overrideTypes<
+        Pick<
+          Member,
+          | "avatar_url"
+          | "is_admin"
+          | "notify_comment_dm"
+          | "notify_comment_participant_dm"
+        > & { discord_user_id: string | null },
+        { merge: false }
+      >();
 
     setAuthState({
       status: "authenticated",

@@ -19,7 +19,7 @@ function formatSession(session: string): string {
 
 function extractTextFromTiptapJson(jsonStr: string): string {
   try {
-    const doc = JSON.parse(jsonStr) as { content?: unknown[] };
+    const doc: unknown = JSON.parse(jsonStr);
     const parts: string[] = [];
     const walk = (node: unknown) => {
       if (!node || typeof node !== "object") return;
@@ -60,7 +60,11 @@ export default function ArticleCard({
   useEffect(() => {
     if (!menuOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      if (
+        menuRef.current &&
+        (e.target === null ||
+          (e.target instanceof Node && !menuRef.current.contains(e.target)))
+      ) {
         setMenuOpen(false);
         setMobileConfirmDelete(false);
       }

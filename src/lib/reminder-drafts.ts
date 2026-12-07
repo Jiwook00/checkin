@@ -10,20 +10,32 @@ export interface AdminMember {
 }
 
 type Result<T> = { ok: true; data: T } | { ok: false; message: string };
+type FunctionResult<T> = ({ ok: true } & T) | { ok: false; message?: string };
 
 // Edge Function은 실패 시 { ok: false, error_code, message }를 non-2xx로 돌려준다. 본문의 message를 꺼내 쓴다
 async function invoke<T>(
   name: string,
   body: Record<string, unknown>,
 ): Promise<Result<T>> {
-  const { data, error } = await supabase.functions.invoke(name, { body });
+  const response:
+    | { data: FunctionResult<T>; error: null }
+    | { data: null; error: { message: string; context?: unknown } } =
+    await supabase.functions.invoke<FunctionResult<T>>(name, { body });
+  const { data, error } = response;
   if (error) {
     let message = error.message;
-    const context = (error as { context?: unknown }).context;
+    const { context } = error;
     if (context instanceof Response) {
       try {
-        const payload = await context.json();
-        if (typeof payload?.message === "string") message = payload.message;
+        const payload: unknown = await context.json();
+        if (
+          payload &&
+          typeof payload === "object" &&
+          "message" in payload &&
+          typeof payload.message === "string"
+        ) {
+          message = payload.message;
+        }
       } catch {
         // 본문이 JSON이 아니면 기본 메시지를 쓴다
       }
@@ -33,14 +45,15 @@ async function invoke<T>(
   if (data?.ok === false) {
     return { ok: false, message: data.message ?? "요청에 실패했어요" };
   }
-  return { ok: true, data: data as T };
+  return { ok: true, data };
 }
 
 export async function fetchMembers(): Promise<AdminMember[]> {
   const { data } = await supabase
     .from("checkin_members")
     .select("id, nickname")
-    .order("nickname");
+    .order("nickname")
+    .overrideTypes<AdminMember[], { merge: false }>();
   return data ?? [];
 }
 
@@ -52,9 +65,10 @@ export async function fetchLatestDrafts(
     .from("checkin_reminder_drafts")
     .select("*")
     .eq("session", session)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .overrideTypes<ReminderDraft[], { merge: false }>();
   const latest = new Map<string, ReminderDraft>();
-  for (const draft of (data ?? []) as ReminderDraft[]) {
+  for (const draft of data ?? []) {
     if (!latest.has(draft.member_id)) latest.set(draft.member_id, draft);
   }
   return [...latest.values()];
