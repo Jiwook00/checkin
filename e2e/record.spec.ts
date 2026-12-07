@@ -4,12 +4,12 @@ import { expect, test } from "./screen";
 // 시드: 10월 회고 2편(11월 모임), 11월 회고 2편(12월 모임). 오늘은 12월 2일이라 12월 12일 모임이 다가온다.
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-02T12:00:00+09:00"));
-  await page.goto("/dev/record");
+  await page.goto("/");
   await page.getByRole("button", { name: "서연", exact: true }).click();
 });
 
-const december = "/dev/record/2026/12";
-const november = "/dev/record/2026/11";
+const december = "/2026/12";
+const november = "/2026/11";
 const articleId = (number: number) =>
   `00000000-0000-4000-b000-00000000000${number}`;
 
@@ -130,7 +130,7 @@ test("F6 출처 칩과 원문 열기는 원문을 별도 탭으로 연다", asyn
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
 });
 
-test("F10 /dev/record는 이번 모임 달을 열고 달력으로 다른 모임 달에 간다", async ({
+test("F10 /는 이번 모임 달을 열고 달력으로 다른 모임 달에 간다", async ({
   page,
   checkScreen,
 }) => {

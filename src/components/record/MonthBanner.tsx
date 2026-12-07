@@ -27,6 +27,7 @@ interface MonthBannerProps {
   // 다가오는 모임이면 D-day와 글 추가 버튼을 붙인다
   countdown: number | null;
   onAddClick: () => void;
+  allowAdd: boolean;
 }
 
 function BannerFace({
@@ -79,6 +80,7 @@ export default function MonthBanner({
   onHighlight,
   countdown,
   onAddClick,
+  allowAdd,
 }: MonthBannerProps) {
   const monthNumber = Number(month.slice(5));
   const writers = new Set(articles.map((article) => article.member_id)).size;
@@ -101,11 +103,13 @@ export default function MonthBanner({
           </p>
         )}
       </div>
-      {countdown !== null && (
+      {allowAdd && (
         <div className="relative z-10 col-span-full mt-2.5 flex items-center gap-2 md:col-span-1 md:mt-0">
-          <span className="rounded-paper-pill bg-[color-mix(in_srgb,var(--on)_18%,transparent)] px-3 py-1.5 font-paper-title text-[15px] whitespace-nowrap">
-            {countdown === 0 ? "D-DAY" : `D-${countdown}`}
-          </span>
+          {countdown !== null && (
+            <span className="rounded-paper-pill bg-[color-mix(in_srgb,var(--on)_18%,transparent)] px-3 py-1.5 font-paper-title text-[15px] whitespace-nowrap">
+              {countdown === 0 ? "D-DAY" : `D-${countdown}`}
+            </span>
+          )}
           <button
             type="button"
             onClick={onAddClick}

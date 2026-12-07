@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   getMeetingMonth,
@@ -18,15 +18,12 @@ import {
   type parseRecordPath,
 } from "../../lib/record-route";
 import { getConfirmedPolls, type ConfirmedPoll } from "../../lib/vote";
-import type { Member } from "../../hooks/useAuth";
 import type {
   Retrospective,
   RetrospectiveEngagement,
   SessionQuestions,
 } from "../../types";
 import type { CssVars } from "./cssVars";
-import IconRail from "./IconRail";
-import MobileTopBar from "./MobileTopBar";
 import MonthBanner from "./MonthBanner";
 import RecordCardGrid from "./RecordCardGrid";
 import RecordContextPanel from "./RecordContextPanel";
@@ -35,13 +32,16 @@ import YearView from "./YearView";
 
 interface RecordPageProps {
   route: ReturnType<typeof parseRecordPath>;
-  member: Pick<Member, "id" | "nickname" | "avatar_url" | "is_admin">;
+  memberId: string;
   articles: Retrospective[];
   loading: boolean;
   sessionQuestions: SessionQuestions;
   engagement: Record<string, RetrospectiveEngagement>;
   onAddClick: () => void;
   addModalOpen: boolean;
+  announcement: ReactNode;
+  onEdit: (article: Retrospective) => void;
+  onDelete: (id: string) => Promise<void>;
 }
 
 // 연도 보기로 올 때 달력이 실어 보낸 "보던 모임 달"
@@ -58,16 +58,19 @@ function getEmptyMessage(status: RecordMonthStatus): string | undefined {
   return undefined;
 }
 
-// /dev/record — 이번 모임 달 화면. 달력의 이전·다음 달로 다른 모임 달로 간다.
+// / — 이번 모임 달 화면. 달력의 이전·다음 달로 다른 모임 달로 간다.
 export default function RecordPage({
   route,
-  member,
+  memberId,
   articles,
   loading,
   sessionQuestions,
   engagement,
   onAddClick,
   addModalOpen,
+  announcement,
+  onEdit,
+  onDelete,
 }: RecordPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -100,15 +103,8 @@ export default function RecordPage({
     if (!years.includes(route.year))
       return <Navigate replace to={recordYearPath(years[0]!)} />;
     return (
-      <div className="grid min-h-screen grid-cols-1 grid-rows-[auto_1fr] bg-paper-bg font-paper-ui text-paper-ink [grid-template-areas:'bar'_'main'] md:grid-cols-[76px_minmax(0,1fr)] md:grid-rows-1 md:[grid-template-areas:'rail_main']">
-        <MobileTopBar isAdmin={member.is_admin} />
-        <IconRail
-          memberId={member.id}
-          nickname={member.nickname}
-          avatarUrl={member.avatar_url}
-          isAdmin={member.is_admin}
-        />
-        <main className="min-w-0 px-4 pt-6 pb-9 [grid-area:main] md:px-7 md:pt-[22px] md:pb-[30px]">
+      <div className="font-paper-ui text-paper-ink">
+        <main className="min-w-0 px-4 pt-6 pb-9 md:px-7 md:pt-[22px] md:pb-[30px]">
           <YearView
             year={route.year}
             now={now}
@@ -161,15 +157,8 @@ export default function RecordPage({
         } as CssVars
       }
       data-reading={!!selected}
-      className="grid min-h-screen grid-cols-1 grid-rows-[auto_auto_auto_1fr] bg-paper-bg font-paper-ui text-paper-ink [grid-template-areas:'bar'_'banner'_'left'_'cards'] max-md:data-[reading=true]:grid-rows-[1fr] max-md:data-[reading=true]:[grid-template-areas:'cards'] max-md:data-[reading=true]:[&>:not(main)]:hidden md:grid-cols-[76px_264px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'rail_left_banner'_'rail_left_cards']"
+      className="grid min-h-dvh grid-cols-1 grid-rows-[auto_auto_1fr] font-paper-ui text-paper-ink [grid-template-areas:'banner'_'left'_'cards'] max-md:data-[reading=true]:grid-rows-[1fr] max-md:data-[reading=true]:[grid-template-areas:'cards'] max-md:data-[reading=true]:[&>:not(main)]:hidden md:grid-cols-[264px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'left_banner'_'left_cards']"
     >
-      <MobileTopBar isAdmin={member.is_admin} />
-      <IconRail
-        memberId={member.id}
-        nickname={member.nickname}
-        avatarUrl={member.avatar_url}
-        isAdmin={member.is_admin}
-      />
       <RecordContextPanel
         month={month}
         today={getRecordToday(now)}
@@ -190,6 +179,7 @@ export default function RecordPage({
         onMeetingHover={setAllFacesUp}
       />
       <div className="px-4 pt-[22px] [grid-area:banner] md:max-w-[1010px] md:px-7">
+        {announcement}
         <MonthBanner
           month={month}
           articles={cards}
@@ -199,6 +189,7 @@ export default function RecordPage({
           onHighlight={setHighlightedAuthor}
           countdown={upcoming ? getRecordDayCountdown(meeting, now) : null}
           onAddClick={onAddClick}
+          allowAdd={upcoming || month === currentMonth}
         />
       </div>
       <main
@@ -207,10 +198,13 @@ export default function RecordPage({
       >
         {selected ? (
           <RecordReader
+            key={selected.id}
             article={selected}
             articles={cards}
             meeting={meeting}
-            memberId={member.id}
+            memberId={memberId}
+            onEdit={onEdit}
+            onDelete={onDelete}
             keyboardEnabled={!addModalOpen}
           />
         ) : (

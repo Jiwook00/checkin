@@ -3,11 +3,11 @@ import { expect, test } from "./screen";
 // 시드: 1월 회고 1편(2월 모임), 10월 회고 2편(11월 모임), 11월 회고 2편(12월 모임). 오늘은 12월 2일이다.
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-02T12:00:00+09:00"));
-  await page.goto("/dev/record");
+  await page.goto("/");
   await page.getByRole("button", { name: "서연", exact: true }).click();
 });
 
-const year = "/dev/record/2026";
+const year = "/2026";
 const cell = (page: import("@playwright/test").Page, month: number) =>
   page.getByTestId("year-month").nth(month - 1);
 
@@ -52,7 +52,7 @@ test.describe("마우스", () => {
 
     // 연도 탭은 기록을 쌓고, 지난 해에는 결산 자리가 있다
     await page.getByRole("link", { name: "2025" }).click();
-    await expect(page).toHaveURL("/dev/record/2025");
+    await expect(page).toHaveURL("/2025");
     await expect(page.getByText("2025 결산 · 준비 중")).toBeVisible();
     await expect(page.getByTestId("year-month")).toHaveCount(12);
     await page.goBack();
@@ -78,7 +78,7 @@ test.describe("마우스", () => {
     await page.goBack();
 
     await november.getByRole("button", { name: /11월 모임/ }).click();
-    await expect(page).toHaveURL("/dev/record/2026/11");
+    await expect(page).toHaveURL("/2026/11");
     await expect(
       page.getByRole("heading", { name: "10월을 돌아보는 날" }),
     ).toBeVisible();
@@ -122,7 +122,7 @@ test.describe("터치", () => {
     await dialog
       .getByRole("button", { name: /10월 회고: 이직 준비 한 달/ })
       .tap();
-    await expect(page).toHaveURL(/\/dev\/record\/2026\/11\/[\w-]+$/);
+    await expect(page).toHaveURL(/\/2026\/11\/[\w-]+$/);
     await expect(
       page
         .getByRole("article", { name: "회고 읽기" })
@@ -133,6 +133,6 @@ test.describe("터치", () => {
 
     await november.tap();
     await dialog.getByRole("button", { name: "11월 화면으로 →" }).tap();
-    await expect(page).toHaveURL("/dev/record/2026/11");
+    await expect(page).toHaveURL("/2026/11");
   });
 });
