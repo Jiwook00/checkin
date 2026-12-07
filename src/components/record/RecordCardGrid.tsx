@@ -1,4 +1,5 @@
 import { formatRecordArticleDate, type RecordMeeting } from "../../lib/record";
+import { recordPath } from "../../lib/record-route";
 import type { Retrospective, RetrospectiveEngagement } from "../../types";
 import RecordCard from "./RecordCard";
 
@@ -28,6 +29,7 @@ export default function RecordCardGrid({
         <RecordCard
           key={article.id}
           article={article}
+          href={recordPath(meeting.month, article.id)}
           engagement={engagement[article.id]}
           dateLabel={formatRecordArticleDate(article, meeting)}
           highlighted={highlightedAuthor === article.member_id}

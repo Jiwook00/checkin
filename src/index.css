@@ -102,6 +102,18 @@
   --radius-paper-pill: 999px;
 }
 
+@keyframes record-face-pop {
+  0% {
+    transform: translateY(16px);
+  }
+  65% {
+    transform: translateY(-5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
 /* Tiptap 에디터 prose 스타일 */
 .tiptap {
   color: var(--color-ink);

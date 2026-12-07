@@ -22,6 +22,7 @@ interface MonthBannerProps {
   articles: Retrospective[];
   highlightedAuthor: string | null;
   allFacesUp: boolean;
+  selectedId?: string;
   onHighlight: (author: string | null) => void;
   // 다가오는 모임이면 D-day와 글 추가 버튼을 붙인다
   countdown: number | null;
@@ -31,11 +32,13 @@ interface MonthBannerProps {
 function BannerFace({
   article,
   up,
+  selected,
   dimmed,
   onHighlight,
 }: {
   article: Retrospective;
   up: boolean;
+  selected: boolean;
   dimmed: boolean;
   onHighlight: (author: string | null) => void;
 }) {
@@ -47,13 +50,14 @@ function BannerFace({
       aria-label={`${nickname}의 글`}
       data-testid="banner-face"
       data-up={up}
+      data-reading={selected}
       onMouseEnter={() => onHighlight(article.member_id)}
       onMouseLeave={() => onHighlight(null)}
       onFocus={() => onHighlight(article.member_id)}
       onBlur={() => onHighlight(null)}
       className={`-ml-2.5 block rounded-full transition-[transform,opacity] duration-200 first:ml-0 focus-visible:outline-2 focus-visible:outline-(--on) motion-reduce:transition-none ${
         up ? "-translate-y-4 scale-105 motion-reduce:transform-none" : ""
-      } ${dimmed ? "opacity-55" : ""}`}
+      } ${selected ? "motion-safe:animate-[record-face-pop_280ms_ease-out]" : ""} ${dimmed ? "opacity-55" : ""}`}
     >
       <EmotionBlob
         avatar={getArticleAvatar(article.avatar)}
@@ -71,13 +75,14 @@ export default function MonthBanner({
   articles,
   highlightedAuthor,
   allFacesUp,
+  selectedId,
   onHighlight,
   countdown,
   onAddClick,
 }: MonthBannerProps) {
   const monthNumber = Number(month.slice(5));
   const writers = new Set(articles.map((article) => article.member_id)).size;
-  const active = allFacesUp || highlightedAuthor !== null;
+  const active = allFacesUp || highlightedAuthor !== null || !!selectedId;
   return (
     <header className="relative grid min-h-[190px] grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[18px] overflow-hidden rounded-paper-banner bg-(--mc) px-[26px] pt-[22px] pb-16 text-(--on) md:h-[176px] md:min-h-0 md:grid-cols-[auto_minmax(0,1fr)_auto] md:pb-[22px]">
       <p className="font-paper-title text-[80px] leading-[0.82] tracking-[-0.02em] md:text-[104px]">
@@ -112,12 +117,15 @@ export default function MonthBanner({
       )}
       <div className="absolute right-[22px] -bottom-3.5 flex items-end">
         {articles.map((article) => {
-          const up = allFacesUp || highlightedAuthor === article.member_id;
+          const selected = selectedId === article.id;
+          const up =
+            selected || allFacesUp || highlightedAuthor === article.member_id;
           return (
             <BannerFace
               key={article.id}
               article={article}
               up={up}
+              selected={selected}
               dimmed={active && !up}
               onHighlight={onHighlight}
             />
