@@ -14,8 +14,11 @@ npm run lint      # ESLint
 npm run preview   # Preview production build locally
 npm test          # Vitest (src/**/*.test.ts, *.test.tsx)
 npm run test:functions # Edge Function: deno lint → deno check → deno test (Deno 2 필요)
-npm run check     # 포맷 → 린트 → 타입 → 시크릿 → Vitest → 함수. PR CI가 같은 검사를 돈다 (커밋 전 훅은 시크릿·포맷·린트)
+npm run test:e2e  # Playwright, 로컬 Supabase 필요 (1280·390px)
+npm run check     # 포맷 → 린트 → 타입 → 시크릿 → Vitest → 함수 → 브라우저. PR CI가 같은 검사를 돈다 (커밋 전 훅은 시크릿·포맷·린트)
 ```
+
+#148 브라우저 검사를 처음 돌릴 때는 로컬 시드 DB(`supabase start`)와 Chromium(`npx playwright install chromium`)을 준비한다. Playwright가 `dev:local`을 직접 실행한다. HTML 리포트는 `playwright-report/`, 단계별 스크린샷은 `test-results/`에 남는다.
 
 테스트 도구는 에픽 #138에서 차례로 들어온다: DB(pgTAP) → 프론트(Vitest) → Edge Function(`deno test`) → 브라우저(Playwright). 들어온 도구는 `npm run check`와 CI에 붙인다.
 

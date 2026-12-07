@@ -76,3 +76,42 @@ jobs:
 
       - name: Edge Function 린트·타입·테스트
         run: npm run test:functions
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: 한글 스크린샷 글꼴 설치
+        run: sudo apt-get install -y fonts-noto-cjk
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+
+      - name: 로컬 Supabase 시작
+        run: supabase start -x storage-api,imgproxy,edge-runtime,studio,postgres-meta,mailpit,realtime,logflare,vector,supavisor
+
+      - run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-screenshots
+          path: test-results/*/*.png

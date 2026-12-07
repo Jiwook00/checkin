@@ -14,8 +14,9 @@
     "test": "vitest run",
     "test:functions": "bash scripts/check-functions.sh",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm test && npm run test:functions",
-    "prepare": "node .husky/install.mjs"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm test && npm run test:functions && npm run test:e2e",
+    "prepare": "node .husky/install.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.97.0",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.1",
     "@types/node": "^24.10.1",
