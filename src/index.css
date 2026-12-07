@@ -1,7 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
 @theme {
+  /* 옛 화면용 토큰 (#180에서 정리) */
   /* Brand & Action */
   --color-primary: #111111;
   --color-primary-active: #242424;
@@ -37,6 +40,66 @@
   --color-badge-pink: #ec4899;
   --color-badge-violet: #8b5cf6;
   --color-badge-emerald: #34d399;
+}
+
+/* 기록 화면. 감정 색은 SVG와 색상 선택기에서도 참조하므로 항상 출력한다. */
+@theme static {
+  --color-paper-bg: #f5f0e6;
+  --color-paper-context: #ede6d8;
+  --color-paper-menu: #e3dac8;
+  --color-paper-card: #fbf8f2;
+  --color-paper-ink: #241f1a;
+  --color-paper-soft: #6f665a;
+  --color-paper-faint: #a99f90;
+  --color-paper-line: #ddd3c2;
+  --color-paper-white: #ffffff;
+
+  --color-month-1: #2f4f7a;
+  --color-month-2: #b5536b;
+  --color-month-3: #5f8f4e;
+  --color-month-4: #c46a85;
+  --color-month-5: #2f8466;
+  --color-month-6: #2a7591;
+  --color-month-7: #e7b23a;
+  --color-month-8: #dd6236;
+  --color-month-9: #7d65a8;
+  --color-month-10: #b07a26;
+  --color-month-11: #38566a;
+  --color-month-12: #8a2433;
+  --color-month-1-ink: var(--color-paper-white);
+  --color-month-2-ink: var(--color-paper-white);
+  --color-month-3-ink: var(--color-paper-white);
+  --color-month-4-ink: var(--color-paper-white);
+  --color-month-5-ink: var(--color-paper-white);
+  --color-month-6-ink: var(--color-paper-white);
+  --color-month-7-ink: var(--color-paper-ink);
+  --color-month-8-ink: var(--color-paper-white);
+  --color-month-9-ink: var(--color-paper-white);
+  --color-month-10-ink: var(--color-paper-white);
+  --color-month-11-ink: var(--color-paper-white);
+  --color-month-12-ink: var(--color-paper-white);
+
+  --color-emo-yellow: #f5d061;
+  --color-emo-orange: #f4a44e;
+  --color-emo-green: #4cb878;
+  --color-emo-teal: #5bbfb5;
+  --color-emo-blue: #90b8d8;
+  --color-emo-navy: #3b4e7a;
+  --color-emo-purple: #b8a9d9;
+  --color-emo-pink: #e8a0b8;
+  --color-emo-red: #e8606b;
+  --color-emo-gray: #b5b5b5;
+
+  --font-paper-title: "Jua", sans-serif;
+  --font-paper-ui: "Gowun Dodum", sans-serif;
+  --font-paper-reading: "Pretendard Variable", system-ui, sans-serif;
+
+  --radius-paper-day: 8px;
+  --radius-paper-menu: 14px;
+  --radius-paper-card: 16px;
+  --radius-paper-reader: 18px;
+  --radius-paper-banner: 20px;
+  --radius-paper-pill: 999px;
 }
 
 /* Tiptap 에디터 prose 스타일 */

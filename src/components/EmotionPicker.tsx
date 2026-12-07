@@ -13,17 +13,17 @@ interface EmotionPickerProps {
   onChange: (config: AvatarConfig) => void;
 }
 
-const COLORS: { value: AvatarColor; hex: string; label: string }[] = [
-  { value: "yellow", hex: "#f5d061", label: "노랑" },
-  { value: "orange", hex: "#f4a44e", label: "주황" },
-  { value: "green", hex: "#4cb878", label: "초록" },
-  { value: "teal", hex: "#5bbfb5", label: "민트" },
-  { value: "blue", hex: "#90b8d8", label: "파랑" },
-  { value: "navy", hex: "#3b4e7a", label: "남색" },
-  { value: "purple", hex: "#b8a9d9", label: "보라" },
-  { value: "pink", hex: "#e8a0b8", label: "분홍" },
-  { value: "red", hex: "#e8606b", label: "빨강" },
-  { value: "gray", hex: "#b5b5b5", label: "회색" },
+const COLORS: { value: AvatarColor; label: string }[] = [
+  { value: "yellow", label: "노랑" },
+  { value: "orange", label: "주황" },
+  { value: "green", label: "초록" },
+  { value: "teal", label: "민트" },
+  { value: "blue", label: "파랑" },
+  { value: "navy", label: "남색" },
+  { value: "purple", label: "보라" },
+  { value: "pink", label: "분홍" },
+  { value: "red", label: "빨강" },
+  { value: "gray", label: "회색" },
 ];
 
 const SHAPES: { value: AvatarShape; label: string }[] = [
@@ -131,7 +131,7 @@ export default function EmotionPicker({ value, onChange }: EmotionPickerProps) {
       <div>
         <p className="mb-2 text-xs font-medium text-muted">색상</p>
         <div className="flex flex-wrap gap-2">
-          {COLORS.map(({ value: v, hex, label }) => (
+          {COLORS.map(({ value: v, label }) => (
             <button
               key={v}
               type="button"
@@ -142,7 +142,7 @@ export default function EmotionPicker({ value, onChange }: EmotionPickerProps) {
                   ? "border-ink scale-110"
                   : "border-transparent hover:scale-105"
               }`}
-              style={{ backgroundColor: hex }}
+              style={{ backgroundColor: `var(--color-emo-${v})` }}
             />
           ))}
         </div>
