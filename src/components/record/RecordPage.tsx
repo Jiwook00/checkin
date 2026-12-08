@@ -83,6 +83,13 @@ export default function RecordPage({
     null,
   );
   const [allFacesUp, setAllFacesUp] = useState(false);
+  // 카드·얼굴을 눌러 화면이 바뀌면 mouseleave·blur가 오지 않아 강조가 남는다. 글이 바뀌면 비운다
+  const [seenArticleId, setSeenArticleId] = useState(route.id);
+  if (seenArticleId !== route.id) {
+    setSeenArticleId(route.id);
+    setHighlightedAuthor(null);
+    setAllFacesUp(false);
+  }
 
   useEffect(() => {
     void getConfirmedPolls().then(setPolls);

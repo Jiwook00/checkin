@@ -174,3 +174,81 @@ test("F10 /는 이번 모임 달을 열고 달력으로 다른 모임 달에 간
   await expect(cards).toHaveCount(0);
   await expect(page.getByRole("button", { name: "다음 달" })).toBeDisabled();
 });
+
+test("F11 배너 얼굴을 누르면 그 글이 열리고 주소가 바뀐다", async ({
+  page,
+}) => {
+  const faces = page.getByTestId("banner-face");
+  const reader = page.getByRole("article", { name: "회고 읽기" });
+  const heading = reader.getByRole("heading", { level: 1 });
+
+  await expect(faces).toHaveCount(2);
+  await faces.first().click();
+  await expect(page).toHaveURL(`${december}/${articleId(4)}`);
+  await expect(heading).toHaveText("11월 회고: 읽은 책 정리");
+
+  // 폰에서는 읽는 중에 배너가 숨으므로 목록으로 돌아가 두 번째 얼굴을 누른다
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(december);
+  await faces.nth(1).click();
+  await expect(page).toHaveURL(`${december}/${articleId(3)}`);
+  await expect(heading).toHaveText("11월 회고: 배포까지 갔다");
+});
+
+test("F11 읽는 글의 얼굴만 배너에 올라와 있다", async ({ page }) => {
+  const cards = page.getByTestId("record-card");
+  const up = page.locator('[data-testid="banner-face"][data-up="true"]');
+  // 화면이 글을 따라간 뒤(그 얼굴이 읽는 중이 된 뒤)에 올라온 얼굴 수를 센다
+  const expectOnlyReadingFaceUp = async (index: number) => {
+    const face = page.getByTestId("banner-face").nth(index);
+    await expect(face).toHaveAttribute("data-reading", "true");
+    await expect(face).toHaveAttribute("data-up", "true");
+    await expect(up).toHaveCount(1);
+  };
+  const next = page.getByRole("button", { name: /다음 글/ });
+
+  // 카드에 마우스를 올린 채 눌러 열면 카드가 사라져 mouseleave가 오지 않는다
+  await cards.first().hover();
+  await cards.first().click();
+  await expect(page).toHaveURL(`${december}/${articleId(4)}`);
+  await expectOnlyReadingFaceUp(0);
+  await next.click();
+  await expect(page).toHaveURL(`${december}/${articleId(3)}`);
+  await expectOnlyReadingFaceUp(1);
+
+  // 얼굴을 눌러 열면 그 얼굴에 포커스가 남는다
+  await page.keyboard.press("Escape");
+  await page.getByTestId("banner-face").first().click();
+  await expect(page).toHaveURL(`${december}/${articleId(4)}`);
+  await expectOnlyReadingFaceUp(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(`${december}/${articleId(3)}`);
+  await expectOnlyReadingFaceUp(1);
+
+  // 목록으로 돌아오면 읽던 글의 얼굴이 내려온다
+  await page.keyboard.press("Escape");
+  await expect(up).toHaveCount(0);
+});
+
+test("F11 글 목록(옆 칸)에서 다른 글로 가도 올라온 얼굴은 하나다", async ({
+  page,
+}) => {
+  test.skip(
+    (page.viewportSize()?.width ?? 0) < 1024,
+    "글 목록 옆 칸은 1024px 이상에서만 보인다",
+  );
+  const firstCard = page.getByTestId("record-card").first();
+  await firstCard.hover();
+  await firstCard.click();
+  await expect(page).toHaveURL(`${december}/${articleId(4)}`);
+  const list = page.getByRole("navigation", { name: "이달의 글 목록" });
+  await list.getByRole("link", { name: /배포까지 갔다/ }).hover();
+  await list.getByRole("link", { name: /배포까지 갔다/ }).click();
+  await expect(page).toHaveURL(`${december}/${articleId(3)}`);
+  const second = page.getByTestId("banner-face").nth(1);
+  await expect(second).toHaveAttribute("data-reading", "true");
+  await expect(second).toHaveAttribute("data-up", "true");
+  await expect(
+    page.locator('[data-testid="banner-face"][data-up="true"]'),
+  ).toHaveCount(1);
+});
