@@ -12,6 +12,7 @@ import { supabase } from "../lib/supabase";
 import type { AvatarConfig, Retrospective, SessionQuestions } from "../types";
 import { DEFAULT_AVATAR } from "../lib/avatar";
 import EmotionPicker from "./EmotionPicker";
+import FaceField from "./FaceField";
 import EmotionBlob from "./EmotionBlob";
 import SessionQuestionCard from "./SessionQuestionCard";
 
@@ -78,6 +79,8 @@ export default function WritePage({
   const [avatar, setAvatar] = useState<AvatarConfig>(DEFAULT_AVATAR);
   const [savedArticleId, setSavedArticleId] = useState<string | null>(null);
   const [savingAvatar, setSavingAvatar] = useState(false);
+  // 수정 중인 글의 얼굴. 수정 완료를 눌러야 저장된다
+  const [editAvatar, setEditAvatar] = useState<AvatarConfig | null>(null);
 
   const editor = useEditor({
     extensions: [
@@ -116,17 +119,21 @@ export default function WritePage({
     if (!editId) return;
     supabase
       .from("checkin_retrospectives")
-      .select("title, session, content_markdown")
+      .select("title, session, content_markdown, avatar")
       .eq("id", editId)
       .single()
       .overrideTypes<
-        Pick<Retrospective, "title" | "session" | "content_markdown">,
+        Pick<
+          Retrospective,
+          "title" | "session" | "content_markdown" | "avatar"
+        >,
         { merge: false }
       >()
       .then(({ data }) => {
         if (!data) return;
         setTitle(data.title);
         setSession(data.session);
+        setEditAvatar(data.avatar);
         try {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- 기존 편집기 문서는 Tiptap의 기존 파서로 전달한다.
           setPendingContent(JSON.parse(data.content_markdown));
@@ -193,6 +200,7 @@ export default function WritePage({
             session,
             content_html,
             content_markdown,
+            ...(editAvatar && { avatar: editAvatar }),
           })
           .eq("id", editId);
         if (updateError) throw new Error(updateError.message);
@@ -336,6 +344,11 @@ export default function WritePage({
             className="w-24 rounded border border-hairline bg-surface-card px-2 py-0.5 text-xs text-body focus:border-ink focus:outline-none"
           />
         </div>
+        {editId && !loadingArticle && (
+          <div className="mt-4">
+            <FaceField value={editAvatar} onChange={setEditAvatar} />
+          </div>
+        )}
         <SessionQuestionCard
           question={sessionQuestions[session.trim()]}
           place="form"

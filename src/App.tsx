@@ -359,7 +359,7 @@ export default function App() {
   // 글 수정
   const handleEditArticle = async (
     id: string,
-    data: { title: string; session: string },
+    data: { title: string; session: string; avatar?: AvatarConfig },
   ) => {
     const { error } = await supabase
       .from("checkin_retrospectives")
