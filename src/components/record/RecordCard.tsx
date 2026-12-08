@@ -9,7 +9,6 @@ interface RecordCardProps {
   article: Retrospective;
   href: string;
   engagement: RetrospectiveEngagement | undefined;
-  dateLabel: string | null;
   highlighted: boolean;
   onHighlight: (author: string | null) => void;
 }
@@ -40,7 +39,6 @@ export default function RecordCard({
   article,
   href,
   engagement,
-  dateLabel,
   highlighted,
   onHighlight,
 }: RecordCardProps) {
@@ -70,7 +68,6 @@ export default function RecordCard({
         <b className="font-paper-title text-[15px] font-normal text-paper-ink">
           {nickname}
         </b>
-        {dateLabel && <span>{dateLabel}</span>}
         {chip && (
           <a
             href={article.source_url ?? undefined}

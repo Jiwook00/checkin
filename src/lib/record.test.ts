@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatRecordArticleDate,
   getMeetingMonth,
   formatRecordMeetingDate,
   getRecordCalendar,
@@ -113,28 +112,6 @@ describe("기록 모임 달", () => {
       date: "2026-10-10",
       source: "poll",
     });
-  });
-
-  it("V13 서울 날짜로 모임 날과 글 작성일을 비교하고 이전 글의 날짜는 숨긴다", () => {
-    const meeting = getRecordMeeting("2026-11", [
-      confirmedPoll,
-      { ...confirmedPoll, confirmed_date: "2026-11-28" },
-    ]);
-    const label = (createdAt: string) =>
-      formatRecordArticleDate(article("a", "2026-10", createdAt), meeting);
-
-    expect(label("2026-11-13T15:00:00Z")).toBe("모임 당일");
-    expect(label("2026-11-13T14:59:59Z")).toBe("전날");
-    expect(label("2026-11-10T23:00:00+09:00")).toBe("4일 전");
-    expect(label("2026-10-15T00:00:00+09:00")).toBe("30일 전");
-    expect(label("2026-10-14T23:59:59+09:00")).toBeNull();
-    expect(label("2026-11-15T00:00:00+09:00")).toBeNull();
-    expect(
-      formatRecordArticleDate(
-        article("old", "2026-01", "2026-02-08T03:00:00Z"),
-        getRecordMeeting("2026-02", []),
-      ),
-    ).toBeNull();
   });
 
   it("V14 첫 모임 이전, 글 없는 달, 지난 확정·추정, 다가오는 달을 구분한다", () => {
