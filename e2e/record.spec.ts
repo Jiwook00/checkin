@@ -130,7 +130,7 @@ test("F6 출처 칩과 원문 열기는 원문을 별도 탭으로 연다", asyn
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
 });
 
-test("F12 읽기 화면 머리는 제목 위 한 줄이고 얼굴이 없으며 닉네임과 제목 사이가 띄워져 있다", async ({
+test("F12 읽기 화면 머리는 제목 아래 한 줄이고 얼굴이 없으며 아래 본문과 띄워져 있다", async ({
   page,
   checkScreen,
 }) => {
@@ -149,8 +149,12 @@ test("F12 읽기 화면 머리는 제목 위 한 줄이고 얼굴이 없으며 �
   await expect(byline).not.toContainText("월 회고");
   const nick = (await byline.boundingBox())!;
   const title = (await heading.boundingBox())!;
-  expect(title.y).toBeGreaterThan(nick.y);
-  expect(title.y - (nick.y + nick.height)).toBeGreaterThanOrEqual(24);
+  const edit = (await reader
+    .getByRole("button", { name: "글 수정" })
+    .boundingBox())!;
+  expect(nick.y).toBeGreaterThan(title.y);
+  expect(nick.y - (title.y + title.height)).toBeLessThanOrEqual(16);
+  expect(edit.y - (nick.y + nick.height)).toBeGreaterThanOrEqual(24);
   await checkScreen("ok");
 
   for (const [id, nickname] of [
