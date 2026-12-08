@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "./screen";
+import { expect, goToDecember, test } from "./screen";
 
 // 시드: 10월 회고 2편(11월 모임), 11월 회고 2편(12월 모임). 오늘은 12월 2일이라 12월 12일 모임이 다가온다.
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-02T12:00:00+09:00"));
   await page.goto("/");
   await page.getByRole("button", { name: "서연", exact: true }).click();
+  await goToDecember(page);
 });
 
 const december = "/2026/12";
@@ -172,23 +173,21 @@ test("F12 읽기 화면 머리는 제목 아래 한 줄이고 얼굴이 없으�
   }
 });
 
-test("F10 /는 이번 모임 달을 열고 달력으로 다른 모임 달에 간다", async ({
-  page,
-  checkScreen,
-}) => {
+test("F10 달력으로 다른 모임 달에 간다", async ({ page, checkScreen }) => {
   const cards = page.getByTestId("record-card");
   await expect(
     page.getByRole("heading", { name: "11월을 돌아보는 날" }),
   ).toBeVisible();
   await expect(cards).toHaveCount(2);
-  // 다가오는 모임 달: D-day, 글 추가, 초대 카드
-  await expect(page.getByText("D-10", { exact: true })).toBeVisible();
+  // 날짜를 정하는 중인 다음 모임 달: 안내, 글 추가, 초대 카드 (D-day는 없다)
+  await expect(page.getByText("날짜를 정하는 중이에요").first()).toBeVisible();
+  await expect(page.getByText(/^D-\d+$/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "+ 글 추가" })).toBeVisible();
   await expect(
     page.getByRole("button", { name: /\+ 내 회고 올리기/ }),
   ).toBeVisible();
   await expect(page.getByText("이달의 공통 질문")).toBeVisible();
-  await checkScreen("다가오는 모임 달");
+  await checkScreen("날짜를 정하는 중인 달");
 
   // G1 배너 얼굴 ↔ 카드가 서로 강조한다
   const face = page.getByTestId("banner-face").first();

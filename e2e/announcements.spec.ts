@@ -1,4 +1,4 @@
-import { expect, test } from "./screen";
+import { expect, goToDecember, test } from "./screen";
 
 const notice = "다음 모임 전에 회고 초안을 올려 주세요.";
 const revisedNotice = "다음 모임 하루 전까지 회고 초안을 올려 주세요.";
@@ -15,7 +15,7 @@ test("#194 관리에서 공지를 등록하고 수정하고 내린다", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "관리자", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "11월을 돌아보는 날" }),
+    page.getByRole("heading", { name: "10월을 돌아보는 날" }),
   ).toBeVisible();
   const openMenu = page.getByRole("button", { name: "메뉴 열기" });
   if (await openMenu.isVisible()) await openMenu.click();
@@ -61,6 +61,7 @@ test("#194 관리에서 공지를 등록하고 수정하고 내린다", async ({
 
   const rail = page.getByRole("complementary");
   await page.goto("/");
+  await goToDecember(page);
   const calendar = rail.getByRole("button", { name: "이전 달" });
   const questionText = rail.getByText(question);
   const renderedNotice = rail.getByRole("region", { name: "공지" });
@@ -110,7 +111,7 @@ test("#194 멤버는 관리 화면에 들어갈 수 없다", async ({ page }) =>
   await page.getByRole("button", { name: "서연", exact: true }).click();
   await expect(page).toHaveURL("/");
   await expect(
-    page.getByRole("heading", { name: "11월을 돌아보는 날" }),
+    page.getByRole("heading", { name: "10월을 돌아보는 날" }),
   ).toBeVisible();
   for (const path of ["/admin", "/admin/announcements"]) {
     await page.goto(path);

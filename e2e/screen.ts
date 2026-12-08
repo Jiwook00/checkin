@@ -1,6 +1,12 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 export { expect };
+
+// #190: 오늘이 12월 2일이어도 12월 날짜가 확정되기 전에는 `/`가 11월을 연다. 12월 화면으로 간다.
+export async function goToDecember(page: Page) {
+  await page.getByRole("button", { name: "다음 달" }).click();
+  await expect(page).toHaveURL("/2026/12");
+}
 export const test = base.extend<{
   checkScreen: (name: string, fullPage?: boolean) => Promise<void>;
 }>({

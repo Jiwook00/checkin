@@ -9,8 +9,8 @@ interface RecordCardGridProps {
   meeting: RecordMeeting;
   highlightedAuthor: string | null;
   onHighlight: (author: string | null) => void;
-  // 다가오는 모임이면 끝에 초대 카드를 붙인다
-  upcoming: boolean;
+  // 글을 올릴 수 있는 달이면 끝에 초대 카드를 붙인다
+  canAdd: boolean;
   onAddClick: () => void;
 }
 
@@ -20,7 +20,7 @@ export default function RecordCardGrid({
   meeting,
   highlightedAuthor,
   onHighlight,
-  upcoming,
+  canAdd,
   onAddClick,
 }: RecordCardGridProps) {
   return (
@@ -35,7 +35,7 @@ export default function RecordCardGrid({
           onHighlight={onHighlight}
         />
       ))}
-      {upcoming && (
+      {canAdd && (
         <button
           type="button"
           onClick={onAddClick}

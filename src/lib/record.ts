@@ -237,6 +237,80 @@ export function getRecordCurrentMonth(now: Date): string {
   return getRecordToday(now).slice(0, 7);
 }
 
+function isConfirmedMeeting(meeting: RecordMeeting): boolean {
+  return meeting.date !== null && meeting.source !== "estimated";
+}
+
+// #190: 처음 열리는 달. 오늘 이후의 확정 모임이 있는 달(이번 달·다음 달)이 먼저이고,
+// 없으면 확정된 지난 모임 중 가장 최근 달을 계속 보여 준다. 추정 날짜만 있는 달은 열지 않는다.
+export function getRecordOpenMonth(
+  now: Date,
+  polls: readonly RecordPoll[],
+): string {
+  const today = getRecordToday(now);
+  const current = getRecordCurrentMonth(now);
+  for (const month of [current, shiftRecordMonth(current, 1)]) {
+    const meeting = getRecordMeeting(month, polls);
+    if (isConfirmedMeeting(meeting) && meeting.date! >= today) return month;
+  }
+  for (let month = current; month >= FIRST_MEETING_MONTH; ) {
+    const meeting = getRecordMeeting(month, polls);
+    if (isConfirmedMeeting(meeting) && meeting.date! < today) return month;
+    month = shiftRecordMonth(month, -1);
+  }
+  return current;
+}
+
+// 글을 미리 올리는 다음 모임 달. 열린 달의 모임이 남아 있으면 그 달, 지났으면 그다음 달이다.
+export function getRecordNextMonth(
+  now: Date,
+  polls: readonly RecordPoll[],
+): string {
+  const open = getRecordOpenMonth(now, polls);
+  const { date } = getRecordMeeting(open, polls);
+  return date !== null && date >= getRecordToday(now)
+    ? open
+    : shiftRecordMonth(open, 1);
+}
+
+export type RecordPendingPoll = Pick<VotePoll, "year" | "month" | "status">;
+
+export interface RecordSchedule {
+  // 다음 모임 달인데 날짜가 아직 확정되지 않았다
+  deciding: boolean;
+  // 정하는 중일 때만: 열린·마감 투표가 있으면 "open", 없으면 "none"
+  vote: "open" | "none" | null;
+  canAdd: boolean;
+  countdown: number | null;
+}
+
+export function getRecordSchedule(
+  month: string,
+  now: Date,
+  polls: readonly RecordPoll[],
+  pendingPolls: readonly RecordPendingPoll[],
+): RecordSchedule {
+  const meeting = getRecordMeeting(month, polls);
+  const isNext = month === getRecordNextMonth(now, polls);
+  const deciding = isNext && !isConfirmedMeeting(meeting);
+  const upcoming = meeting.date !== null && meeting.date >= getRecordToday(now);
+  const year = Number(month.slice(0, 4));
+  const monthNumber = Number(month.slice(5));
+  const voting = pendingPolls.some(
+    (poll) =>
+      poll.year === year &&
+      poll.month === monthNumber &&
+      poll.status !== "confirmed",
+  );
+  return {
+    deciding,
+    vote: deciding ? (voting ? "open" : "none") : null,
+    canAdd: isNext || upcoming,
+    countdown:
+      upcoming && !deciding ? getRecordDayCountdown(meeting, now) : null,
+  };
+}
+
 export function shiftRecordMonth(month: string, delta: number): string {
   const index = Number(month.slice(0, 4)) * 12 + Number(month.slice(5)) - 1;
   const next = index + delta;

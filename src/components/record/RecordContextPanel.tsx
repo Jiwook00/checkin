@@ -18,6 +18,8 @@ interface RecordContextPanelProps {
   meeting: RecordMeeting;
   status: RecordMonthStatus;
   countdown: number | null;
+  // 다음 모임 달인데 날짜가 아직 확정되지 않았다 (#190)
+  deciding: boolean;
   poll: ConfirmedPoll | null;
   question: string | undefined;
   announcement: Announcement | null;
@@ -31,6 +33,7 @@ function describeMeeting(
   meeting: RecordMeeting,
   status: RecordMonthStatus,
   poll: ConfirmedPoll | null,
+  deciding: boolean,
 ): { title: string; detail: string[] } {
   const date = meeting.date;
   if (!date) return { title: "기록이 시작되기 전이에요", detail: [] };
@@ -38,7 +41,7 @@ function describeMeeting(
     return {
       title: `${formatRecordMeetingDate(date, null)} 무렵`,
       detail: [
-        status === "upcoming"
+        status === "upcoming" || deciding
           ? "아직 날짜를 정하는 중이에요"
           : "예전 모임이라 날짜는 추정이에요",
       ],
@@ -63,6 +66,7 @@ export default function RecordContextPanel({
   meeting,
   status,
   countdown,
+  deciding,
   poll,
   question,
   announcement,
@@ -71,7 +75,7 @@ export default function RecordContextPanel({
   onYearOpen,
   onMeetingHover,
 }: RecordContextPanelProps) {
-  const { title, detail } = describeMeeting(meeting, status, poll);
+  const { title, detail } = describeMeeting(meeting, status, poll, deciding);
   if (status === "upcoming" && countdown !== null)
     detail.push(countdown === 0 ? "D-DAY" : `D-${countdown}`);
 

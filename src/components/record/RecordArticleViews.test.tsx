@@ -43,7 +43,7 @@ describe("V13 카드와 읽기 화면의 작성일 문구", () => {
           meeting={meeting}
           highlightedAuthor={null}
           onHighlight={() => {}}
-          upcoming={false}
+          canAdd={false}
           onAddClick={() => {}}
         />
       </MemoryRouter>,

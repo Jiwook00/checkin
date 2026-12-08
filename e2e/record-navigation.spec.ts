@@ -2,7 +2,8 @@ import { expect, test } from "./screen";
 
 const id = "00000000-0000-4000-b000-000000000003";
 const title = "11월 회고: 배포까지 갔다";
-const currentMonth = "11월을 돌아보는 날";
+// 12월 날짜가 확정되기 전이라 `/`는 지난 11월 모임을 연다
+const currentMonth = "10월을 돌아보는 날";
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-02T12:00:00+09:00"));
