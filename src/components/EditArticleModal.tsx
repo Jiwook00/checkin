@@ -1,11 +1,16 @@
 import { useState, useEffect } from "react";
-import type { Retrospective } from "../types";
+import type { AvatarConfig, Retrospective } from "../types";
+import FaceField from "./FaceField";
 
 interface EditArticleModalProps {
   isOpen: boolean;
   article: Retrospective | null;
   onClose: () => void;
-  onSubmit: (data: { title: string; session: string }) => Promise<void>;
+  onSubmit: (data: {
+    title: string;
+    session: string;
+    avatar?: AvatarConfig;
+  }) => Promise<void>;
 }
 
 export default function EditArticleModal({
@@ -16,6 +21,7 @@ export default function EditArticleModal({
 }: EditArticleModalProps) {
   const [title, setTitle] = useState("");
   const [session, setSession] = useState("");
+  const [avatar, setAvatar] = useState<AvatarConfig | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -23,6 +29,7 @@ export default function EditArticleModal({
     if (article) {
       setTitle(article.title);
       setSession(article.session);
+      setAvatar(article.avatar);
     }
   }, [article]);
 
@@ -33,7 +40,8 @@ export default function EditArticleModal({
     setError("");
     setLoading(true);
     try {
-      await onSubmit({ title, session });
+      // 고르지 않은 글은 avatar를 보내지 않아 null로 남는다
+      await onSubmit({ title, session, ...(avatar && { avatar }) });
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "수정에 실패했습니다");
@@ -82,6 +90,8 @@ export default function EditArticleModal({
               className="w-full rounded-[8px] border border-hairline px-3 py-2 text-sm focus:border-ink focus:outline-none"
             />
           </div>
+
+          <FaceField value={avatar} onChange={setAvatar} />
 
           {error && (
             <p className="rounded-[8px] bg-error/10 px-3 py-2 text-sm text-error">
