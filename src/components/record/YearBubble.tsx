@@ -9,6 +9,7 @@ interface YearBubbleProps {
 }
 
 const EDGE = 8;
+const GAP = 8;
 
 // 컴퓨터(마우스): 모임 날 위로 뜨고 얼굴이 하나씩 튀어나온다. 화면 밖으로 나가지 않게 옆으로 민다.
 export default function YearBubble({ articles, label }: YearBubbleProps) {
@@ -16,15 +17,23 @@ export default function YearBubble({ articles, label }: YearBubbleProps) {
 
   useLayoutEffect(() => {
     const bubble = ref.current;
-    const rect = bubble?.getBoundingClientRect();
-    if (!bubble || !rect) return;
-    const shift =
-      rect.left < EDGE
-        ? EDGE - rect.left
-        : Math.min(0, window.innerWidth - EDGE - rect.right);
-    bubble.style.transform = `translateX(calc(-50% + ${shift}px))`;
-    bubble.style.setProperty("--shift", `${shift}px`);
-    bubble.dataset.side = rect.top < EDGE ? "below" : "above";
+    const anchor = bubble?.parentElement;
+    if (!bubble || !anchor) return;
+
+    const place = () => {
+      const day = anchor.getBoundingClientRect();
+      const { width, height } = bubble.getBoundingClientRect();
+      const centeredLeft = day.left + (day.width - width) / 2;
+      const left = Math.max(
+        EDGE,
+        Math.min(centeredLeft, window.innerWidth - EDGE - width),
+      );
+      bubble.style.setProperty("--shift", `${left - centeredLeft}px`);
+      bubble.dataset.side = day.top - GAP - height < EDGE ? "below" : "above";
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
   }, []);
 
   return (
@@ -33,7 +42,7 @@ export default function YearBubble({ articles, label }: YearBubbleProps) {
       aria-hidden="true"
       data-testid="year-bubble"
       data-side="above"
-      className="group/bubble pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 grid w-max -translate-x-1/2 justify-items-center gap-0.5 rounded-[14px] bg-paper-white px-2 pt-1.5 pb-[5px] whitespace-nowrap shadow-[0_10px_28px_-12px_#0000007a,0_0_0_1px_#00000010] motion-safe:animate-[record-bubble-in_160ms_ease-out] data-[side=below]:top-[calc(100%+8px)] data-[side=below]:bottom-auto"
+      className="group/bubble pointer-events-none absolute bottom-[calc(100%+8px)] left-[calc(50%+var(--shift,0px))] z-20 grid w-max -translate-x-1/2 justify-items-center gap-0.5 rounded-[14px] bg-paper-white px-2 pt-1.5 pb-[5px] whitespace-nowrap shadow-[0_10px_28px_-12px_#0000007a,0_0_0_1px_#00000010] motion-safe:animate-[record-bubble-in_160ms_ease-out] data-[side=below]:top-[calc(100%+8px)] data-[side=below]:bottom-auto"
     >
       <span className="flex">
         {articles.map((article, index) => (
