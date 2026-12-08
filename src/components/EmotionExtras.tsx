@@ -270,25 +270,22 @@ export function Extra({ type, ink }: { type: AvatarExtra; ink: string }) {
           strokeWidth="0.8"
         />
       );
-    case "vein":
+    case "vein": {
+      // 붉은 얼굴에서도 보이게 흰 선을 먼저 깐다
+      const d =
+        "M37 6.8 Q38.6 8.6 36.6 9.4 M43 6.8 Q41.4 8.6 43.4 9.4 M37 13.2 Q38.6 11.4 36.6 10.6 M43 13.2 Q41.4 11.4 43.4 10.6";
       return (
-        <g
-          fill="none"
-          stroke="var(--color-face-vein)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        >
-          <path d="M37 6.8 Q38.6 8.6 36.6 9.4" />
-          <path d="M43 6.8 Q41.4 8.6 43.4 9.4" />
-          <path d="M37 13.2 Q38.6 11.4 36.6 10.6" />
-          <path d="M43 13.2 Q41.4 11.4 43.4 10.6" />
+        <g fill="none" strokeLinecap="round">
+          <path d={d} stroke="var(--color-paper-white)" strokeWidth="3" />
+          <path d={d} stroke="var(--color-face-vein)" strokeWidth="1.5" />
         </g>
       );
+    }
     case "sparkle":
       return (
         <g
           fill="var(--color-paper-white)"
-          stroke={ink}
+          stroke="var(--color-face-ink)"
           strokeWidth="0.7"
           strokeLinejoin="round"
         >
@@ -331,9 +328,10 @@ export function Extra({ type, ink }: { type: AvatarExtra; ink: string }) {
 }
 
 export function Beanie({ clipId, dark }: { clipId: string; dark: boolean }) {
-  const knit = dark ? "var(--color-face-ink-light)" : "var(--color-face-knit)";
+  // 어두운 얼굴에는 겨자색 — 흰 바탕과 얼굴 양쪽에서 보여야 한다
+  const knit = dark ? "var(--color-face-pollen)" : "var(--color-face-knit)";
   const band = dark
-    ? "var(--color-face-knit-band-light)"
+    ? "var(--color-face-knit-band-warm)"
     : "var(--color-face-knit-band)";
   return (
     <>
