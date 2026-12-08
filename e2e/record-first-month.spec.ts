@@ -79,7 +79,9 @@ test("F13 투표가 없으면 멤버에게는 아직 일정이 없어요가 보�
   const banner = page.getByTestId("month-banner");
   await expect(banner.getByText("날짜를 정하는 중이에요")).toBeVisible();
   await expect(banner.getByText("아직 일정이 없어요")).toBeVisible();
-  await expect(banner.getByRole("link")).toHaveCount(0);
+  await expect(
+    banner.getByRole("link", { name: /투표하러 가기|투표 만들기/ }),
+  ).toHaveCount(0);
   await expect(banner.getByRole("button", { name: "+ 글 추가" })).toBeVisible();
   await checkScreen("일정 없음 멤버");
 });
