@@ -1,5 +1,48 @@
 # Changelog
 
+## [1.5.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.4.0...checkin-v1.5.0) (2026-12-08)
+
+
+### Features
+
+* /dev/record 모임 달 화면 추가 ([a13c0bf](https://github.com/Jiwook00/checkin/commit/a13c0bf8905564ff3b83af5b65d7253c76beafe3))
+* /dev/record 모임 달 화면 추가 ([2f19476](https://github.com/Jiwook00/checkin/commit/2f194763aca0f7ffaf051b8fc3d2f65dd4ebae71)), closes [#176](https://github.com/Jiwook00/checkin/issues/176)
+* 관리 탭에 공지를 두고 기록 맥락 칸에 표시 ([4cb1be7](https://github.com/Jiwook00/checkin/commit/4cb1be7bfc86efe53c6abf771e74bcbd598d7e0e))
+* 관리 탭에 공지를 두고 기록 맥락 칸에 표시 ([f012eea](https://github.com/Jiwook00/checkin/commit/f012eea54a79969226bc9b33301a41cab29a3083)), closes [#194](https://github.com/Jiwook00/checkin/issues/194)
+* 기록 달력에 이번 달로 가는 버튼 추가 ([40652bc](https://github.com/Jiwook00/checkin/commit/40652bc8be6bde577c8dfc32da2b5ece50770550))
+* 기록 달력에 이번 달로 가는 버튼 추가 ([a019238](https://github.com/Jiwook00/checkin/commit/a019238643e95b8faa54e6e0732ca0c192f85b43)), closes [#199](https://github.com/Jiwook00/checkin/issues/199)
+* 기록 모임 달과 날짜 계산 추가 ([6387d06](https://github.com/Jiwook00/checkin/commit/6387d06a4d71e86c98374fff351f2c029e9d910e))
+* 기록 모임 달과 날짜 계산 추가 ([2f413c2](https://github.com/Jiwook00/checkin/commit/2f413c26c6726d461d29d8711932304fefff90d3)), closes [#175](https://github.com/Jiwook00/checkin/issues/175)
+* 기록 첫 화면과 공통 메뉴 연결 ([0e9d645](https://github.com/Jiwook00/checkin/commit/0e9d64514b468d10f55d42f48b89cd6da3210353))
+* 기록 첫 화면과 공통 메뉴 연결 ([a741c1b](https://github.com/Jiwook00/checkin/commit/a741c1ba7a3dd7df4cb2120a77b7ccd04bcfee9f)), closes [#179](https://github.com/Jiwook00/checkin/issues/179)
+* 기록 화면에 그 자리 읽기와 글 주소 추가 ([fda8450](https://github.com/Jiwook00/checkin/commit/fda84502dcb2ba09b8c497ad733a49f1a206861f))
+* 기록 화면에 그 자리 읽기와 글 주소 추가 ([b340dd3](https://github.com/Jiwook00/checkin/commit/b340dd39e214cda99ab6398f803ca71074f0a953)), closes [#177](https://github.com/Jiwook00/checkin/issues/177)
+* 기록 화면에 연도 보기 추가 ([80ee260](https://github.com/Jiwook00/checkin/commit/80ee260dda2f8812c57788e42b51db8a9b14d5ca))
+* 기록 화면에 연도 보기 추가 ([5561e6e](https://github.com/Jiwook00/checkin/commit/5561e6edf9d77e2d7a55346634c061cf81619556)), closes [#178](https://github.com/Jiwook00/checkin/issues/178)
+* 기록에 연간 회고 모임을 표시한다 ([e293228](https://github.com/Jiwook00/checkin/commit/e293228d405206431052d7d706e4f81729275476))
+* 기록에 연간 회고 모임을 표시한다 ([5b78912](https://github.com/Jiwook00/checkin/commit/5b78912e7ebe683046ac11864fac5af20823b5a3)), closes [#191](https://github.com/Jiwook00/checkin/issues/191)
+* 읽기 화면 머리 박스를 제목 위 한 줄로 줄인다 ([a9de204](https://github.com/Jiwook00/checkin/commit/a9de2040875226b342ca3221c5b03d055a015350))
+* 읽기 화면 머리 박스를 제목 위 한 줄로 줄인다 ([41cf863](https://github.com/Jiwook00/checkin/commit/41cf8637a94a3ef4620004895253a0f6d3c7e456)), closes [#198](https://github.com/Jiwook00/checkin/issues/198)
+* 처음 열리는 달과 모임 뒤 흐름 ([#190](https://github.com/Jiwook00/checkin/issues/190)) ([4624c4e](https://github.com/Jiwook00/checkin/commit/4624c4eec9399d1b38457e361503cbf5994e76ca))
+* 처음 열리는 달을 확정된 모임 날짜로 정하고 날짜를 정하는 중 배너를 둔다 ([9a9f258](https://github.com/Jiwook00/checkin/commit/9a9f258d38416d9818e9797e4c41cfb43685d7c6)), closes [#173](https://github.com/Jiwook00/checkin/issues/173) [#190](https://github.com/Jiwook00/checkin/issues/190)
+
+
+### Bug Fixes
+
+* 글 수정·삭제 줄과 본문 사이를 띄운다 ([893a8e0](https://github.com/Jiwook00/checkin/commit/893a8e0bcce94809d9eca573c1dffa862853bc7f))
+* 글 수정·삭제 줄과 본문 사이를 띄운다 ([29ddc01](https://github.com/Jiwook00/checkin/commit/29ddc01f3507f27564a2b80baa0ce0d9b20f2cf7)), closes [#198](https://github.com/Jiwook00/checkin/issues/198)
+* 기록의 모임 날짜를 달마다 하나로 정리 ([0bc273d](https://github.com/Jiwook00/checkin/commit/0bc273d4ab24cafed327063e888fd413d1423ec7))
+* 기록의 모임 날짜를 달마다 하나로 정리 ([f6f91d7](https://github.com/Jiwook00/checkin/commit/f6f91d70a7d1729d7c12ad010dc6f270c1dfea3e)), closes [#173](https://github.com/Jiwook00/checkin/issues/173)
+* 배너 얼굴 클릭으로 글 열기, 읽는 글 얼굴이 남는 버그 ([0d1dd90](https://github.com/Jiwook00/checkin/commit/0d1dd90a60348cfad8b55cc66d5ca4e2aca29c13))
+* 배너 얼굴을 눌러 글을 열고 읽는 글의 얼굴만 올라오게 고침 ([a8d4142](https://github.com/Jiwook00/checkin/commit/a8d414217b0acb16bb7ba1215a00001c02ac1fde)), closes [#196](https://github.com/Jiwook00/checkin/issues/196)
+* 연도 보기 말풍선을 모임 날짜 위에 배치 ([b152d30](https://github.com/Jiwook00/checkin/commit/b152d304306133f56220921874eedfccbc6302cd))
+* 연도 보기 말풍선을 모임 날짜 위에 배치 ([f7d170c](https://github.com/Jiwook00/checkin/commit/f7d170c04a318a561e606451ad5e8c0307d16f08)), closes [#197](https://github.com/Jiwook00/checkin/issues/197)
+* 일정 없음 e2e가 배너의 얼굴 링크를 투표 링크로 세지 않게 한다 ([0bb26c3](https://github.com/Jiwook00/checkin/commit/0bb26c36fce6fd3165d927910e7ffd8612f6cb3a)), closes [#190](https://github.com/Jiwook00/checkin/issues/190)
+* 읽기 화면 머리 줄을 제목 아래로 옮긴다 ([04c16d2](https://github.com/Jiwook00/checkin/commit/04c16d22b2cb4078b1976d9ac3a88c80b8641718))
+* 읽기 화면 머리 줄을 제목 아래로 옮긴다 ([a8547db](https://github.com/Jiwook00/checkin/commit/a8547db2147357d7f8720171790caba22b4fe73a)), closes [#198](https://github.com/Jiwook00/checkin/issues/198)
+* 카드·읽기 화면의 작성일 문구를 뺀다 ([4a7a1a5](https://github.com/Jiwook00/checkin/commit/4a7a1a5a984cbf8f6f5214280d8d55f06e259c96))
+* 카드·읽기 화면의 작성일 문구를 뺀다 ([ad91bd2](https://github.com/Jiwook00/checkin/commit/ad91bd20339c0633774de5b4bd2b3354f3f12db2)), closes [#195](https://github.com/Jiwook00/checkin/issues/195)
+
 ## [1.4.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.3.0...checkin-v1.4.0) (2026-12-07)
 
 
