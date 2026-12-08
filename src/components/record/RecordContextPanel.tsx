@@ -6,6 +6,7 @@ import {
   type RecordMonthStatus,
 } from "../../lib/record";
 import type { ConfirmedPoll } from "../../lib/vote";
+import type { Announcement } from "../../types";
 import MiniCalendar from "./MiniCalendar";
 import QuestionBubble from "./QuestionBubble";
 
@@ -18,6 +19,7 @@ interface RecordContextPanelProps {
   countdown: number | null;
   poll: ConfirmedPoll | null;
   question: string | undefined;
+  announcement: Announcement | null;
   onMonthChange: (delta: number) => void;
   onYearOpen: () => void;
   onMeetingHover: (hovering: boolean) => void;
@@ -50,7 +52,7 @@ function describeMeeting(
   };
 }
 
-// 기록 탭의 맥락 칸: 달력 · 모임 정보 한 줄 · 공통 질문. 질문이 없는 달은 말풍선을 통째로 숨긴다.
+// 기록 탭의 맥락 칸: 달력 · 모임 정보 · 공통 질문 · 공지.
 export default function RecordContextPanel({
   month,
   today,
@@ -60,6 +62,7 @@ export default function RecordContextPanel({
   countdown,
   poll,
   question,
+  announcement,
   onMonthChange,
   onYearOpen,
   onMeetingHover,
@@ -97,6 +100,22 @@ export default function RecordContextPanel({
         </div>
       </div>
       {question && <QuestionBubble question={question} />}
+      {announcement && (
+        <section
+          aria-label="공지"
+          className="rounded-paper-card border border-paper-line bg-paper-card px-4 py-3.5"
+        >
+          <h2 className="mb-1.5 font-paper-title text-[15px]">공지</h2>
+          <p className="whitespace-pre-wrap wrap-anywhere text-[15px] leading-relaxed">
+            {announcement.content}
+          </p>
+          {announcement.checkin_members && (
+            <p className="mt-2 wrap-anywhere text-xs text-paper-soft">
+              {announcement.checkin_members.nickname}
+            </p>
+          )}
+        </section>
+      )}
     </aside>
   );
 }

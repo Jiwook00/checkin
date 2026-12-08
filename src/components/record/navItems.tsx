@@ -52,7 +52,7 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   },
   {
     label: "관리",
-    to: "/admin/reminders",
+    to: "/admin",
     adminOnly: true,
     icon: (
       <>

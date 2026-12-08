@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   getMeetingMonth,
@@ -19,6 +19,7 @@ import {
 } from "../../lib/record-route";
 import { getConfirmedPolls, type ConfirmedPoll } from "../../lib/vote";
 import type {
+  Announcement,
   Retrospective,
   RetrospectiveEngagement,
   SessionQuestions,
@@ -39,7 +40,7 @@ interface RecordPageProps {
   engagement: Record<string, RetrospectiveEngagement>;
   onAddClick: () => void;
   addModalOpen: boolean;
-  announcement: ReactNode;
+  announcement: Announcement | null;
   onEdit: (article: Retrospective) => void;
   onDelete: (id: string) => Promise<void>;
 }
@@ -175,6 +176,7 @@ export default function RecordPage({
         countdown={upcoming ? getRecordDayCountdown(meeting, now) : null}
         poll={poll}
         question={sessionQuestions[shiftRecordMonth(month, -1)]}
+        announcement={announcement}
         onMonthChange={(delta) =>
           void navigate(recordPath(shiftRecordMonth(month, delta)))
         }
@@ -186,7 +188,6 @@ export default function RecordPage({
         onMeetingHover={setAllFacesUp}
       />
       <div className="px-4 pt-[22px] [grid-area:banner] md:max-w-[1010px] md:px-7">
-        {announcement}
         <MonthBanner
           month={month}
           articles={cards}
