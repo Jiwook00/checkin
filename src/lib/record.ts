@@ -12,8 +12,7 @@ type MeetingSource = "poll" | "known" | "estimated";
 
 export interface RecordMeeting {
   month: string;
-  dates: readonly string[];
-  representativeDate: string | null;
+  date: string | null;
   source: MeetingSource | null;
 }
 
@@ -28,36 +27,41 @@ export const FIRST_MEETING_MONTH = "2023-02";
 const FIRST_RELIABLE_ARTICLE_SESSION = "2026-02";
 
 // #175에서 확인된 날짜. 표에서 추정으로 표시한 달은 둘째 토요일 규칙으로 계산한다.
-const KNOWN_MEETING_DAYS: Readonly<Record<string, readonly number[]>> = {
-  "2023-04": [14],
-  "2023-05": [9],
-  "2023-06": [1],
-  "2023-07": [3, 8],
-  "2023-08": [4],
-  "2023-09": [4],
-  "2023-10": [10],
-  "2023-12": [4],
-  "2024-01": [3],
-  "2024-03": [15],
-  "2024-04": [3],
-  "2024-06": [2],
-  "2024-10": [8],
-  "2024-11": [7],
-  "2024-12": [5],
-  "2025-01": [10],
-  "2025-02": [4],
-  "2025-03": [6],
-  "2025-04": [8],
-  "2025-05": [8],
-  "2025-06": [10],
-  "2025-07": [5],
-  "2025-08": [2],
-  "2025-09": [2],
-  "2025-10": [2],
-  "2025-11": [3],
-  "2025-12": [13],
-  "2026-01": [10],
-  "2026-02": [8],
+const KNOWN_MEETING_DAYS: Readonly<Partial<Record<string, number>>> = {
+  "2023-04": 14,
+  "2023-05": 9,
+  "2023-06": 1,
+  "2023-07": 3,
+  "2023-08": 4,
+  "2023-09": 4,
+  "2023-10": 10,
+  "2023-12": 4,
+  "2024-01": 3,
+  "2024-03": 15,
+  "2024-04": 3,
+  "2024-06": 2,
+  "2024-10": 8,
+  "2024-11": 7,
+  "2024-12": 5,
+  "2025-01": 10,
+  "2025-02": 4,
+  "2025-03": 6,
+  "2025-04": 8,
+  "2025-05": 8,
+  "2025-06": 10,
+  "2025-07": 5,
+  "2025-08": 2,
+  "2025-09": 2,
+  "2025-10": 2,
+  "2025-11": 3,
+  "2025-12": 13,
+  "2026-01": 10,
+  "2026-02": 8,
+};
+
+// owner 결정(2026-12-08): 투표에 11월 28일도 있지만 기록에는 14일을 쓴다.
+const FIXED_MEETING_DATES: Readonly<Partial<Record<string, string>>> = {
+  "2026-11": "2026-11-14",
 };
 
 const seoulDate = new Intl.DateTimeFormat("en-CA", {
@@ -114,59 +118,49 @@ export function getRecordMeeting(
   polls: readonly RecordPoll[],
 ): RecordMeeting {
   if (month < FIRST_MEETING_MONTH) {
-    return { month, dates: [], representativeDate: null, source: null };
+    return { month, date: null, source: null };
   }
 
   const year = Number(month.slice(0, 4));
   const monthNumber = Number(month.slice(5));
-  const confirmedDates = new Set<string>();
+  const fixedDate = FIXED_MEETING_DATES[month];
+  let pollDate: string | null = null;
   for (const poll of polls) {
+    const date = poll.confirmed_date;
     if (
       poll.year === year &&
       poll.month === monthNumber &&
       poll.status === "confirmed" &&
-      poll.confirmed_date
+      date &&
+      (!fixedDate || date === fixedDate) &&
+      (!pollDate || date < pollDate)
     ) {
-      confirmedDates.add(poll.confirmed_date);
+      pollDate = date;
     }
   }
+  if (pollDate) return { month, date: pollDate, source: "poll" };
+  if (fixedDate) return { month, date: fixedDate, source: "known" };
 
-  const pollDates = [...confirmedDates].sort();
-  const knownDays = KNOWN_MEETING_DAYS[month];
-  let dates: string[];
-  let source: MeetingSource;
-  if (pollDates.length) {
-    dates = pollDates;
-    source = "poll";
-  } else if (knownDays) {
-    dates = knownDays.map((day) => calendarDate(month, day));
-    source = "known";
-  } else {
-    const firstWeekday = new Date(`${month}-01T00:00:00Z`).getUTCDay();
-    dates = [calendarDate(month, 8 + ((6 - firstWeekday + 7) % 7))];
-    source = "estimated";
+  const knownDay = KNOWN_MEETING_DAYS[month];
+  if (knownDay) {
+    return { month, date: calendarDate(month, knownDay), source: "known" };
   }
 
-  // #175 오너 결정: 첫 날짜를 글 날짜와 지난 모임 판정의 기준으로 쓴다.
-  return { month, dates, representativeDate: dates[0] ?? null, source };
+  const firstWeekday = new Date(`${month}-01T00:00:00Z`).getUTCDay();
+  const day = 8 + ((6 - firstWeekday + 7) % 7);
+  return { month, date: calendarDate(month, day), source: "estimated" };
 }
 
 export function formatRecordArticleDate(
   article: Pick<Retrospective, "session" | "created_at">,
   meeting: RecordMeeting,
 ): string | null {
-  if (
-    article.session < FIRST_RELIABLE_ARTICLE_SESSION ||
-    !meeting.representativeDate
-  )
+  if (article.session < FIRST_RELIABLE_ARTICLE_SESSION || !meeting.date)
     return null;
 
   const createdAt = new Date(article.created_at);
   if (Number.isNaN(createdAt.getTime())) return null;
-  const days = daysBetween(
-    seoulDate.format(createdAt),
-    meeting.representativeDate,
-  );
+  const days = daysBetween(seoulDate.format(createdAt), meeting.date);
   if (days < 0 || days > 30) return null;
   if (days === 0) return "모임 당일";
   if (days === 1) return "전날";
@@ -178,8 +172,8 @@ export function getRecordMonthStatus(
   articleCount: number,
   now: Date,
 ): RecordMonthStatus {
-  if (!meeting.representativeDate) return "before-records";
-  if (meeting.representativeDate >= seoulDate.format(now)) return "upcoming";
+  if (!meeting.date) return "before-records";
+  if (meeting.date >= seoulDate.format(now)) return "upcoming";
   if (articleCount === 0) return "past-empty";
   return meeting.source === "estimated" ? "past-estimated" : "past-confirmed";
 }
@@ -189,8 +183,9 @@ export function getRecordDayCountdown(
   now: Date,
 ): number | null {
   const today = seoulDate.format(now);
-  const nextDate = meeting.dates.find((date) => date >= today);
-  return nextDate ? daysBetween(today, nextDate) : null;
+  return meeting.date && meeting.date >= today
+    ? daysBetween(today, meeting.date)
+    : null;
 }
 
 export function getRecordNeighbors<T extends Pick<Retrospective, "id">>(
@@ -273,10 +268,10 @@ export interface RecordCalendarCell {
   isMeeting: boolean;
 }
 
-// 일요일부터 시작하는 온전한 주로 채운 달력. 모임 날은 날짜가 여럿이어도 모두 표시한다.
+// 일요일부터 시작하는 온전한 주로 채운 달력. 모임 날 하나를 표시한다.
 export function getRecordCalendar(
   month: string,
-  meetingDates: readonly string[],
+  meetingDate: string | null,
 ): RecordCalendarCell[] {
   const first = Date.parse(`${month}-01T00:00:00Z`);
   const lead = new Date(first).getUTCDay();
@@ -291,7 +286,7 @@ export function getRecordCalendar(
       date,
       day: at.getUTCDate(),
       inMonth: date.startsWith(month),
-      isMeeting: meetingDates.includes(date),
+      isMeeting: date === meetingDate,
     };
   });
 }
@@ -343,7 +338,7 @@ export function getRecordYear<T extends RecordArticle>(
     if (month > lastMonth) {
       return {
         month,
-        meeting: { month, dates: [], representativeDate: null, source: null },
+        meeting: { month, date: null, source: null },
         status: "later" as const,
         articles: [],
       };
@@ -366,7 +361,7 @@ export function getRecordDayMark(
   meeting: RecordMeeting,
   status: RecordYearMonthStatus,
 ): RecordDayMark | null {
-  if (!meeting.representativeDate || status === "later") return null;
+  if (!meeting.date || status === "later") return null;
   if (status === "upcoming") return "upcoming";
   return meeting.source === "estimated" ? "estimated" : "confirmed";
 }

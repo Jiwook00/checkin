@@ -58,7 +58,7 @@ test.describe("마우스", () => {
     await page.goBack();
     await expect(page).toHaveURL(year);
 
-    // 달 상태 다섯 가지(V14)
+    // 시드의 11월 모임도 V11의 고정 날짜를 사용한다.
     await expect(cell(page, 2)).toHaveAttribute(
       "data-status",
       "past-confirmed",
@@ -66,14 +66,16 @@ test.describe("마우스", () => {
     await expect(cell(page, 1)).toHaveAttribute("data-status", "past-empty");
     await expect(cell(page, 11)).toHaveAttribute(
       "data-status",
-      "past-estimated",
+      "past-confirmed",
     );
+    await expect(november.locator("[data-meeting-day]")).toHaveText(["14"]);
     await expect(cell(page, 12)).toHaveAttribute("data-status", "upcoming");
     await page.getByRole("link", { name: "2023" }).click();
     await expect(cell(page, 1)).toHaveAttribute(
       "data-status",
       "before-records",
     );
+    await expect(cell(page, 7).locator("[data-meeting-day]")).toHaveText(["3"]);
     await checkScreen("연도 보기 2023");
     await page.goBack();
 
@@ -82,6 +84,14 @@ test.describe("마우스", () => {
     await expect(
       page.getByRole("heading", { name: "10월을 돌아보는 날" }),
     ).toBeVisible();
+    const calendar = page.getByRole("grid", { name: "2026-11 달력" });
+    await expect(calendar.getByRole("button", { name: /모임 날/ })).toHaveCount(
+      1,
+    );
+    await expect(
+      calendar.getByRole("button", { name: "2026-11-14 모임 날" }),
+    ).toBeVisible();
+    await checkScreen("11월 모임 날짜");
     await page.goBack();
     await expect(page).toHaveURL(year);
   });

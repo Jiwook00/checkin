@@ -144,7 +144,7 @@ export default function RecordPage({
       (item) =>
         item.year === Number(month.slice(0, 4)) &&
         item.month === monthNumber &&
-        item.confirmed_date === meeting.representativeDate,
+        item.confirmed_date === meeting.date,
     ) ?? null;
   const emptyMessage = getEmptyMessage(status);
 

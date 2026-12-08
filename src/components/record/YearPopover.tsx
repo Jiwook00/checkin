@@ -29,7 +29,7 @@ export default function YearPopover({
   const ref = useRef<HTMLDivElement>(null);
   const monthNumber = Number(month.slice(5));
   const reviewMonth = monthNumber === 1 ? 12 : monthNumber - 1;
-  const representative = meeting.representativeDate;
+  const meetingDate = meeting.date;
 
   useLayoutEffect(() => {
     const popover = ref.current;
@@ -114,8 +114,8 @@ export default function YearPopover({
           {reviewMonth}월 회고
         </b>
         <span className="text-xs text-paper-soft">
-          {representative
-            ? `${monthNumber}.${representative.slice(8)}${meeting.source === "estimated" ? " 무렵" : ""} · `
+          {meetingDate
+            ? `${monthNumber}.${meetingDate.slice(8)}${meeting.source === "estimated" ? " 무렵" : ""} · `
             : ""}
           {articles.length}편
         </span>

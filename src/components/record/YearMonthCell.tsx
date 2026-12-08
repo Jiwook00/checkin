@@ -68,12 +68,12 @@ export default function YearMonthCell({
   const today = getRecordToday(now);
   const countdown =
     status === "upcoming" ? getRecordDayCountdown(meeting, now) : null;
-  const representative = meeting.representativeDate;
-  const weekday = representative
-    ? WEEKDAYS[new Date(`${representative}T00:00:00Z`).getUTCDay()]
+  const meetingDate = meeting.date;
+  const weekday = meetingDate
+    ? WEEKDAYS[new Date(`${meetingDate}T00:00:00Z`).getUTCDay()]
     : "";
-  const bubbleLabel = `${articles.length}명 · ${monthNumber}.${representative?.slice(8)} ${weekday}${meeting.source === "estimated" ? " 무렵" : ""}`;
-  const cells = getRecordCalendar(month, meeting.dates);
+  const bubbleLabel = `${articles.length}명 · ${monthNumber}.${meetingDate?.slice(8)} ${weekday}${meeting.source === "estimated" ? " 무렵" : ""}`;
+  const cells = getRecordCalendar(month, meeting.date);
 
   return (
     <div
@@ -134,18 +134,17 @@ export default function YearMonthCell({
         ))}
         {cells.map(({ date, day, inMonth, isMeeting }) => {
           if (!inMonth) return <span key={date} />;
-          const isFirstMeeting = date === representative;
           return (
             <span key={date} className="relative h-[21px]">
               <b
-                data-meeting-day={isFirstMeeting && mark ? "" : undefined}
+                data-meeting-day={isMeeting && mark ? "" : undefined}
                 className={`inline-block min-w-[18px] rounded-md font-normal ${
                   isMeeting && mark ? MARK_STYLE[mark] : ""
                 } ${date === today ? "text-paper-ink underline decoration-[1.5px] underline-offset-2" : ""}`}
               >
                 {day}
               </b>
-              {isFirstMeeting &&
+              {isMeeting &&
                 mark &&
                 hovered &&
                 finePointer &&
