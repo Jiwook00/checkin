@@ -117,6 +117,8 @@ refactor: 리팩토링
 
 Breaking changes use `!` suffix (e.g., `feat!: ...`). Versioning is managed by `release-please` — do not manually edit `CHANGELOG.md` or bump version in `package.json`.
 
+릴리즈 PR을 병합하면 GitHub 릴리스 노트를 [`docs/release-notes.md`](docs/release-notes.md)대로 다시 쓴다.
+
 ## 도구별 커맨드·스킬
 
 Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, Codex는 스킬(`.agents/skills/`)로 호출한다. 이 문서의 다른 곳에서는 접두사 없이 이름만 쓴다.
