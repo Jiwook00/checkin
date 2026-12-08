@@ -82,7 +82,11 @@ test.describe("마우스", () => {
     for (const [year, month, date, weekday] of dates) {
       await test.step(`${year}년 ${month}월 ${date}일 ${weekday}요일`, async () => {
         await page.getByRole("link", { name: year, exact: true }).click();
-        const tile = cell(page, month);
+        // 2025년과 2026년 1월은 모임 날짜가 같다. 날짜만 기다리면 이전 연도 칸이 통과한다.
+        const monthKey = `${year}-${String(month).padStart(2, "0")}`;
+        const tile = page
+          .getByTestId("year-month")
+          .and(page.locator(`[data-month="${monthKey}"]`));
         const meetingDay = tile.locator("[data-meeting-day]");
         await expect(meetingDay).toHaveText(String(date));
         await tile
