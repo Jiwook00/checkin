@@ -155,6 +155,9 @@ test("F12 읽기 화면 머리는 제목 아래 한 줄이고 얼굴이 없으�
   expect(nick.y).toBeGreaterThan(title.y);
   expect(nick.y - (title.y + title.height)).toBeLessThanOrEqual(16);
   expect(edit.y - (nick.y + nick.height)).toBeGreaterThanOrEqual(24);
+  // 글 수정·삭제 줄과 본문 첫 줄 사이도 24px 이상 띄운다
+  const body = (await reader.locator(".prose").first().boundingBox())!;
+  expect(body.y - (edit.y + edit.height)).toBeGreaterThanOrEqual(24);
   await checkScreen("ok");
 
   for (const [id, nickname] of [
