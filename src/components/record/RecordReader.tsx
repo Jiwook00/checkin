@@ -261,7 +261,7 @@ export default function RecordReader({
               )}
           </p>
           {article.member_id === memberId && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="mb-6 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 className={readerButton}
