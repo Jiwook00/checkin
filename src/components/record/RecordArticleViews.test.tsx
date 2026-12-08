@@ -72,7 +72,7 @@ describe("V13 카드와 읽기 화면의 작성일 문구", () => {
   });
 });
 
-// V21 읽기 화면 머리는 제목 위 한 줄(닉네임 · 원문 열기)이고 얼굴이 없다 (docs/acceptance.md V21)
+// V21 읽기 화면 머리는 제목 아래 한 줄(닉네임 · 원문 열기)이고 얼굴이 없다 (docs/acceptance.md V21)
 function renderReader(overrides: Partial<Retrospective>) {
   return renderToStaticMarkup(
     <MemoryRouter>
@@ -102,15 +102,15 @@ const originalLinks = (html: string) =>
 describe("V21 읽기 화면 머리", () => {
   const source = "https://example.com/post";
 
-  it("V21 본문을 다 가져온 글: 닉네임과 새 탭 원문 링크가 제목 위 한 줄에 있고 얼굴이 없다", () => {
+  it("V21 본문을 다 가져온 글: 닉네임과 새 탭 원문 링크가 제목 아래 한 줄에 있고 얼굴이 없다", () => {
     const html = renderReader({ source_url: source, parse_status: "ok" });
     const byline = bylineOf(html);
     expect(byline).toContain("피터");
     expect(byline).toContain(`href="${source}"`);
     expect(byline).toContain('target="_blank"');
     expect(byline).toContain('rel="noopener noreferrer"');
-    expect(html.indexOf('data-testid="reader-byline"')).toBeLessThan(
-      html.indexOf("<h1"),
+    expect(html.indexOf("<h1")).toBeLessThan(
+      html.indexOf('data-testid="reader-byline"'),
     );
     // 목록 옆 칸의 얼굴은 article 밖에 있다
     const articleHtml = html.slice(html.indexOf("<article"));

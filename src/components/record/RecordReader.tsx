@@ -239,6 +239,9 @@ export default function RecordReader({
         </div>
 
         <div className="px-5 pt-4 pb-6 md:px-6">
+          <h1 className="mb-0 font-paper-title text-[28px] leading-snug wrap-anywhere">
+            {article.title}
+          </h1>
           <p
             data-testid="reader-byline"
             className="mb-6 flex min-h-9 flex-wrap items-center"
@@ -257,9 +260,6 @@ export default function RecordReader({
                 </>
               )}
           </p>
-          <h1 className="mb-4 font-paper-title text-[28px] leading-snug wrap-anywhere">
-            {article.title}
-          </h1>
           {article.member_id === memberId && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <button
