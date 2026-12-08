@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { getArticleAvatar } from "../../lib/avatar";
 import {
+  getAnnualReviewYear,
   getRecordCalendar,
   getRecordDayCountdown,
   getRecordDayMark,
+  getRecordReviewPeriod,
   getRecordToday,
   type RecordDayMark,
   type RecordYearMonth,
@@ -34,15 +36,15 @@ interface YearMonthCellProps {
 
 function describeStatus(
   status: RecordYearMonthStatus,
-  reviewMonth: number,
+  reviewPeriod: string,
   countdown: number | null,
 ): string {
   if (status === "before-records") return "기록 전";
   if (status === "later") return "아직";
   if (status === "past-empty") return "글 없음";
   if (status === "upcoming" && countdown !== null)
-    return `${reviewMonth}월 회고 · ${countdown === 0 ? "D-DAY" : `D-${countdown}`}`;
-  return `${reviewMonth}월 회고`;
+    return `${reviewPeriod} 회고 · ${countdown === 0 ? "D-DAY" : `D-${countdown}`}`;
+  return `${reviewPeriod} 회고`;
 }
 
 // 달 하나: 그달 색 숫자 · 미니 달력 · 감정 점 줄. 마우스는 올리면 얼굴 말풍선, 터치는 눌러서 글 목록 말풍선.
@@ -57,7 +59,7 @@ export default function YearMonthCell({
   const { month, meeting, status, articles } = item;
   const [hovered, setHovered] = useState(false);
   const monthNumber = Number(month.slice(5));
-  const reviewMonth = monthNumber === 1 ? 12 : monthNumber - 1;
+  const reviewPeriod = getRecordReviewPeriod(month);
   const navigable = status !== "before-records" && status !== "later";
   const empty = !navigable || status === "past-empty";
   const mark = getRecordDayMark(meeting, status);
@@ -100,7 +102,7 @@ export default function YearMonthCell({
         <button
           type="button"
           data-year-cover={month}
-          aria-label={`${month.slice(0, 4)}년 ${monthNumber}월 모임 (${reviewMonth}월 회고 ${articles.length}편) ${finePointer ? "달 화면으로" : "글 목록 열기"}`}
+          aria-label={`${month.slice(0, 4)}년 ${monthNumber}월 모임 (${reviewPeriod} 회고 ${articles.length}편) ${finePointer ? "달 화면으로" : "글 목록 열기"}`}
           aria-haspopup={finePointer ? undefined : "dialog"}
           aria-expanded={finePointer ? undefined : popoverOpen}
           onClick={() => onSelect(month)}
@@ -118,7 +120,7 @@ export default function YearMonthCell({
           {monthNumber}
         </span>
         <span className="font-paper-title text-[13px] text-paper-soft">
-          {describeStatus(status, reviewMonth, countdown)}
+          {describeStatus(status, reviewPeriod, countdown)}
         </span>
       </p>
       <div
@@ -174,6 +176,9 @@ export default function YearMonthCell({
           <em className="ml-1 font-paper-title text-xs text-paper-soft not-italic">
             {articles.length}편
           </em>
+        )}
+        {navigable && getAnnualReviewYear(month) !== null && (
+          <span className="ml-auto text-[10px] text-paper-soft">1년 회고</span>
         )}
       </p>
     </div>

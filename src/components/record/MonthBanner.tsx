@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import EmotionBlob from "../EmotionBlob";
 import { getArticleAvatar } from "../../lib/avatar";
+import { getRecordReviewPeriod } from "../../lib/record";
 import { recordPath } from "../../lib/record-route";
 import type { Retrospective } from "../../types";
 
@@ -109,7 +110,7 @@ export default function MonthBanner({
           {ENGLISH_MONTHS[monthNumber - 1]} {month.slice(0, 4)}
         </p>
         <h1 className="mt-1 font-paper-title text-[21px] leading-tight md:text-[26px]">
-          {monthNumber === 1 ? 12 : monthNumber - 1}월을 돌아보는 날
+          {getRecordReviewPeriod(month)}을 돌아보는 날
         </h1>
         {vote !== null ? (
           <p className="mt-1.5 font-paper-title text-sm opacity-80">

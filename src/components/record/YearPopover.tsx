@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import EmotionBlob from "../EmotionBlob";
 import { getArticleAvatar } from "../../lib/avatar";
-import type { RecordYearMonth } from "../../lib/record";
+import { getRecordReviewPeriod, type RecordYearMonth } from "../../lib/record";
 import type { Retrospective } from "../../types";
 import type { CssVars } from "./cssVars";
 
@@ -28,7 +28,6 @@ export default function YearPopover({
   const { month, articles, meeting } = item;
   const ref = useRef<HTMLDivElement>(null);
   const monthNumber = Number(month.slice(5));
-  const reviewMonth = monthNumber === 1 ? 12 : monthNumber - 1;
   const meetingDate = meeting.date;
 
   useLayoutEffect(() => {
@@ -111,7 +110,7 @@ export default function YearPopover({
       />
       <p className="mx-1.5 flex items-baseline justify-between gap-2">
         <b className="font-paper-title text-base font-normal text-(--mc)">
-          {reviewMonth}월 회고
+          {getRecordReviewPeriod(month)} 회고
         </b>
         <span className="text-xs text-paper-soft">
           {meetingDate

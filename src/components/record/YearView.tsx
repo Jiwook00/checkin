@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  getRecordCurrentMonth,
   getRecordYear,
-  getRecordYears,
   type RecordYearMonth,
 } from "../../lib/record";
 import { recordPath, recordYearPath } from "../../lib/record-route";
@@ -14,6 +14,7 @@ import YearPopover from "./YearPopover";
 
 interface YearViewProps {
   year: number;
+  years: number[];
   now: Date;
   articles: Retrospective[];
   polls: ConfirmedPoll[];
@@ -27,6 +28,7 @@ const pill =
 // /:year — 열두 달을 한눈에 보고 다른 달로 찾아간다. 맥락 칸은 없다.
 export default function YearView({
   year,
+  years,
   now,
   articles,
   polls,
@@ -58,8 +60,7 @@ export default function YearView({
     (sum, { articles: list }) => sum + list.length,
     0,
   );
-  const years = getRecordYears(now);
-  const currentYear = years[0];
+  const currentYear = Number(getRecordCurrentMonth(now).slice(0, 4));
   const opened: RecordYearMonth<Retrospective> | undefined = months.find(
     ({ month }) => month === openMonth,
   );
@@ -103,7 +104,7 @@ export default function YearView({
           <span>
             모임 {meetings}번 · 글 {posts}편
           </span>
-          {year < currentYear! && (
+          {year < currentYear && (
             <span aria-disabled="true" className="font-paper-title opacity-50">
               {year} 결산 · 준비 중
             </span>
