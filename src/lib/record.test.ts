@@ -55,49 +55,67 @@ describe("기록 모임 달", () => {
       confirmed_date: "2023-07-04",
     };
     expect(getRecordMeeting("2023-07", [julyPoll])).toMatchObject({
-      dates: ["2023-07-04"],
+      date: "2023-07-04",
       source: "poll",
     });
-    expect(getRecordMeeting("2023-07", [])).toMatchObject({
-      dates: ["2023-07-03", "2023-07-08"],
-      representativeDate: "2023-07-03",
-      source: "known",
-    });
     expect(getRecordMeeting("2026-02", [])).toMatchObject({
-      dates: ["2026-02-08"],
+      date: "2026-02-08",
       source: "known",
     });
     expect(getRecordMeeting("2023-02", [])).toMatchObject({
-      dates: ["2023-02-11"],
+      date: "2023-02-11",
       source: "estimated",
     });
     expect(getRecordMeeting("2026-03", [])).toMatchObject({
-      dates: ["2026-03-14"],
+      date: "2026-03-14",
       source: "estimated",
     });
     expect(getRecordMeeting("2026-08", [])).toMatchObject({
-      dates: ["2026-08-08"],
+      date: "2026-08-08",
       source: "estimated",
     });
   });
 
-  it("V12 투표의 연·월로 확정 날짜를 모으고 중복이나 미확정 일정은 건너뛴다", () => {
-    const meeting = getRecordMeeting("2026-11", [
-      { ...confirmedPoll, confirmed_date: "2026-11-28" },
-      { ...confirmedPoll, status: "closed", confirmed_date: null },
-      { ...confirmedPoll, status: "open", confirmed_date: "2026-11-21" },
-      { ...confirmedPoll, month: 12, confirmed_date: "2026-12-05" },
-      confirmedPoll,
-      confirmedPoll,
+  it("V11 2023년 7월 모임은 3일 하루다", () => {
+    expect(getRecordMeeting("2023-07", [])).toMatchObject({
+      date: "2023-07-03",
+      source: "known",
+    });
+  });
+
+  it("V11 2026년 11월 모임은 두 확정 투표가 있어도 14일 하루다", () => {
+    const laterPoll = { ...confirmedPoll, confirmed_date: "2026-11-28" };
+    expect(
+      getRecordMeeting("2026-11", [laterPoll, confirmedPoll]),
+    ).toMatchObject({
+      date: "2026-11-14",
+      source: "poll",
+    });
+    expect(getRecordMeeting("2026-11", [laterPoll])).toMatchObject({
+      date: "2026-11-14",
+      source: "known",
+    });
+  });
+
+  it("V12 투표의 연·월을 쓰고 확정된 날짜 중 가장 이른 하루를 고른다", () => {
+    const early = { ...confirmedPoll, month: 10, confirmed_date: "2026-10-10" };
+    const meeting = getRecordMeeting("2026-10", [
+      { ...early, confirmed_date: "2026-10-24" },
+      { ...early, confirmed_date: null },
+      { ...early, status: "closed", confirmed_date: "2026-10-02" },
+      { ...early, status: "open", confirmed_date: "2026-10-01" },
+      { ...early, month: 9, confirmed_date: "2026-09-05" },
+      { ...early, year: 2025, confirmed_date: "2025-10-11" },
+      early,
+      early,
     ]);
     expect(meeting).toMatchObject({
-      dates: ["2026-11-14", "2026-11-28"],
-      representativeDate: "2026-11-14",
+      date: "2026-10-10",
       source: "poll",
     });
   });
 
-  it("V13 서울 날짜로 첫 모임과 글 작성일을 비교하고 이전 글의 날짜는 숨긴다", () => {
+  it("V13 서울 날짜로 모임 날과 글 작성일을 비교하고 이전 글의 날짜는 숨긴다", () => {
     const meeting = getRecordMeeting("2026-11", [
       confirmedPoll,
       { ...confirmedPoll, confirmed_date: "2026-11-28" },
@@ -131,23 +149,21 @@ describe("기록 모임 달", () => {
     expect(status("2026-12", 0)).toBe("upcoming");
   });
 
-  it("V14 첫 모임 당일까지 다가오는 달이고 D-day는 남은 날짜 중 가장 가까운 날 기준이다", () => {
+  it("V14 모임 당일까지 다가오는 달이고 D-day는 모임이 지나면 비어 있다", () => {
     const meeting = getRecordMeeting("2026-11", [
       confirmedPoll,
       { ...confirmedPoll, confirmed_date: "2026-11-28" },
     ]);
     const before = new Date("2026-11-12T16:00:00Z");
-    const first = new Date("2026-11-13T15:00:00Z");
-    const between = new Date("2026-11-14T15:00:00Z");
-    const second = new Date("2026-11-27T15:00:00Z");
-    const after = new Date("2026-11-28T15:00:00Z");
+    const meetingDay = new Date("2026-11-13T15:00:00Z");
+    const after = new Date("2026-11-14T15:00:00Z");
+    const laterPollDay = new Date("2026-11-27T15:00:00Z");
 
-    expect(getRecordMonthStatus(meeting, 1, first)).toBe("upcoming");
-    expect(getRecordMonthStatus(meeting, 1, between)).toBe("past-confirmed");
+    expect(getRecordMonthStatus(meeting, 1, meetingDay)).toBe("upcoming");
+    expect(getRecordMonthStatus(meeting, 1, after)).toBe("past-confirmed");
     expect(getRecordDayCountdown(meeting, before)).toBe(1);
-    expect(getRecordDayCountdown(meeting, first)).toBe(0);
-    expect(getRecordDayCountdown(meeting, between)).toBe(13);
-    expect(getRecordDayCountdown(meeting, second)).toBe(0);
+    expect(getRecordDayCountdown(meeting, meetingDay)).toBe(0);
+    expect(getRecordDayCountdown(meeting, laterPollDay)).toBeNull();
     expect(getRecordDayCountdown(meeting, after)).toBeNull();
   });
 
@@ -233,18 +249,17 @@ describe("기록 카드와 달력", () => {
     expect(shiftRecordMonth("2026-11", 0)).toBe("2026-11");
   });
 
-  it("V17 달력은 일요일부터 온전한 주로 채우고 모임 날을 모두 표시한다", () => {
+  it("V17 달력은 일요일부터 온전한 주로 채우고 모임 날을 하나 표시한다", () => {
     // 2026-11-01은 일요일, 30일은 월요일
-    const cells = getRecordCalendar("2026-11", ["2026-11-07", "2026-11-14"]);
+    const cells = getRecordCalendar("2026-11", "2026-11-14");
     expect(cells).toHaveLength(35);
     expect(cells[0]).toMatchObject({ date: "2026-11-01", inMonth: true });
     expect(cells[34]).toMatchObject({ date: "2026-12-05", inMonth: false });
     expect(cells.filter((cell) => cell.isMeeting).map((c) => c.date)).toEqual([
-      "2026-11-07",
       "2026-11-14",
     ]);
     // 2026-12-01은 화요일이라 앞 두 칸이 11월 말
-    const december = getRecordCalendar("2026-12", []);
+    const december = getRecordCalendar("2026-12", null);
     expect(december[0]).toMatchObject({ date: "2026-11-29", inMonth: false });
     expect(december.some((cell) => cell.isMeeting)).toBe(false);
   });
@@ -272,6 +287,7 @@ describe("기록 연도 보기", () => {
     const articles = [
       article("jan-1", "2026-01"),
       article("jan-2", "2026-01"),
+      article("sep", "2026-09"),
       article("oct", "2026-10"),
     ];
     const year = getRecordYear(2026, articles, [], now);
@@ -285,7 +301,8 @@ describe("기록 연도 보기", () => {
     expect(at(1).status).toBe("past-empty");
     expect(at(2).status).toBe("past-confirmed");
     expect(at(2).articles.map(({ id }) => id)).toEqual(["jan-1", "jan-2"]);
-    expect(at(11).status).toBe("past-estimated");
+    expect(at(10).status).toBe("past-estimated");
+    expect(at(11).status).toBe("past-confirmed");
     expect(at(12).status).toBe("upcoming");
 
     const early = getRecordYear(
@@ -297,7 +314,7 @@ describe("기록 연도 보기", () => {
     expect(early[3]!.status).toBe("upcoming");
     expect(early[4]!.status).toBe("later");
     expect(early[4]!.articles).toEqual([]);
-    expect(early[4]!.meeting.representativeDate).toBeNull();
+    expect(early[4]!.meeting.date).toBeNull();
     expect(getRecordYear(2023, [], [], now)[0]!.status).toBe("before-records");
     expect(getRecordYear(2023, [], [], now)[1]!.status).toBe("past-empty");
   });
@@ -311,7 +328,7 @@ describe("기록 연도 보기", () => {
       );
     };
     expect(mark("2026-02", 1)).toBe("confirmed");
-    expect(mark("2026-11", 2)).toBe("estimated");
+    expect(mark("2026-10", 2)).toBe("estimated");
     expect(mark("2026-12", 0)).toBe("upcoming");
     expect(mark("2023-01", 0)).toBeNull();
   });

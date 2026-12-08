@@ -28,7 +28,7 @@ function describeMeeting(
   status: RecordMonthStatus,
   poll: ConfirmedPoll | null,
 ): { title: string; detail: string[] } {
-  const date = meeting.representativeDate;
+  const date = meeting.date;
   if (!date) return { title: "기록이 시작되기 전이에요", detail: [] };
   if (meeting.source === "estimated") {
     return {
@@ -73,7 +73,7 @@ export default function RecordContextPanel({
       <div className="rounded-paper-card bg-paper-card p-3.5 pb-4 shadow-[0_1px_0_#0000000f]">
         <MiniCalendar
           month={month}
-          cells={getRecordCalendar(month, meeting.dates)}
+          cells={getRecordCalendar(month, meeting.date)}
           today={today}
           meetingFilled={
             status !== "upcoming" && meeting.source !== "estimated"
