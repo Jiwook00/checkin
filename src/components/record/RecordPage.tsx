@@ -169,6 +169,7 @@ export default function RecordPage({
     >
       <RecordContextPanel
         month={month}
+        currentMonth={currentMonth}
         today={getRecordToday(now)}
         lastMonth={shiftRecordMonth(currentMonth, 1)}
         meeting={meeting}
@@ -180,6 +181,7 @@ export default function RecordPage({
         onMonthChange={(delta) =>
           void navigate(recordPath(shiftRecordMonth(month, delta)))
         }
+        onCurrentMonth={() => void navigate(recordPath(currentMonth))}
         onYearOpen={() =>
           void navigate(recordYearPath(Number(month.slice(0, 4))), {
             state: { from: month },

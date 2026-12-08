@@ -12,6 +12,7 @@ import QuestionBubble from "./QuestionBubble";
 
 interface RecordContextPanelProps {
   month: string;
+  currentMonth: string;
   today: string;
   lastMonth: string;
   meeting: RecordMeeting;
@@ -21,6 +22,7 @@ interface RecordContextPanelProps {
   question: string | undefined;
   announcement: Announcement | null;
   onMonthChange: (delta: number) => void;
+  onCurrentMonth: () => void;
   onYearOpen: () => void;
   onMeetingHover: (hovering: boolean) => void;
 }
@@ -55,6 +57,7 @@ function describeMeeting(
 // 기록 탭의 맥락 칸: 달력 · 모임 정보 · 공통 질문 · 공지.
 export default function RecordContextPanel({
   month,
+  currentMonth,
   today,
   lastMonth,
   meeting,
@@ -64,6 +67,7 @@ export default function RecordContextPanel({
   question,
   announcement,
   onMonthChange,
+  onCurrentMonth,
   onYearOpen,
   onMeetingHover,
 }: RecordContextPanelProps) {
@@ -76,6 +80,7 @@ export default function RecordContextPanel({
       <div className="rounded-paper-card bg-paper-card p-3.5 pb-4 shadow-[0_1px_0_#0000000f]">
         <MiniCalendar
           month={month}
+          currentMonth={currentMonth}
           cells={getRecordCalendar(month, meeting.date)}
           today={today}
           meetingFilled={
@@ -84,6 +89,7 @@ export default function RecordContextPanel({
           canGoPrevious={month > FIRST_MEETING_MONTH}
           canGoNext={month < lastMonth}
           onMonthChange={onMonthChange}
+          onCurrentMonth={onCurrentMonth}
           onYearOpen={onYearOpen}
           onMeetingHover={onMeetingHover}
         />

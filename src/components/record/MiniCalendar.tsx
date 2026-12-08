@@ -1,9 +1,11 @@
 import type { RecordCalendarCell } from "../../lib/record";
+import type { CssVars } from "./cssVars";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 interface MiniCalendarProps {
   month: string;
+  currentMonth: string;
   cells: RecordCalendarCell[];
   today: string;
   // 확정 날짜면 칠하고, 다가오는·추정 날짜는 테두리만 그린다
@@ -11,6 +13,7 @@ interface MiniCalendarProps {
   canGoPrevious: boolean;
   canGoNext: boolean;
   onMonthChange: (delta: number) => void;
+  onCurrentMonth: () => void;
   onYearOpen: () => void;
   onMeetingHover: (hovering: boolean) => void;
 }
@@ -48,12 +51,14 @@ function MonthButton({
 // 모임 날만 그달 색으로 칠한다. 글 쓴 날 점은 없다.
 export default function MiniCalendar({
   month,
+  currentMonth,
   cells,
   today,
   meetingFilled,
   canGoPrevious,
   canGoNext,
   onMonthChange,
+  onCurrentMonth,
   onYearOpen,
   onMeetingHover,
 }: MiniCalendarProps) {
@@ -64,6 +69,39 @@ export default function MiniCalendar({
           {Number(month.slice(5))}월{" "}
           <span className="text-paper-faint">{month.slice(0, 4)}</span>
         </b>
+        {month !== currentMonth && (
+          <button
+            type="button"
+            aria-label="이번 달로"
+            onClick={onCurrentMonth}
+            style={
+              {
+                "--current-month-color": `var(--color-month-${Number(currentMonth.slice(5))})`,
+              } as CssVars
+            }
+            className="group relative grid size-[30px] place-items-center rounded-paper-day text-(--current-month-color) hover:bg-black/5"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="size-4 fill-none stroke-current stroke-2"
+            >
+              <circle cx="12" cy="12" r="8" />
+              <circle
+                cx="12"
+                cy="12"
+                r="2.4"
+                className="fill-current stroke-none"
+              />
+            </svg>
+            <span
+              role="tooltip"
+              className="pointer-events-none invisible absolute top-full left-1/2 z-10 -translate-x-1/2 rounded-paper-day bg-paper-ink px-2.5 py-1 font-paper-title text-xs whitespace-nowrap text-paper-white before:absolute before:bottom-full before:left-1/2 before:-translate-x-1/2 before:border-4 before:border-t-0 before:border-transparent before:border-b-paper-ink group-focus-visible:visible group-hover:visible"
+            >
+              이번 달로
+            </span>
+          </button>
+        )}
         <button
           type="button"
           aria-label="연도 보기"
