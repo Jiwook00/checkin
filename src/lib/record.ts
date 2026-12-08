@@ -24,7 +24,6 @@ export type RecordMonthStatus =
   | "upcoming";
 
 export const FIRST_MEETING_MONTH = "2023-02";
-const FIRST_RELIABLE_ARTICLE_SESSION = "2026-02";
 
 // #175에서 확인된 날짜. 표에서 추정으로 표시한 달은 둘째 토요일 규칙으로 계산한다.
 const KNOWN_MEETING_DAYS: Readonly<Partial<Record<string, number>>> = {
@@ -149,22 +148,6 @@ export function getRecordMeeting(
   const firstWeekday = new Date(`${month}-01T00:00:00Z`).getUTCDay();
   const day = 8 + ((6 - firstWeekday + 7) % 7);
   return { month, date: calendarDate(month, day), source: "estimated" };
-}
-
-export function formatRecordArticleDate(
-  article: Pick<Retrospective, "session" | "created_at">,
-  meeting: RecordMeeting,
-): string | null {
-  if (article.session < FIRST_RELIABLE_ARTICLE_SESSION || !meeting.date)
-    return null;
-
-  const createdAt = new Date(article.created_at);
-  if (Number.isNaN(createdAt.getTime())) return null;
-  const days = daysBetween(seoulDate.format(createdAt), meeting.date);
-  if (days < 0 || days > 30) return null;
-  if (days === 0) return "모임 당일";
-  if (days === 1) return "전날";
-  return `${days}일 전`;
 }
 
 export function getRecordMonthStatus(

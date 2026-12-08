@@ -3,11 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getArticleAvatar } from "../../lib/avatar";
-import {
-  formatRecordArticleDate,
-  getRecordNeighbors,
-  type RecordMeeting,
-} from "../../lib/record";
+import { getRecordNeighbors, type RecordMeeting } from "../../lib/record";
 import { recordPath } from "../../lib/record-route";
 import type { Retrospective } from "../../types";
 import CommentSection from "../CommentSection";
@@ -114,7 +110,6 @@ export default function RecordReader({
   const { previous, next } = getRecordNeighbors(articles, article.id);
   const previousPath = previous && recordPath(meeting.month, previous.id);
   const nextPath = next && recordPath(meeting.month, next.id);
-  const dateLabel = formatRecordArticleDate(article, meeting);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
 
@@ -255,7 +250,6 @@ export default function RecordReader({
               </p>
               <p className="text-[13px] text-paper-soft">
                 {Number(article.session.slice(5))}월 회고
-                {dateLabel && ` · ${dateLabel}`}
               </p>
             </div>
             {article.source_url &&
