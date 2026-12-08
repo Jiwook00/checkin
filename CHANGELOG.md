@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.6.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.5.0...checkin-v1.6.0) (2026-12-08)
+
+
+### Features
+
+* 글 수정 화면에서 이달의 얼굴을 바꾼다 ([f64230a](https://github.com/Jiwook00/checkin/commit/f64230a98294f99e8df03009f36f35e143b4236d))
+* 글 수정 화면에서 이달의 얼굴을 바꾼다 ([8452937](https://github.com/Jiwook00/checkin/commit/84529379d0a241de66edd51aa12699b116ca32b0)), closes [#211](https://github.com/Jiwook00/checkin/issues/211)
+* 이달의 얼굴 파츠를 늘리고 고르기 화면을 탭으로 나눈다 ([911a44c](https://github.com/Jiwook00/checkin/commit/911a44c3080dfdcfc483cccb018be0886651712b))
+* 이달의 얼굴 파츠를 늘리고 고르기 화면을 탭으로 나눈다 ([393893b](https://github.com/Jiwook00/checkin/commit/393893b4dc9e58731ea5ff2b518e77d0a8dc9454)), closes [#210](https://github.com/Jiwook00/checkin/issues/210)
+
+
+### Bug Fixes
+
+* 어두운 얼굴과 붉은 얼굴에서 묻히는 소품을 보이게 한다 ([9085b77](https://github.com/Jiwook00/checkin/commit/9085b7779dfd86fe7bba24060abb235b2160f45f))
+
 ## [1.5.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.4.0...checkin-v1.5.0) (2026-12-08)
 
 
