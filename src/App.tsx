@@ -215,7 +215,7 @@ export default function App() {
     return `${retroYear}-${String(retroMonth).padStart(2, "0")}`;
   }, [activePoll]);
 
-  // 홈 배너가 가리키는 회고 회차 (SessionBanner 제목 "N월에 하는 (N-1)월 회고"와 같은 계산)
+  // 홈 배너가 가리키는 회고 회차 (제목 "N월에 하는 (N-1)월 회고"와 같은 계산)
   const bannerSession = useMemo(() => {
     const today = new Date();
     const year = activePoll?.year ?? today.getFullYear();
