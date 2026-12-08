@@ -1,5 +1,7 @@
+import { Link } from "react-router-dom";
 import EmotionBlob from "../EmotionBlob";
 import { getArticleAvatar } from "../../lib/avatar";
+import { recordPath } from "../../lib/record-route";
 import type { Retrospective } from "../../types";
 
 const ENGLISH_MONTHS = [
@@ -32,12 +34,14 @@ interface MonthBannerProps {
 
 function BannerFace({
   article,
+  href,
   up,
   selected,
   dimmed,
   onHighlight,
 }: {
   article: Retrospective;
+  href: string;
   up: boolean;
   selected: boolean;
   dimmed: boolean;
@@ -45,10 +49,10 @@ function BannerFace({
 }) {
   const nickname = article.checkin_members?.nickname ?? "알 수 없음";
   return (
-    <span
-      tabIndex={0}
-      role="img"
-      aria-label={`${nickname}의 글`}
+    <Link
+      to={href}
+      aria-label={`${nickname}의 글 열기`}
+      aria-current={selected ? "page" : undefined}
       data-testid="banner-face"
       data-up={up}
       data-reading={selected}
@@ -56,7 +60,7 @@ function BannerFace({
       onMouseLeave={() => onHighlight(null)}
       onFocus={() => onHighlight(article.member_id)}
       onBlur={() => onHighlight(null)}
-      className={`-ml-2.5 block rounded-full transition-[transform,opacity] duration-200 first:ml-0 focus-visible:outline-2 focus-visible:outline-(--on) motion-reduce:transition-none ${
+      className={`-ml-2.5 block rounded-full no-underline transition-[transform,opacity] duration-200 first:ml-0 focus-visible:outline-2 focus-visible:outline-(--on) motion-reduce:transition-none ${
         up ? "-translate-y-4 scale-105 motion-reduce:transform-none" : ""
       } ${selected ? "motion-safe:animate-[record-face-pop_280ms_ease-out]" : ""} ${dimmed ? "opacity-55" : ""}`}
     >
@@ -66,7 +70,7 @@ function BannerFace({
         outline
         className="block size-[46px] md:size-[62px]"
       />
-    </span>
+    </Link>
   );
 }
 
@@ -84,7 +88,9 @@ export default function MonthBanner({
 }: MonthBannerProps) {
   const monthNumber = Number(month.slice(5));
   const writers = new Set(articles.map((article) => article.member_id)).size;
-  const active = allFacesUp || highlightedAuthor !== null || !!selectedId;
+  // 글을 읽는 중에는 마우스·포커스 강조를 따르지 않고 읽는 글의 얼굴만 올라온다
+  const reading = !!selectedId;
+  const active = reading || allFacesUp || highlightedAuthor !== null;
   return (
     <header className="relative grid min-h-[190px] grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[18px] overflow-hidden rounded-paper-banner bg-(--mc) px-[26px] pt-[22px] pb-16 text-(--on) md:h-[176px] md:min-h-0 md:grid-cols-[auto_minmax(0,1fr)_auto] md:pb-[22px]">
       <p className="font-paper-title text-[80px] leading-[0.82] tracking-[-0.02em] md:text-[104px]">
@@ -122,12 +128,14 @@ export default function MonthBanner({
       <div className="absolute right-[22px] -bottom-3.5 flex items-end">
         {articles.map((article) => {
           const selected = selectedId === article.id;
-          const up =
-            selected || allFacesUp || highlightedAuthor === article.member_id;
+          const up = reading
+            ? selected
+            : allFacesUp || highlightedAuthor === article.member_id;
           return (
             <BannerFace
               key={article.id}
               article={article}
+              href={recordPath(month, article.id)}
               up={up}
               selected={selected}
               dimmed={active && !up}
