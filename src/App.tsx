@@ -3,6 +3,7 @@ import {
   Routes,
   Route,
   Navigate,
+  Outlet,
   useNavigate,
   useLocation,
   useMatch,
@@ -27,13 +28,14 @@ import Layout from "./components/Layout";
 import AddArticleModal from "./components/AddArticleModal";
 import LoginPage from "./components/LoginPage";
 import VotePage from "./components/VotePage";
-import AnnouncementBanner from "./components/AnnouncementBanner";
 import UpdatesPage from "./components/UpdatesPage";
 import { takeOAuthReturnPath, useAuth } from "./hooks/useAuth";
 import ProfilePage from "./components/ProfilePage";
 import PhotoAlbumPage from "./components/PhotoAlbumPage";
 import WritePage from "./components/WritePage";
 import AdminRemindersPage from "./components/admin/AdminRemindersPage";
+import AdminAnnouncementsPage from "./components/admin/AdminAnnouncementsPage";
+import { AdminHome, AdminSection } from "./components/admin/AdminNavigation";
 import RecordPage from "./components/record/RecordPage";
 import { getMeetingMonth } from "./lib/record";
 import {
@@ -57,6 +59,7 @@ type UploadImageResponse =
   | { success: false; storage_url?: never };
 
 const BUCKET_PREFIX = "/checkin-images/";
+const ANNOUNCEMENT_COLUMNS = "*, checkin_members!created_by(nickname)";
 
 function extractStorageImagePaths(
   html: string | null,
@@ -108,7 +111,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [activePoll, setActivePoll] = useState<VotePoll | null>(null);
-  const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+  const [announcement, setAnnouncement] = useState<
+    Announcement | null | "error"
+  >();
   const [sessionQuestions, setSessionQuestions] = useState<SessionQuestions>(
     {},
   );
@@ -149,15 +154,14 @@ export default function App() {
   };
 
   const fetchAnnouncement = async () => {
-    const columns = "*, checkin_members!created_by(nickname)";
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("checkin_announcements")
-      .select<typeof columns, Announcement>(columns)
+      .select<typeof ANNOUNCEMENT_COLUMNS, Announcement>(ANNOUNCEMENT_COLUMNS)
       .eq("is_active", true)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    setAnnouncement(data ?? null);
+    setAnnouncement(error ? "error" : data);
   };
 
   const memberId =
@@ -183,22 +187,27 @@ export default function App() {
     if (memberId && isRecordList) void fetchEngagement();
   }, [pathname, isRecordList, memberId]);
 
-  const handleAddAnnouncement = async (content: string) => {
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData.session) return;
-    const { error } = await supabase.from("checkin_announcements").insert({
-      content,
-      created_by: sessionData.session.user.id,
-    });
+  const handleSaveAnnouncement = async (content: string, id?: string) => {
+    if (!memberId) throw new Error("로그인이 필요해요.");
+    const table = supabase.from("checkin_announcements");
+    const change = id
+      ? table.update({ content }).eq("id", id).eq("is_active", true)
+      : table.insert({ content, created_by: memberId });
+    const { data, error } = await change
+      .select<typeof ANNOUNCEMENT_COLUMNS, Announcement>(ANNOUNCEMENT_COLUMNS)
+      .single();
     if (error) throw new Error(error.message);
-    await fetchAnnouncement();
+    setAnnouncement(data);
   };
 
   const handleDeactivateAnnouncement = async (id: string) => {
     const { error } = await supabase
       .from("checkin_announcements")
       .update({ is_active: false })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("is_active", true)
+      .select("id")
+      .single();
     if (error) throw new Error(error.message);
     setAnnouncement(null);
   };
@@ -438,14 +447,6 @@ export default function App() {
     );
   }
 
-  const announcementBanner = (
-    <AnnouncementBanner
-      announcement={announcement}
-      onAdd={handleAddAnnouncement}
-      onDeactivate={handleDeactivateAnnouncement}
-    />
-  );
-
   return (
     <Layout
       member={authState.member}
@@ -464,15 +465,12 @@ export default function App() {
         <Route
           path="/vote"
           element={
-            <>
-              {announcementBanner}
-              <VotePage
-                memberId={authState.member.id}
-                poll={activePoll}
-                onPollChange={setActivePoll}
-                isAdmin={authState.member.is_admin}
-              />
-            </>
+            <VotePage
+              memberId={authState.member.id}
+              poll={activePoll}
+              onPollChange={setActivePoll}
+              isAdmin={authState.member.is_admin}
+            />
           }
         />
         <Route
@@ -487,22 +485,42 @@ export default function App() {
           }
         />
         <Route
-          path="/admin/reminders"
+          path="/admin"
           element={
             // 관리자만 들어온다. 서버(RLS · Edge Function)도 is_checkin_admin()으로 따로 막는다
-            authState.member.is_admin ? (
-              <AdminRemindersPage
-                memberId={authState.member.id}
-                articles={articles}
-                sessionQuestions={sessionQuestions}
-                defaultSession={bannerSession}
-                onQuestionApproved={handleQuestionApproved}
-              />
-            ) : (
-              <Navigate to="/" replace />
-            )
+            authState.member.is_admin ? <Outlet /> : <Navigate to="/" replace />
           }
-        />
+        >
+          <Route index element={<AdminHome />} />
+          <Route element={<AdminSection />}>
+            <Route
+              path="reminders"
+              element={
+                <AdminRemindersPage
+                  memberId={authState.member.id}
+                  articles={articles}
+                  sessionQuestions={sessionQuestions}
+                  defaultSession={bannerSession}
+                  onQuestionApproved={handleQuestionApproved}
+                />
+              }
+            />
+            <Route
+              path="announcements"
+              element={
+                <AdminAnnouncementsPage
+                  announcement={announcement}
+                  onRetry={() => {
+                    setAnnouncement(undefined);
+                    void fetchAnnouncement();
+                  }}
+                  onSave={handleSaveAnnouncement}
+                  onDeactivate={handleDeactivateAnnouncement}
+                />
+              }
+            />
+          </Route>
+        </Route>
         <Route path="/updates" element={<UpdatesPage />} />
         <Route path="/photos" element={<PhotoAlbumPage />} />
         <Route
@@ -534,7 +552,7 @@ export default function App() {
                 onDelete={handleDeleteArticle}
                 addModalOpen={showAddModal || editingArticle !== null}
                 announcement={
-                  pathname === "/" && announcement ? announcementBanner : null
+                  typeof announcement === "object" ? announcement : null
                 }
               />
             ) : (

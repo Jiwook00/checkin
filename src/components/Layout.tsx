@@ -25,8 +25,9 @@ export default function Layout({
   noPadding,
 }: LayoutProps) {
   const { pathname } = useLocation();
+  const admin = pathname.startsWith("/admin/");
   const navigation = {
-    activePath: record || fullBleed ? "/" : pathname,
+    activePath: record || fullBleed ? "/" : admin ? "/admin" : pathname,
     items: RECORD_NAV_ITEMS.filter(
       (item) => member.is_admin || !item.adminOnly,
     ),
