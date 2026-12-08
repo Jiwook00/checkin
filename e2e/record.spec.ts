@@ -210,7 +210,7 @@ test("F10 달력으로 다른 모임 달에 간다", async ({ page, checkScreen 
   await page.getByRole("button", { name: "다음 달" }).click();
   await page.getByRole("button", { name: "다음 달" }).click();
   await expect(
-    page.getByRole("heading", { name: "12월을 돌아보는 날" }),
+    page.getByRole("heading", { name: "2026년을 돌아보는 날" }),
   ).toBeVisible();
   await expect(cards).toHaveCount(0);
   await expect(page.getByRole("button", { name: "다음 달" })).toBeDisabled();

@@ -123,7 +123,7 @@ export default function RecordPage({
   }
 
   if (route.year !== null) {
-    const years = getRecordYears(now);
+    const years = getRecordYears(now, openMonth);
     if (!years.includes(route.year))
       return <Navigate replace to={recordYearPath(years[0]!)} />;
     return (
@@ -131,6 +131,7 @@ export default function RecordPage({
         <main className="min-w-0 px-4 pt-6 pb-9 md:px-7 md:pt-[22px] md:pb-[30px]">
           <YearView
             year={route.year}
+            years={years}
             now={now}
             articles={articles}
             polls={polls}

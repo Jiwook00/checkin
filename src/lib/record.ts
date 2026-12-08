@@ -63,6 +63,27 @@ const FIXED_MEETING_DATES: Readonly<Partial<Record<string, string>>> = {
   "2026-11": "2026-11-14",
 };
 
+// #191: 돌아보는 해와 실제 연간 회고 모임 달. 날짜는 모임 날짜 규칙을 따른다.
+const ANNUAL_REVIEW_MONTHS: Readonly<Record<number, string>> = {
+  2023: "2024-01",
+  2025: "2025-12",
+  2026: "2027-01",
+};
+
+export function getAnnualReviewYear(month: string): number | null {
+  const review = Object.entries(ANNUAL_REVIEW_MONTHS).find(
+    ([, meetingMonth]) => meetingMonth === month,
+  );
+  return review ? Number(review[0]) : null;
+}
+
+export function getRecordReviewPeriod(month: string): string {
+  const annualYear = getAnnualReviewYear(month);
+  if (annualYear !== null) return `${annualYear}년`;
+  const meetingMonth = Number(month.slice(5));
+  return `${meetingMonth === 1 ? 12 : meetingMonth - 1}월`;
+}
+
 const seoulDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Seoul",
   year: "numeric",
@@ -374,10 +395,16 @@ export interface RecordYearMonth<T> {
   articles: T[];
 }
 
-// 연도 탭: 첫 모임 해부터 올해까지, 가까운 해가 먼저다.
-export function getRecordYears(now: Date): number[] {
+// 연도 탭: 열린 달이 다음 해이면 그 해까지, 가까운 해가 먼저다.
+export function getRecordYears(
+  now: Date,
+  openMonth = getRecordCurrentMonth(now),
+): number[] {
   const first = Number(FIRST_MEETING_MONTH.slice(0, 4));
-  const last = Number(getRecordCurrentMonth(now).slice(0, 4));
+  const last = Math.max(
+    Number(getRecordCurrentMonth(now).slice(0, 4)),
+    Number(openMonth.slice(0, 4)),
+  );
   return Array.from({ length: last - first + 1 }, (_, i) => last - i);
 }
 

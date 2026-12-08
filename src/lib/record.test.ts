@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getAnnualReviewYear,
   getMeetingMonth,
   formatRecordMeetingDate,
   getRecordCalendar,
@@ -37,6 +38,20 @@ function article(
 }
 
 describe("기록 모임 달", () => {
+  it("V25 연간 회고는 지정된 모임 달에 표시하고 글의 모임 달은 유지한다", () => {
+    const annual = article("annual", "2023-12");
+
+    expect(getAnnualReviewYear("2024-01")).toBe(2023);
+    expect(getRecordMeeting("2024-01", []).date).toBe("2024-01-03");
+    expect(getAnnualReviewYear("2025-12")).toBe(2025);
+    expect(getRecordMeeting("2025-12", []).date).toBe("2025-12-13");
+    expect(getAnnualReviewYear("2027-01")).toBe(2026);
+    expect(getRecordMeeting("2027-01", []).source).toBe("estimated");
+    expect(getAnnualReviewYear("2024-12")).toBeNull();
+    expect(getAnnualReviewYear("2025-01")).toBeNull();
+    expect(groupRecordArticles([annual]).get("2024-01")).toEqual([annual]);
+  });
+
   it("V10 회고 세션은 다음 해를 포함해 다음 달 모임으로 묶인다", () => {
     const november = article("nov", "2026-11");
     const december = article("dec", "2026-12");
@@ -261,6 +276,16 @@ describe("기록 연도 보기", () => {
   it("V18 연도 탭은 첫 모임 해부터 올해까지, 가까운 해가 먼저다", () => {
     expect(getRecordYears(now)).toEqual([2026, 2025, 2024, 2023]);
     expect(getRecordYears(new Date("2023-02-05T03:00:00Z"))).toEqual([2023]);
+  });
+
+  it("V26 연도 탭은 열린 모임 달이 다음 해 1월이면 그 해까지 표시한다", () => {
+    const december = new Date("2026-12-31T14:59:00Z");
+    const january = new Date("2026-12-31T15:00:00Z");
+    expect(getRecordYears(december, "2027-01")).toEqual([
+      2027, 2026, 2025, 2024, 2023,
+    ]);
+    expect(getRecordYears(december, "2026-12")[0]).toBe(2026);
+    expect(getRecordYears(january, "2026-12")[0]).toBe(2027);
   });
 
   it("V18 열두 달은 V14 상태와 그달 글을 담고, 다음 모임 달 너머는 아직으로 둔다", () => {
