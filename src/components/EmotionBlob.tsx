@@ -6,6 +6,8 @@ import type {
   AvatarNose,
   AvatarMouth,
 } from "../types";
+import { useId } from "react";
+import { Beanie, Brows, Cheeks, Extra } from "./EmotionExtras";
 
 interface EmotionBlobProps {
   avatar: AvatarConfig;
@@ -16,7 +18,7 @@ interface EmotionBlobProps {
 }
 
 // navy처럼 어두운 배경에선 얼굴 요소를 밝게
-const DARK_COLORS = new Set<AvatarColor>(["navy"]);
+const DARK_COLORS = new Set<AvatarColor>(["navy", "coffee"]);
 
 const SHAPE_PATH: Record<AvatarShape, string> = {
   round:
@@ -27,6 +29,16 @@ const SHAPE_PATH: Record<AvatarShape, string> = {
     "M25 4 C36 2 49 11 48 24 C47 37 38 50 24 48 C10 46 3 36 4 23 C5 10 14 6 25 4Z",
   blob3:
     "M28 4 C40 5 49 15 47 28 C45 41 34 50 21 47 C8 44 3 33 5 20 C7 7 16 3 28 4Z",
+  // 말랑한 네모
+  square:
+    "M16 5 C22 4 30 4 36 5 C44 6 47 9 47.5 17 C48 23 48 30 47.5 36 C47 44 43 47.5 35 48 C29 48.5 23 48.5 17 48 C9 47.5 5 44 4.5 36 C4 30 4 23 4.5 17 C5 9 8 5.5 16 5Z",
+  // 물방울 — 위가 뾰족
+  drop: "M26 3 C30 10 46 20 47 32 C48 42 38 49 26 49 C14 49 4 42 5 32 C6 20 22 10 26 3Z",
+  // 옆으로 넓적한 콩
+  bean: "M26 8 C40 7 50 16 49 29 C48 41 38 47 26 47 C14 47 4 41 3 29 C2 16 12 9 26 8Z",
+  // 뭉게구름
+  cloud:
+    "M15 14 C15 7 23 3 29 7 C34 2 44 5 44 13 C50 16 51 25 47 30 C50 37 45 46 37 45 C33 50 24 50 20 46 C12 49 4 43 6 35 C1 31 2 22 8 19 C9 16 11 14 15 14Z",
 };
 
 // 눈 위치: 왼쪽 lx,ly / 오른쪽 rx,ry
@@ -34,7 +46,7 @@ const LX = 18;
 const RX = 34;
 const EY = 22;
 
-export function Eyes({ type, ink }: { type: AvatarEyes; ink: string }) {
+function Eyes({ type, ink }: { type: AvatarEyes; ink: string }) {
   switch (type) {
     case "dots":
       return (
@@ -387,7 +399,7 @@ export function Eyes({ type, ink }: { type: AvatarEyes; ink: string }) {
 const NX = 26;
 const NY = 30;
 
-export function Nose({ type, ink }: { type: AvatarNose; ink: string }) {
+function Nose({ type, ink }: { type: AvatarNose; ink: string }) {
   switch (type) {
     case "none":
       return null;
@@ -428,7 +440,7 @@ export function Nose({ type, ink }: { type: AvatarNose; ink: string }) {
 
 const MY = 38;
 
-export function Mouth({ type, ink }: { type: AvatarMouth; ink: string }) {
+function Mouth({ type, ink }: { type: AvatarMouth; ink: string }) {
   switch (type) {
     case "smile":
       return (
@@ -647,8 +659,17 @@ export default function EmotionBlob({
   className,
   outline = false,
 }: EmotionBlobProps) {
+  const clipId = useId().replace(/:/g, "");
   const fill = `var(--color-emo-${avatar.color})`;
-  const ink = DARK_COLORS.has(avatar.color) ? "#e8eaf6" : "#1a1a1a";
+  const dark = DARK_COLORS.has(avatar.color);
+  const ink = dark ? "var(--color-face-ink-light)" : "var(--color-face-ink)";
+  // 붉은 바탕에서는 분홍 볼이 묻혀서 흰색으로 그린다
+  const blush =
+    avatar.color === "red" || avatar.color === "pink"
+      ? "var(--color-paper-white)"
+      : "var(--color-face-blush)";
+  const path = SHAPE_PATH[avatar.shape];
+  const extra = avatar.extra ?? "none";
 
   return (
     <svg
@@ -657,17 +678,30 @@ export default function EmotionBlob({
       viewBox="0 0 52 52"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
+      // 새싹·졸림 같은 소품은 얼굴 밖으로 조금 나간다
+      overflow="visible"
       aria-hidden="true"
     >
       <path
-        d={SHAPE_PATH[avatar.shape]}
+        d={path}
         fill={fill}
         stroke={outline ? "var(--color-paper-white)" : undefined}
         strokeWidth={outline ? 1.6 : undefined}
       />
+      <Cheeks type={avatar.cheeks ?? "none"} ink={ink} blush={blush} />
+      {extra === "beanie" && (
+        <>
+          <clipPath id={clipId}>
+            <path d={path} />
+          </clipPath>
+          <Beanie clipId={clipId} dark={dark} />
+        </>
+      )}
       <Eyes type={avatar.eyes} ink={ink} />
+      <Brows type={avatar.brows ?? "none"} ink={ink} />
       <Nose type={avatar.nose} ink={ink} />
       <Mouth type={avatar.mouth} ink={ink} />
+      <Extra type={extra} ink={ink} />
     </svg>
   );
 }
