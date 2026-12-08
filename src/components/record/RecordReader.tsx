@@ -36,9 +36,11 @@ function emotionColor(article: Retrospective): CssVars {
 function OriginalLink({
   url,
   prominent = false,
+  variant = "button",
 }: {
   url: string;
   prominent?: boolean;
+  variant?: "button" | "text";
 }) {
   return (
     <a
@@ -48,7 +50,9 @@ function OriginalLink({
       className={
         prominent
           ? "inline-flex min-h-9 shrink-0 items-center rounded-paper-pill bg-paper-ink px-3 font-paper-title text-sm text-paper-white"
-          : readerButton
+          : variant === "text"
+            ? "inline-flex min-h-9 items-center text-[14.5px] text-paper-soft underline decoration-paper-faint underline-offset-[3px] hover:text-paper-ink"
+            : readerButton
       }
     >
       원문 열기 ↗
@@ -235,29 +239,24 @@ export default function RecordReader({
         </div>
 
         <div className="px-5 pt-4 pb-6 md:px-6">
-          <div
-            style={emotionColor(article)}
-            className="mb-4 flex items-center gap-3.5 rounded-paper-card bg-[color-mix(in_srgb,var(--fc)_20%,var(--color-paper-card))] px-3.5 py-3"
+          <p
+            data-testid="reader-byline"
+            className="mb-6 flex min-h-9 flex-wrap items-center"
           >
-            <EmotionBlob
-              avatar={getArticleAvatar(article.avatar)}
-              size={46}
-              className="shrink-0"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-paper-title text-[17px] wrap-anywhere">
-                {getNickname(article)}
-              </p>
-              <p className="text-[13px] text-paper-soft">
-                {Number(article.session.slice(5))}월 회고
-              </p>
-            </div>
+            <span className="font-paper-title text-base wrap-anywhere text-paper-ink">
+              {getNickname(article)}
+            </span>
             {article.source_url &&
               article.parse_status !== "failed" &&
               article.parse_status !== "degraded" && (
-                <OriginalLink url={article.source_url} />
+                <>
+                  <span aria-hidden="true" className="mx-2 text-paper-faint">
+                    ·
+                  </span>
+                  <OriginalLink url={article.source_url} variant="text" />
+                </>
               )}
-          </div>
+          </p>
           <h1 className="mb-4 font-paper-title text-[28px] leading-snug wrap-anywhere">
             {article.title}
           </h1>

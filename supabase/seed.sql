@@ -82,6 +82,12 @@ set content_type = 'url', source_url = 'https://example.com/checkin/degraded',
     parse_status = 'degraded'
 where id = '00000000-0000-4000-b000-000000000002';
 
+-- 본문을 다 가져온 URL 글: 읽기 화면 머리 줄에 원문 링크가 나온다 (F12)
+update public.checkin_retrospectives
+set content_type = 'url', source_url = 'https://example.com/checkin/ok',
+    parse_status = 'ok'
+where id = '00000000-0000-4000-b000-000000000004';
+
 -- 댓글과 반응 ---------------------------------------------------------------
 
 insert into public.checkin_comments (id, retrospective_id, member_id, body, created_at, updated_at)

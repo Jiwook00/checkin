@@ -130,6 +130,41 @@ test("F6 출처 칩과 원문 열기는 원문을 별도 탭으로 연다", asyn
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
 });
 
+test("F12 읽기 화면 머리는 제목 위 한 줄이고 얼굴이 없으며 닉네임과 제목 사이가 띄워져 있다", async ({
+  page,
+  checkScreen,
+}) => {
+  const reader = page.getByRole("article", { name: "회고 읽기" });
+  const byline = reader.getByTestId("reader-byline");
+  const heading = reader.getByRole("heading", { level: 1 });
+  const link = byline.getByRole("link", { name: "원문 열기 ↗" });
+
+  await expect(page.getByTestId("record-card").first()).toBeVisible();
+  await page.goto(`${december}/${articleId(4)}`);
+  await expect(byline).toContainText("서연");
+  await expect(link).toHaveAttribute("href", "https://example.com/checkin/ok");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(reader.locator("svg[viewBox='0 0 52 52']")).toHaveCount(0);
+  await expect(byline).not.toContainText("월 회고");
+  const nick = (await byline.boundingBox())!;
+  const title = (await heading.boundingBox())!;
+  expect(title.y).toBeGreaterThan(nick.y);
+  expect(title.y - (nick.y + nick.height)).toBeGreaterThanOrEqual(24);
+  await checkScreen("ok");
+
+  for (const [id, nickname] of [
+    [1, "민지"],
+    [2, "준호"],
+  ] as const) {
+    await page.goto(`${november}/${articleId(id)}`);
+    await expect(byline).toHaveText(nickname);
+    await expect(byline.getByRole("link")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /원문 열기/ })).toHaveCount(1);
+    await expect(reader.locator("svg[viewBox='0 0 52 52']")).toHaveCount(0);
+  }
+});
+
 test("F10 /는 이번 모임 달을 열고 달력으로 다른 모임 달에 간다", async ({
   page,
   checkScreen,

@@ -71,3 +71,74 @@ describe("V13 카드와 읽기 화면의 작성일 문구", () => {
     expect(html).not.toMatch(WORDING);
   });
 });
+
+// V21 읽기 화면 머리는 제목 위 한 줄(닉네임 · 원문 열기)이고 얼굴이 없다 (docs/acceptance.md V21)
+function renderReader(overrides: Partial<Retrospective>) {
+  return renderToStaticMarkup(
+    <MemoryRouter>
+      <RecordReader
+        article={{ ...article, ...overrides }}
+        articles={[article]}
+        meeting={meeting}
+        memberId="m2"
+        keyboardEnabled={false}
+        onEdit={() => {}}
+        onDelete={async () => {}}
+      />
+    </MemoryRouter>,
+  );
+}
+
+function bylineOf(html: string) {
+  const match = html.match(
+    /<p[^>]*data-testid="reader-byline"[^>]*>(.*?)<\/p>/,
+  );
+  return match?.[1] ?? null;
+}
+
+const originalLinks = (html: string) =>
+  html.match(/<a [^>]*>원문 열기 ↗<\/a>/g) ?? [];
+
+describe("V21 읽기 화면 머리", () => {
+  const source = "https://example.com/post";
+
+  it("V21 본문을 다 가져온 글: 닉네임과 새 탭 원문 링크가 제목 위 한 줄에 있고 얼굴이 없다", () => {
+    const html = renderReader({ source_url: source, parse_status: "ok" });
+    const byline = bylineOf(html);
+    expect(byline).toContain("피터");
+    expect(byline).toContain(`href="${source}"`);
+    expect(byline).toContain('target="_blank"');
+    expect(byline).toContain('rel="noopener noreferrer"');
+    expect(html.indexOf('data-testid="reader-byline"')).toBeLessThan(
+      html.indexOf("<h1"),
+    );
+    // 목록 옆 칸의 얼굴은 article 밖에 있다
+    const articleHtml = html.slice(html.indexOf("<article"));
+    expect(articleHtml).not.toContain("<svg");
+    expect(articleHtml).not.toMatch(/\d+월 회고/);
+    expect(originalLinks(html)).toHaveLength(1);
+  });
+
+  it("V21 일부만 가져온 글: 머리 줄에는 닉네임만 있고 원문 링크는 안내 줄에만 있다", () => {
+    const html = renderReader({ source_url: source, parse_status: "degraded" });
+    const byline = bylineOf(html);
+    expect(byline).toContain("피터");
+    expect(byline).not.toContain("원문 열기");
+    expect(html).toContain("본문을 일부만 가져왔어요.");
+    expect(originalLinks(html)).toHaveLength(1);
+  });
+
+  it("V21 본문을 못 가져온 글: 머리 줄에는 닉네임만 있고 원문 링크는 카드에만 있다", () => {
+    const html = renderReader({ source_url: source, parse_status: "failed" });
+    const byline = bylineOf(html);
+    expect(byline).toContain("피터");
+    expect(byline).not.toContain("원문 열기");
+    expect(html).toContain("본문을 가져오지 못했어요.");
+    expect(originalLinks(html)).toHaveLength(1);
+  });
+
+  it("V21 원문 주소가 없으면 머리 줄에 닉네임만 있다", () => {
+    const html = renderReader({ source_url: null, parse_status: null });
+    expect(bylineOf(html)).not.toContain("원문 열기");
+  });
+});
