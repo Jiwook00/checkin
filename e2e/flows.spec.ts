@@ -17,10 +17,11 @@ test("F1 로그인 → 글 목록 → 글 상세 → 댓글 작성", async ({
   page,
   checkScreen,
 }) => {
-  const post = page.getByText(title, { exact: true }).filter({ visible: true });
+  const post = page.getByRole("link", { name: title, exact: true });
   await expect(post).toBeVisible();
   await checkScreen("글 목록");
   await post.click();
+  await expect(page).toHaveURL(/\/2026\/12\/[^/]+$/);
   const input = page.getByPlaceholder("한마디 남기…");
   await expect(input).toBeVisible();
   await expect(
@@ -45,9 +46,9 @@ test("F2 일정 투표 → 평일 날짜 선택 → 득표 현황", async ({
   checkScreen,
 }) => {
   await expect(
-    page.getByRole("heading", { name: "12월에 하는 11월 회고" }),
+    page.getByRole("heading", { name: "11월을 돌아보는 날" }),
   ).toBeVisible();
-  const menu = page.getByRole("button", { name: "☰" });
+  const menu = page.getByRole("button", { name: "메뉴 열기" });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "일정", exact: true }).click();
   const day = page.getByRole("button", { name: /^9\s+\d+명$/ });

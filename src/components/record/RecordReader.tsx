@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -20,6 +20,8 @@ interface RecordReaderProps {
   meeting: RecordMeeting;
   memberId: string;
   keyboardEnabled: boolean;
+  onEdit: (article: Retrospective) => void;
+  onDelete: (id: string) => Promise<void>;
 }
 
 const readerButton =
@@ -103,6 +105,8 @@ export default function RecordReader({
   meeting,
   memberId,
   keyboardEnabled,
+  onEdit,
+  onDelete,
 }: RecordReaderProps) {
   const navigate = useNavigate();
   const panel = useRef<HTMLElement>(null);
@@ -111,14 +115,25 @@ export default function RecordReader({
   const previousPath = previous && recordPath(meeting.month, previous.id);
   const nextPath = next && recordPath(meeting.month, next.id);
   const dateLabel = formatRecordArticleDate(article, meeting);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
+
+  const deleteArticle = async () => {
+    if (!window.confirm("이 회고 글을 삭제할까요?")) return;
+    setDeleting(true);
+    setDeleteError(false);
+    try {
+      await onDelete(article.id);
+    } catch {
+      setDeleteError(true);
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
-  }, []);
-
-  useEffect(() => {
     window.scrollTo(0, 0);
-  }, [article.id]);
+  }, []);
 
   useEffect(() => {
     if (!keyboardEnabled) return;
@@ -252,6 +267,29 @@ export default function RecordReader({
           <h1 className="mb-4 font-paper-title text-[28px] leading-snug wrap-anywhere">
             {article.title}
           </h1>
+          {article.member_id === memberId && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className={readerButton}
+                disabled={deleting}
+                onClick={() => onEdit(article)}
+              >
+                글 수정
+              </button>
+              <button
+                type="button"
+                className={readerButton}
+                disabled={deleting}
+                onClick={() => void deleteArticle()}
+              >
+                글 삭제
+              </button>
+              {deleteError && (
+                <p role="alert">글을 삭제하지 못했어요. 다시 시도해 주세요.</p>
+              )}
+            </div>
+          )}
           <ReaderContent article={article} />
         </div>
         <CommentSection

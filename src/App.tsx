@@ -24,23 +24,23 @@ import { fetchSessionQuestions } from "./lib/session-questions";
 import { parseErrorMessage } from "./lib/parse-errors";
 import { detectSourceType } from "./lib/source-type";
 import Layout from "./components/Layout";
-import SessionBanner from "./components/SessionBanner";
-import SessionFilter from "./components/SessionFilter";
-import ArticleList from "./components/ArticleList";
-import ArticleReader from "./components/ArticleReader";
 import AddArticleModal from "./components/AddArticleModal";
 import LoginPage from "./components/LoginPage";
 import VotePage from "./components/VotePage";
 import AnnouncementBanner from "./components/AnnouncementBanner";
 import UpdatesPage from "./components/UpdatesPage";
-import { useAuth } from "./hooks/useAuth";
+import { takeOAuthReturnPath, useAuth } from "./hooks/useAuth";
 import ProfilePage from "./components/ProfilePage";
-import ArchivePage from "./components/ArchivePage";
 import PhotoAlbumPage from "./components/PhotoAlbumPage";
 import WritePage from "./components/WritePage";
 import AdminRemindersPage from "./components/admin/AdminRemindersPage";
 import RecordPage from "./components/record/RecordPage";
-import { parseRecordPath, RECORD_ROUTE } from "./lib/record-route";
+import { getMeetingMonth } from "./lib/record";
+import {
+  LEGACY_RECORD_ROUTE,
+  parseRecordPath,
+  recordPath,
+} from "./lib/record-route";
 
 // parse-content와 upload-image 응답에서 이 화면이 읽는 필드.
 type ParseContentResponse =
@@ -96,18 +96,17 @@ export default function App() {
   } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const recordMatch = useMatch(RECORD_ROUTE);
-  const isRecord = import.meta.env.DEV && recordMatch !== null;
-  const recordRoute = parseRecordPath(recordMatch?.params["*"]);
+  const { pathname, search, hash } = location;
+  const recordRoute = parseRecordPath(pathname.slice(1));
+  const isRecord =
+    pathname === "/" || recordRoute.year !== null || recordRoute.month !== null;
+  const legacyRecord = useMatch(LEGACY_RECORD_ROUTE);
+  const legacyArticle = useMatch("/articles/:id");
+  const isWriting = useMatch("/write/:id?") !== null;
   const isRecordList = isRecord && !recordRoute.id;
   const [articles, setArticles] = useState<Retrospective[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [selectedSession, setSelectedSession] = useState(() => {
-    const today = new Date();
-    const d = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-  });
   const [activePoll, setActivePoll] = useState<VotePoll | null>(null);
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   const [sessionQuestions, setSessionQuestions] = useState<SessionQuestions>(
@@ -166,6 +165,13 @@ export default function App() {
 
   useEffect(() => {
     if (!memberId) return;
+    const returnPath = takeOAuthReturnPath();
+    if (returnPath && returnPath !== "/" && pathname === "/")
+      void navigate(returnPath, { replace: true });
+  }, [memberId, navigate, pathname]);
+
+  useEffect(() => {
+    if (!memberId) return;
     void fetchArticles();
     void getActivePoll().then(setActivePoll);
     void fetchAnnouncement();
@@ -174,9 +180,8 @@ export default function App() {
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
-    if (memberId && (location.pathname === "/" || isRecordList))
-      void fetchEngagement();
-  }, [location.pathname, isRecordList, memberId]);
+    if (memberId && isRecordList) void fetchEngagement();
+  }, [pathname, isRecordList, memberId]);
 
   const handleAddAnnouncement = async (content: string) => {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -218,38 +223,6 @@ export default function App() {
     const d = new Date(year, month - 2, 1);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   }, [activePoll]);
-
-  // 최근 3개월 세션 목록 (동적 계산)
-  const recentSessions = useMemo(() => {
-    const today = new Date();
-    return Array.from({ length: 3 }, (_, i) => {
-      const d = new Date(today.getFullYear(), today.getMonth() - 1 - i, 1);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    });
-  }, []);
-
-  // 회차 내 정렬: presentation_order 높은 순, 없으면 등록 순
-  const sortWithinSession = (arr: Retrospective[]): Retrospective[] =>
-    [...arr].sort((a, b) => {
-      if (a.session !== b.session) return b.session.localeCompare(a.session);
-      if (a.presentation_order !== null && b.presentation_order !== null)
-        return b.presentation_order - a.presentation_order;
-      if (a.presentation_order !== null) return -1;
-      if (b.presentation_order !== null) return 1;
-      return (
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-      );
-    });
-
-  // 필터링된 글 목록
-  const filteredArticles = useMemo(() => {
-    const filtered = articles.filter((a) => {
-      if (!recentSessions.includes(a.session)) return false;
-      if (selectedSession && a.session !== selectedSession) return false;
-      return true;
-    });
-    return sortWithinSession(filtered);
-  }, [articles, recentSessions, selectedSession]);
 
   // 글 추가
   const handleAddArticle = async (
@@ -435,105 +408,64 @@ export default function App() {
     );
   }
 
-  if (isRecord) {
+  if (legacyRecord) {
+    const suffix = pathname.slice("/dev/record".length);
+    const { year, month } = parseRecordPath(suffix.slice(1));
     return (
-      <>
-        <RecordPage
-          route={recordRoute}
-          member={authState.member}
-          articles={articles}
-          loading={loading}
-          sessionQuestions={sessionQuestions}
-          engagement={engagement}
-          onAddClick={() => setShowAddModal(true)}
-          addModalOpen={showAddModal}
-        />
-        <AddArticleModal
-          isOpen={showAddModal}
-          onClose={() => setShowAddModal(false)}
-          onSubmit={handleAddArticle}
-          onSaveAvatar={handleSaveAvatar}
-          defaultSession={defaultSession}
-          sessionQuestions={sessionQuestions}
-        />
-      </>
+      <Navigate
+        replace
+        to={{
+          pathname: year !== null || month !== null ? suffix : "/",
+          search,
+          hash,
+        }}
+      />
     );
   }
 
+  if (legacyArticle && !loading) {
+    const article = articles.find(({ id }) => id === legacyArticle.params.id);
+    const month = article && getMeetingMonth(article.session);
+    return (
+      <Navigate
+        replace
+        to={
+          article && month
+            ? { pathname: recordPath(month, article.id), search, hash }
+            : "/"
+        }
+      />
+    );
+  }
+
+  const announcementBanner = (
+    <AnnouncementBanner
+      announcement={announcement}
+      onAdd={handleAddAnnouncement}
+      onDeactivate={handleDeactivateAnnouncement}
+    />
+  );
+
   return (
     <Layout
-      nickname={authState.member.nickname}
-      isAdmin={authState.member.is_admin}
+      member={authState.member}
       onLogout={() => void signOut()}
-      onAddClick={() => setShowAddModal(true)}
-      fullBleed={
-        location.pathname === "/archive" ||
-        location.pathname.startsWith("/write")
-      }
-      noPadding={location.pathname === "/photos"}
+      record={isRecord}
+      reading={isRecord && !!recordRoute.id}
+      fullBleed={isWriting}
+      noPadding={pathname === "/photos"}
     >
       <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <AnnouncementBanner
-                announcement={announcement}
-                onAdd={handleAddAnnouncement}
-                onDeactivate={handleDeactivateAnnouncement}
-              />
-              <SessionBanner
-                onAddClick={() => setShowAddModal(true)}
-                activePoll={activePoll}
-                question={sessionQuestions[bannerSession]}
-              />
-              <div className="hidden md:block">
-                <SessionFilter
-                  sessions={recentSessions}
-                  selectedSession={selectedSession}
-                  onSessionChange={setSelectedSession}
-                />
-              </div>
-              {loading ? (
-                <div className="py-20 text-center">
-                  <p className="text-muted">불러오는 중...</p>
-                </div>
-              ) : (
-                <ArticleList
-                  articles={filteredArticles}
-                  engagement={engagement}
-                  onArticleClick={(article) =>
-                    void navigate(`/articles/${article.id}`)
-                  }
-                  currentMemberId={authState.member.id}
-                  onEdit={handleEditArticleAction}
-                  onDelete={handleDeleteArticle}
-                />
-              )}
-            </>
-          }
-        />
+        <Route path="/archive" element={<Navigate to="/" replace />} />
         <Route
           path="/articles/:id"
-          element={
-            <ArticleReader
-              articles={articles}
-              loading={loading}
-              currentMemberId={authState.member.id}
-              onEdit={handleEditArticleAction}
-            />
-          }
+          element={<p className="text-muted">불러오는 중...</p>}
         />
-        <Route path="/archive" element={<ArchivePage articles={articles} />} />
         <Route
           path="/vote"
           element={
             <>
-              <AnnouncementBanner
-                announcement={announcement}
-                onAdd={handleAddAnnouncement}
-                onDeactivate={handleDeactivateAnnouncement}
-              />
+              {announcementBanner}
               <VotePage
                 memberId={authState.member.id}
                 poll={activePoll}
@@ -544,18 +476,7 @@ export default function App() {
           }
         />
         <Route
-          path="/write"
-          element={
-            <WritePage
-              memberId={authState.member.id}
-              defaultSession={defaultSession}
-              sessionQuestions={sessionQuestions}
-              onSave={() => void fetchArticles()}
-            />
-          }
-        />
-        <Route
-          path="/write/:id"
+          path="/write/:id?"
           element={
             <WritePage
               memberId={authState.member.id}
@@ -594,6 +515,31 @@ export default function App() {
                 updateMember({ [preference]: value })
               }
             />
+          }
+        />
+
+        <Route
+          path="*"
+          element={
+            isRecord ? (
+              <RecordPage
+                route={recordRoute}
+                memberId={authState.member.id}
+                articles={articles}
+                loading={loading}
+                sessionQuestions={sessionQuestions}
+                engagement={engagement}
+                onAddClick={() => setShowAddModal(true)}
+                onEdit={handleEditArticleAction}
+                onDelete={handleDeleteArticle}
+                addModalOpen={showAddModal || editingArticle !== null}
+                announcement={
+                  pathname === "/" && announcement ? announcementBanner : null
+                }
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
           }
         />
       </Routes>

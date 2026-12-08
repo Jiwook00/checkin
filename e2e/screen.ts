@@ -2,7 +2,7 @@ import { test as base, expect } from "@playwright/test";
 
 export { expect };
 export const test = base.extend<{
-  checkScreen: (name: string) => Promise<void>;
+  checkScreen: (name: string, fullPage?: boolean) => Promise<void>;
 }>({
   checkScreen: async ({ page }, run, info) => {
     const errors: string[] = [];
@@ -11,10 +11,10 @@ export const test = base.extend<{
         errors.push(message.text() + " " + message.location().url);
     });
     page.on("pageerror", (error) => errors.push(error.message));
-    await run(async (name) => {
+    await run(async (name, fullPage = true) => {
       await test.step(name, async () => {
         const path = info.outputPath(name + ".png");
-        await page.screenshot({ path, animations: "disabled", fullPage: true });
+        await page.screenshot({ path, animations: "disabled", fullPage });
         await info.attach(name, { path, contentType: "image/png" });
         await expect
           .poll(() =>

@@ -24,7 +24,7 @@ interface YearViewProps {
 const pill =
   "inline-flex min-h-9 items-center rounded-paper-pill px-3.5 pt-[5px] pb-[3px] font-paper-title text-lg";
 
-// /dev/record/:year — 열두 달을 한눈에 보고 다른 달로 찾아간다. 맥락 칸은 없다.
+// /:year — 열두 달을 한눈에 보고 다른 달로 찾아간다. 맥락 칸은 없다.
 export default function YearView({
   year,
   now,

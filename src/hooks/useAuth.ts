@@ -2,6 +2,18 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { IS_LOCAL_SUPABASE, LOCAL_SEED_PASSWORD } from "../lib/local-dev";
 
+const OAUTH_RETURN_URL = "checkin.oauthReturnUrl";
+
+export function takeOAuthReturnPath(): string | null {
+  const saved = sessionStorage.getItem(OAUTH_RETURN_URL);
+  sessionStorage.removeItem(OAUTH_RETURN_URL);
+  if (!saved || !URL.canParse(saved)) return null;
+  const url = new URL(saved);
+  return url.origin === window.location.origin && !url.pathname.startsWith("//")
+    ? url.pathname + url.search + url.hash
+    : null;
+}
+
 export interface Member {
   id: string;
   email: string;
@@ -25,15 +37,19 @@ export function useAuth() {
   const [authState, setAuthState] = useState<AuthState>({ status: "loading" });
 
   const signInWithGoogle = async () => {
-    await supabase.auth.signInWithOAuth({
+    // 운영에 등록된 콜백은 사이트 루트이고, 방문했던 주소는 같은 탭에서 복원한다.
+    sessionStorage.setItem(OAUTH_RETURN_URL, window.location.href);
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: window.location.origin },
     });
+    if (error) sessionStorage.removeItem(OAUTH_RETURN_URL);
   };
 
   // 로컬 Supabase 전용: 시드 계정으로 로그인한다. 그 뒤 흐름(화이트리스트 확인·upsert)은 Google과 같다
   const signInAsLocalSeed = async (email: string) => {
     if (!IS_LOCAL_SUPABASE) return;
+    sessionStorage.removeItem(OAUTH_RETURN_URL);
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password: LOCAL_SEED_PASSWORD,

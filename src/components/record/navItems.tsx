@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-// 아이콘 메뉴 줄과 폰 서랍이 같이 쓰는 메뉴. 이 이슈에서는 모양만이고 이동은 라우트 이슈에서 붙인다.
+// 아이콘 메뉴 줄과 폰 서랍이 같이 쓰는 메뉴.
 export interface RecordNavItem {
   label: string;
+  to: string;
   icon: ReactNode;
   adminOnly?: boolean;
 }
@@ -10,6 +11,7 @@ export interface RecordNavItem {
 export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   {
     label: "기록",
+    to: "/",
     icon: (
       <>
         <path d="M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" />
@@ -19,6 +21,7 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   },
   {
     label: "일정",
+    to: "/vote",
     icon: (
       <>
         <rect x="4" y="5" width="16" height="15" rx="3" />
@@ -28,6 +31,7 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   },
   {
     label: "사진첩",
+    to: "/photos",
     icon: (
       <>
         <rect x="4" y="5" width="16" height="14" rx="3" />
@@ -38,6 +42,7 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   },
   {
     label: "업데이트",
+    to: "/updates",
     icon: (
       <>
         <path d="M12 4l1.8 4.7 4.7 1.8-4.7 1.8L12 17l-1.8-4.7-4.7-1.8 4.7-1.8z" />
@@ -47,6 +52,7 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   },
   {
     label: "관리",
+    to: "/admin/reminders",
     adminOnly: true,
     icon: (
       <>
@@ -57,4 +63,8 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   },
 ];
 
-export const CURRENT_NAV_LABEL = "기록";
+export interface NavigationProps {
+  activePath: string;
+  items: RecordNavItem[];
+  onLogout: () => void;
+}
