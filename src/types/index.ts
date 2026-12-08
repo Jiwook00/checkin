@@ -8,9 +8,20 @@ export type AvatarColor =
   | "gray"
   | "navy"
   | "pink"
-  | "teal";
+  | "teal"
+  | "coffee"
+  | "lime"
+  | "cream";
 
-export type AvatarShape = "round" | "blob1" | "blob2" | "blob3";
+export type AvatarShape =
+  | "round"
+  | "blob1"
+  | "blob2"
+  | "blob3"
+  | "square"
+  | "drop"
+  | "bean"
+  | "cloud";
 
 export type AvatarEyes =
   | "dots"
@@ -54,12 +65,41 @@ export type AvatarMouth =
   | "pout"
   | "curl";
 
+export type AvatarBrows =
+  | "none"
+  | "flat"
+  | "up"
+  | "angry"
+  | "worried"
+  | "thick"
+  | "dot";
+
+export type AvatarCheeks = "none" | "blush" | "lines" | "freckles" | "ring";
+
+export type AvatarExtra =
+  | "none"
+  | "sprout"
+  | "tuft"
+  | "flower"
+  | "beanie"
+  | "glasses"
+  | "bandage"
+  | "sweat"
+  | "vein"
+  | "sparkle"
+  | "zzz"
+  | "heart";
+
 export interface AvatarConfig {
   color: AvatarColor;
   shape: AvatarShape;
   eyes: AvatarEyes;
   nose: AvatarNose;
   mouth: AvatarMouth;
+  // 나중에 늘린 축. 예전에 저장한 얼굴에는 없고 "none"으로 본다
+  brows?: AvatarBrows;
+  cheeks?: AvatarCheeks;
+  extra?: AvatarExtra;
 }
 
 export type ParseStatus = "ok" | "degraded" | "failed";

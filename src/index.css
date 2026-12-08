@@ -87,6 +87,24 @@
   --color-emo-pink: #e8a0b8;
   --color-emo-red: #e8606b;
   --color-emo-gray: #b5b5b5;
+  --color-emo-coffee: #a47551;
+  --color-emo-lime: #c9dc6f;
+  --color-emo-cream: #f2e4c6;
+
+  /* 얼굴 SVG의 선과 소품 */
+  --color-face-ink: #1a1a1a;
+  --color-face-ink-light: #e8eaf6;
+  --color-face-blush: #ef7f8a;
+  --color-face-leaf: #5cbf7e;
+  --color-face-stem: #3f8f5a;
+  --color-face-pollen: #f5b942;
+  --color-face-bandage: #f3d3b0;
+  --color-face-bandage-pad: #e2b48a;
+  --color-face-sweat: #8fc8ec;
+  --color-face-vein: #d6334a;
+  --color-face-knit: #3a3f58;
+  --color-face-knit-band: #2b2f44;
+  --color-face-knit-band-warm: #d99a2b;
 
   --font-paper-title: "Jua", sans-serif;
   --font-paper-ui: "Gowun Dodum", sans-serif;

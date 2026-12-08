@@ -211,7 +211,7 @@ export default function AddArticleModal({
             </div>
 
             {/* 파츠 선택 — 스크롤 */}
-            <div className="max-h-[300px] overflow-y-auto pt-3">
+            <div className="max-h-[300px] overflow-y-auto">
               <EmotionPicker value={avatar} onChange={setAvatar} />
             </div>
 

@@ -271,7 +271,7 @@ export default function WritePage({
             <div className="flex justify-center pb-4 border-b border-hairline">
               <EmotionBlob avatar={avatar} size={72} />
             </div>
-            <div className="max-h-[320px] overflow-y-auto pt-3">
+            <div className="max-h-[320px] overflow-y-auto">
               <EmotionPicker value={avatar} onChange={setAvatar} />
             </div>
             {error && (
