@@ -34,7 +34,7 @@ const LX = 18;
 const RX = 34;
 const EY = 22;
 
-function Eyes({ type, ink }: { type: AvatarEyes; ink: string }) {
+export function Eyes({ type, ink }: { type: AvatarEyes; ink: string }) {
   switch (type) {
     case "dots":
       return (
@@ -387,7 +387,7 @@ function Eyes({ type, ink }: { type: AvatarEyes; ink: string }) {
 const NX = 26;
 const NY = 30;
 
-function Nose({ type, ink }: { type: AvatarNose; ink: string }) {
+export function Nose({ type, ink }: { type: AvatarNose; ink: string }) {
   switch (type) {
     case "none":
       return null;
@@ -428,7 +428,7 @@ function Nose({ type, ink }: { type: AvatarNose; ink: string }) {
 
 const MY = 38;
 
-function Mouth({ type, ink }: { type: AvatarMouth; ink: string }) {
+export function Mouth({ type, ink }: { type: AvatarMouth; ink: string }) {
   switch (type) {
     case "smile":
       return (
