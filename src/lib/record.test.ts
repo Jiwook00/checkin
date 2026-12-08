@@ -8,6 +8,9 @@ import {
   getRecordDayMark,
   getRecordMeeting,
   getRecordMonthStatus,
+  getRecordNextMonth,
+  getRecordOpenMonth,
+  getRecordSchedule,
   getRecordNeighbors,
   getRecordPreview,
   getRecordYear,
@@ -308,5 +311,129 @@ describe("기록 연도 보기", () => {
     expect(mark("2026-10", 2)).toBe("estimated");
     expect(mark("2026-12", 0)).toBe("upcoming");
     expect(mark("2023-01", 0)).toBeNull();
+  });
+});
+
+describe("기록 처음 열리는 달과 모임 뒤 흐름 (#190)", () => {
+  const poll = (month: number, date: string, year = 2026) => ({
+    year,
+    month,
+    session: "회고",
+    status: "confirmed" as const,
+    confirmed_date: date,
+  });
+  const at = (date: string) => new Date(`${date}T12:00:00+09:00`);
+
+  it("V22 다음 모임 날짜가 확정되기 전에는 끝난 모임 달을 계속 연다", () => {
+    expect(getRecordOpenMonth(at("2026-12-08"), [])).toBe("2026-11");
+    expect(getRecordOpenMonth(at("2026-12-31"), [poll(12, "2026-12-12")])).toBe(
+      "2026-12",
+    );
+  });
+
+  it("V22 다음 모임 날짜가 확정되면 그 달을 연다", () => {
+    expect(getRecordOpenMonth(at("2026-12-08"), [poll(12, "2026-12-12")])).toBe(
+      "2026-12",
+    );
+  });
+
+  it("V22 이번 달 모임이 남아 있으면 다음 달이 확정돼도 이번 달을 연다", () => {
+    const polls = [poll(12, "2026-12-12"), poll(1, "2027-01-09", 2027)];
+    expect(getRecordOpenMonth(at("2026-12-08"), polls)).toBe("2026-12");
+    expect(getRecordOpenMonth(at("2026-12-13"), polls)).toBe("2027-01");
+  });
+
+  it("V22 12월 모임이 끝난 뒤 1월이 확정되면 해를 넘어 연다", () => {
+    const december = poll(12, "2026-12-12");
+    expect(getRecordOpenMonth(at("2026-12-20"), [december])).toBe("2026-12");
+    expect(getRecordOpenMonth(at("2027-01-20"), [december])).toBe("2026-12");
+    expect(
+      getRecordOpenMonth(at("2026-12-20"), [
+        december,
+        poll(1, "2027-01-09", 2027),
+      ]),
+    ).toBe("2027-01");
+  });
+
+  it("V22 모임 당일까지는 그 달을 열고 11월 모임 전에도 11월을 연다", () => {
+    expect(getRecordOpenMonth(at("2026-11-14"), [])).toBe("2026-11");
+    expect(getRecordOpenMonth(at("2026-11-02"), [])).toBe("2026-11");
+  });
+
+  it("V23 다음 모임 달은 열린 달의 모임이 지났으면 그다음 달이다", () => {
+    expect(getRecordNextMonth(at("2026-12-08"), [])).toBe("2026-12");
+    expect(getRecordNextMonth(at("2026-12-08"), [poll(12, "2026-12-12")])).toBe(
+      "2026-12",
+    );
+    expect(getRecordNextMonth(at("2026-12-20"), [poll(12, "2026-12-12")])).toBe(
+      "2027-01",
+    );
+    expect(getRecordNextMonth(at("2026-11-02"), [])).toBe("2026-11");
+  });
+
+  it("V23 다음 모임 달의 날짜가 확정 전이면 정하는 중이고 투표가 있으면 투표 중이다", () => {
+    const today = at("2026-12-08");
+    const voting = [{ year: 2026, month: 12, status: "open" as const }];
+    expect(getRecordSchedule("2026-12", today, [], voting)).toMatchObject({
+      deciding: true,
+      vote: "open",
+    });
+    expect(
+      getRecordSchedule(
+        "2026-12",
+        today,
+        [],
+        [{ year: 2026, month: 12, status: "closed" as const }],
+      ),
+    ).toMatchObject({ deciding: true, vote: "open" });
+    expect(getRecordSchedule("2026-12", today, [], [])).toMatchObject({
+      deciding: true,
+      vote: "none",
+    });
+    // 다른 달의 투표는 세지 않는다
+    expect(
+      getRecordSchedule(
+        "2026-12",
+        today,
+        [],
+        [{ year: 2026, month: 11, status: "open" as const }],
+      ),
+    ).toMatchObject({ vote: "none" });
+  });
+
+  it("V23 확정된 달과 다음 모임 달이 아닌 달은 정하는 중이 아니다", () => {
+    const today = at("2026-12-08");
+    expect(
+      getRecordSchedule("2026-12", today, [poll(12, "2026-12-12")], []),
+    ).toMatchObject({ deciding: false, vote: null });
+    expect(getRecordSchedule("2026-11", today, [], [])).toMatchObject({
+      deciding: false,
+      vote: null,
+    });
+  });
+
+  it("V24 다음 모임 달에는 날짜가 확정되지 않았어도 글을 올릴 수 있고 끝난 모임 달에는 없다", () => {
+    const today = at("2026-12-08");
+    expect(getRecordSchedule("2026-12", today, [], []).canAdd).toBe(true);
+    expect(getRecordSchedule("2026-11", today, [], []).canAdd).toBe(false);
+    // 12월 모임이 끝났고 1월 날짜가 없어도 1월에는 올릴 수 있다
+    const january = at("2027-01-20");
+    expect(
+      getRecordSchedule("2027-01", january, [poll(12, "2026-12-12")], [])
+        .canAdd,
+    ).toBe(true);
+    expect(
+      getRecordSchedule("2026-12", january, [poll(12, "2026-12-12")], [])
+        .canAdd,
+    ).toBe(false);
+  });
+
+  it("V24 확정 전인 달에는 D-day를 붙이지 않는다", () => {
+    const today = at("2026-12-08");
+    expect(getRecordSchedule("2026-12", today, [], []).countdown).toBeNull();
+    expect(
+      getRecordSchedule("2026-12", today, [poll(12, "2026-12-12")], [])
+        .countdown,
+    ).toBe(4);
   });
 });

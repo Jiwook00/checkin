@@ -68,6 +68,21 @@ export async function getConfirmedPolls(): Promise<ConfirmedPoll[]> {
   return data ?? [];
 }
 
+// 기록 화면의 "날짜를 정하는 중" 안내에 쓰는, 아직 확정되지 않은(열린·마감) 일정
+export async function getPendingPolls(): Promise<
+  Pick<VotePoll, "year" | "month" | "status">[]
+> {
+  const { data } = await supabase
+    .from("checkin_vote_polls")
+    .select("year, month, status")
+    .in("status", ["open", "closed"])
+    .overrideTypes<
+      Pick<VotePoll, "year" | "month" | "status">[],
+      { merge: false }
+    >();
+  return data ?? [];
+}
+
 export async function getVoteResponses(
   pollId: string,
 ): Promise<VoteResponse[]> {

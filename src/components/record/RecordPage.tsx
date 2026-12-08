@@ -3,10 +3,12 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   getMeetingMonth,
   getRecordCurrentMonth,
-  getRecordDayCountdown,
   getRecordMeeting,
   getRecordMonthStatus,
+  getRecordOpenMonth,
+  getRecordSchedule,
   getRecordToday,
+  type RecordPendingPoll,
   getRecordYears,
   type RecordMonthStatus,
   groupRecordArticles,
@@ -17,7 +19,11 @@ import {
   recordYearPath,
   type parseRecordPath,
 } from "../../lib/record-route";
-import { getConfirmedPolls, type ConfirmedPoll } from "../../lib/vote";
+import {
+  getConfirmedPolls,
+  getPendingPolls,
+  type ConfirmedPoll,
+} from "../../lib/vote";
 import type {
   Announcement,
   Retrospective,
@@ -34,6 +40,7 @@ import YearView from "./YearView";
 interface RecordPageProps {
   route: ReturnType<typeof parseRecordPath>;
   memberId: string;
+  isAdmin: boolean;
   articles: Retrospective[];
   loading: boolean;
   sessionQuestions: SessionQuestions;
@@ -63,6 +70,7 @@ function getEmptyMessage(status: RecordMonthStatus): string | undefined {
 export default function RecordPage({
   route,
   memberId,
+  isAdmin,
   articles,
   loading,
   sessionQuestions,
@@ -77,8 +85,11 @@ export default function RecordPage({
   const location = useLocation();
   const [now] = useState(() => new Date());
   const currentMonth = getRecordCurrentMonth(now);
-  const month = route.month ?? currentMonth;
   const [polls, setPolls] = useState<ConfirmedPoll[] | null>(null);
+  const [pendingPolls, setPendingPolls] = useState<RecordPendingPoll[]>([]);
+  // 처음 열리는 달은 날짜가 확정된 모임을 따른다 (#190). 투표를 불러오기 전에는 쓰지 않는다
+  const openMonth = polls ? getRecordOpenMonth(now, polls) : currentMonth;
+  const month = route.month ?? openMonth;
   // 배너 얼굴·카드·달력 모임 날이 서로 강조를 주고받는다 (G1)
   const [highlightedAuthor, setHighlightedAuthor] = useState<string | null>(
     null,
@@ -93,7 +104,12 @@ export default function RecordPage({
   }
 
   useEffect(() => {
-    void getConfirmedPolls().then(setPolls);
+    void Promise.all([getConfirmedPolls(), getPendingPolls()]).then(
+      ([confirmed, pending]) => {
+        setPendingPolls(pending);
+        setPolls(confirmed);
+      },
+    );
   }, []);
 
   const groups = useMemo(() => groupRecordArticles(articles), [articles]);
@@ -118,7 +134,7 @@ export default function RecordPage({
             now={now}
             articles={articles}
             polls={polls}
-            backMonth={getFromMonth(location.state) ?? currentMonth}
+            backMonth={getFromMonth(location.state) ?? openMonth}
           />
         </main>
       </div>
@@ -145,7 +161,7 @@ export default function RecordPage({
   }
   const meeting = getRecordMeeting(month, polls);
   const status = getRecordMonthStatus(meeting, cards.length, now);
-  const upcoming = status === "upcoming";
+  const schedule = getRecordSchedule(month, now, polls, pendingPolls);
   const monthNumber = Number(month.slice(5));
   const poll =
     polls.find(
@@ -154,7 +170,7 @@ export default function RecordPage({
         item.month === monthNumber &&
         item.confirmed_date === meeting.date,
     ) ?? null;
-  const emptyMessage = getEmptyMessage(status);
+  const emptyMessage = schedule.deciding ? undefined : getEmptyMessage(status);
 
   return (
     <div
@@ -169,19 +185,20 @@ export default function RecordPage({
     >
       <RecordContextPanel
         month={month}
-        currentMonth={currentMonth}
+        currentMonth={openMonth}
         today={getRecordToday(now)}
         lastMonth={shiftRecordMonth(currentMonth, 1)}
         meeting={meeting}
         status={status}
-        countdown={upcoming ? getRecordDayCountdown(meeting, now) : null}
+        countdown={schedule.countdown}
+        deciding={schedule.deciding}
         poll={poll}
         question={sessionQuestions[shiftRecordMonth(month, -1)]}
         announcement={announcement}
         onMonthChange={(delta) =>
           void navigate(recordPath(shiftRecordMonth(month, delta)))
         }
-        onCurrentMonth={() => void navigate(recordPath(currentMonth))}
+        onCurrentMonth={() => void navigate(recordPath(openMonth))}
         onYearOpen={() =>
           void navigate(recordYearPath(Number(month.slice(0, 4))), {
             state: { from: month },
@@ -197,9 +214,11 @@ export default function RecordPage({
           allFacesUp={allFacesUp}
           selectedId={selected?.id}
           onHighlight={setHighlightedAuthor}
-          countdown={upcoming ? getRecordDayCountdown(meeting, now) : null}
+          countdown={schedule.countdown}
           onAddClick={onAddClick}
-          allowAdd={upcoming || month === currentMonth}
+          allowAdd={schedule.canAdd}
+          vote={schedule.vote}
+          isAdmin={isAdmin}
         />
       </div>
       <main
@@ -230,7 +249,7 @@ export default function RecordPage({
               meeting={meeting}
               highlightedAuthor={highlightedAuthor}
               onHighlight={setHighlightedAuthor}
-              upcoming={upcoming}
+              canAdd={schedule.canAdd}
               onAddClick={onAddClick}
             />
           </>

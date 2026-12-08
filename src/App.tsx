@@ -543,6 +543,7 @@ export default function App() {
               <RecordPage
                 route={recordRoute}
                 memberId={authState.member.id}
+                isAdmin={authState.member.is_admin}
                 articles={articles}
                 loading={loading}
                 sessionQuestions={sessionQuestions}

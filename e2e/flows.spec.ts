@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "./screen";
+import { expect, goToDecember, test } from "./screen";
 
 test.beforeEach(async ({ page, checkScreen }) => {
-  // 회고 목록의 기본 회차를 시드의 2026-11로 맞춘다.
+  // 회고 목록의 회차를 시드의 2026-11 회고가 모이는 12월 모임으로 맞춘다.
   await page.clock.setFixedTime(new Date("2026-12-02T12:00:00+09:00"));
   await page.goto("/");
   const account = page.getByRole("button", { name: "서연", exact: true });
   await expect(account).toBeVisible();
   await checkScreen("로그인");
   await account.click();
+  await goToDecember(page);
 });
 
 const title = "11월 회고: 배포까지 갔다";
