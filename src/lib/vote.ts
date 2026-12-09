@@ -167,36 +167,27 @@ export async function createPoll(
 ): Promise<{ poll: VotePoll | null; error: string | null }> {
   const fromDate = parseCalendarDate(data.date_from);
   if (!fromDate) return { poll: null, error: "시작 날짜를 확인해주세요." };
-  const year = fromDate.getUTCFullYear();
-  const month = fromDate.getUTCMonth() + 1;
-  const session = `${year}-${String(month).padStart(2, "0")}`;
 
-  // 기존 open/confirmed poll을 모두 closed로 전환
-  await supabase
-    .from("checkin_vote_polls")
-    .update({ status: "closed", updated_at: new Date().toISOString() })
-    .in("status", ["open", "confirmed"]);
-
+  // 기존 투표 닫기와 새 투표 삽입은 DB 함수 한 번(한 트랜잭션)으로 보낸다.
+  // 따로 보내면 삽입이 실패했을 때 기존 투표가 닫힌 채 남는다 (#170). 세션·연·월은 함수가 date_from 에서 정한다
   const { data: poll, error } = await supabase
-    .from("checkin_vote_polls")
-    .insert({
-      type: data.type,
-      location: data.location,
-      date_from: data.date_from,
-      date_to: data.date_to,
-      dates: data.dates,
-      time_weekday: data.time_weekday,
-      time_start: data.time_start,
-      time_end: data.time_end,
-      vote_deadline: data.vote_deadline,
-      session,
-      year,
-      month,
+    .rpc("checkin_create_vote_poll", {
+      p_type: data.type,
+      p_location: data.location,
+      p_date_from: data.date_from,
+      p_date_to: data.date_to,
+      p_dates: data.dates,
+      p_time_weekday: data.time_weekday,
+      p_time_start: data.time_start,
+      p_time_end: data.time_end,
+      p_vote_deadline: data.vote_deadline,
     })
-    .select<"*", VotePoll>()
-    .single();
+    .single()
+    .overrideTypes<VotePoll, { merge: false }>();
 
-  return { poll, error: error?.message ?? null };
+  return error
+    ? { poll: null, error: error.message }
+    : { poll: poll ?? null, error: null };
 }
 
 export async function confirmPoll(
