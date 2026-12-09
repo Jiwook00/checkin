@@ -12,7 +12,7 @@ interface VoteCalendarProps {
   allHourGridVotes: Record<string, number>;
   // 모든 칸 중 가장 많은 득표. 칸 색의 단계(F23)를 나누는 기준이다
   maxVoteCount: number;
-  onToggleDate: (date: string) => void;
+  onPickDate: (date: string) => void;
 }
 
 // 득표 단계마다 그달 색(--mc)을 카드 종이에 섞는 비율. 0은 선만 둔다
@@ -35,7 +35,7 @@ function VoteCalendarMonth({
   allWeekdayVotes,
   allHourGridVotes,
   maxVoteCount,
-  onToggleDate,
+  onPickDate,
 }: VoteCalendarProps & { month: string }) {
   const first = dates[0];
   const last = dates.at(-1);
@@ -93,7 +93,7 @@ function VoteCalendarMonth({
                 data-level={level}
                 data-mine={isMarked}
                 aria-pressed={isMarked}
-                onClick={() => onToggleDate(date)}
+                onClick={() => onPickDate(date)}
                 className={`${CELL} gap-0.5 rounded-paper-day font-paper-ui text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${
                   isActive
                     ? "bg-(--mc) text-(--on)"
