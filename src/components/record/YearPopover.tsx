@@ -109,7 +109,7 @@ export default function YearPopover({
         style={{ left: "calc(var(--ax) - 8px)" }}
       />
       <p className="mx-1.5 flex items-baseline justify-between gap-2">
-        <b className="font-paper-title text-base font-normal text-(--mc)">
+        <b className="font-paper-title text-base font-bold text-(--mc)">
           {getRecordReviewPeriod(month)} 회고
         </b>
         <span className="text-xs text-paper-soft">
@@ -142,7 +142,7 @@ export default function YearPopover({
                   size={22}
                   className="block size-[22px]"
                 />
-                <span className="truncate font-paper-title text-sm leading-tight">
+                <span className="truncate font-paper-title text-sm leading-tight font-semibold">
                   {article.title}
                 </span>
                 <span className="text-xs whitespace-nowrap text-paper-soft">
@@ -156,7 +156,7 @@ export default function YearPopover({
       <button
         type="button"
         onClick={onOpenMonth}
-        className="mx-1.5 mt-1 min-h-8 self-start rounded-paper-pill bg-(--mc) px-3 pt-1.5 pb-[5px] font-paper-title text-sm text-(--on)"
+        className="mx-1.5 mt-1 min-h-8 self-start rounded-paper-pill bg-(--mc) px-3 pt-1.5 pb-[5px] font-paper-title text-sm font-semibold text-(--on)"
       >
         {monthNumber}월 화면으로 →
       </button>

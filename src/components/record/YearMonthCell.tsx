@@ -115,17 +115,17 @@ export default function YearMonthCell({
       )}
       <p className="flex items-baseline gap-2 px-3 pt-3">
         <span
-          className={`font-paper-title text-[28px] leading-none text-(--mc) ${empty ? "opacity-40" : ""}`}
+          className={`font-paper-display text-[28px] leading-none text-(--mc) ${empty ? "opacity-40" : ""}`}
         >
           {monthNumber}
         </span>
-        <span className="font-paper-title text-[13px] text-paper-soft">
+        <span className="text-[13px] text-paper-soft">
           {describeStatus(status, reviewPeriod, countdown)}
         </span>
       </p>
       <div
         aria-hidden="true"
-        className={`grid grid-cols-7 px-2 pt-2 pb-2.5 text-center font-paper-title text-[11px] leading-[18px] text-paper-soft ${
+        className={`grid grid-cols-7 px-2 pt-2 pb-2.5 text-center text-[11px] leading-[18px] tabular-nums text-paper-soft ${
           empty && !mark ? "opacity-45" : ""
         }`}
       >
@@ -140,7 +140,7 @@ export default function YearMonthCell({
             <span key={date} className="relative h-[21px]">
               <b
                 data-meeting-day={isMeeting && mark ? "" : undefined}
-                className={`inline-block min-w-[18px] rounded-md font-normal ${
+                className={`inline-block min-w-[18px] rounded-md font-medium ${
                   isMeeting && mark ? MARK_STYLE[mark] : ""
                 } ${date === today ? "text-paper-ink underline decoration-[1.5px] underline-offset-2" : ""}`}
               >
@@ -173,7 +173,7 @@ export default function YearMonthCell({
           />
         ))}
         {navigable && (articles.length > 0 || status === "upcoming") && (
-          <em className="ml-1 font-paper-title text-xs text-paper-soft not-italic">
+          <em className="ml-1 text-xs font-medium text-paper-soft not-italic tabular-nums">
             {articles.length}편
           </em>
         )}

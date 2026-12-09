@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { NavigationProps } from "./navItems";
 
 const menuItem =
-  "block rounded-paper-day px-3 py-2 text-paper-ink hover:bg-paper-menu aria-[current=page]:bg-paper-ink aria-[current=page]:text-paper-white";
+  "block rounded-paper-day px-3 py-2 font-semibold text-paper-ink hover:bg-paper-menu aria-[current=page]:bg-paper-ink aria-[current=page]:text-paper-white";
 
 export default function MobileTopBar({
   activePath,
@@ -36,10 +36,12 @@ export default function MobileTopBar({
       }
     >
       <header className="flex items-center gap-2.5 border-b border-paper-line bg-paper-context py-2.5 pr-3 pl-4">
-        <Link to="/" className="text-2xl leading-none">
+        <Link to="/" className="text-2xl leading-none font-bold">
           Checkin
         </Link>
-        <span className="flex-1 text-[15px] text-paper-soft">{label}</span>
+        <span className="flex-1 text-[15px] font-semibold text-paper-soft">
+          {label}
+        </span>
         <button
           type="button"
           aria-label="메뉴 열기"
@@ -64,14 +66,14 @@ export default function MobileTopBar({
       >
         <div className="flex min-h-full flex-col">
           <div className="flex items-center justify-between border-b border-paper-line px-4 py-3">
-            <Link to="/" onClick={close} className="text-xl">
+            <Link to="/" onClick={close} className="text-xl font-bold">
               Checkin
             </Link>
             <button
               type="button"
               onClick={close}
               aria-label="메뉴 닫기"
-              className="rounded-paper-day px-3 py-2 hover:bg-paper-menu"
+              className="rounded-paper-day px-3 py-2 font-semibold hover:bg-paper-menu"
             >
               닫기 ✕
             </button>

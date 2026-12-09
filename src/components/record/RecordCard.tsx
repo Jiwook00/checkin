@@ -65,7 +65,7 @@ export default function RecordCard({
     >
       <div className="flex items-center gap-2 text-[13px] text-paper-soft">
         <EmotionBlob avatar={avatar} size={30} className="flex-none" />
-        <b className="font-paper-title text-[15px] font-normal text-paper-ink">
+        <b className="font-paper-title text-[15px] leading-[1.3] font-semibold text-paper-ink">
           {nickname}
         </b>
         {chip && (
@@ -74,7 +74,7 @@ export default function RecordCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${chip.name} 원문 새 탭에서 열기`}
-            className="relative z-10 ml-auto inline-flex min-h-[22px] min-w-0 items-center gap-1 rounded-paper-pill bg-paper-white/60 py-px pr-2 pl-[3px] font-paper-title text-xs whitespace-nowrap text-paper-ink no-underline hover:bg-paper-white"
+            className="relative z-10 ml-auto inline-flex min-h-[22px] min-w-0 items-center gap-1 rounded-paper-pill bg-paper-white/60 py-px pr-2 pl-[3px] font-paper-title text-xs leading-[1.3] font-medium whitespace-nowrap text-paper-ink no-underline hover:bg-paper-white"
           >
             <span className="grid size-4 shrink-0 place-items-center rounded-full bg-paper-ink text-[9px] leading-none text-paper-white">
               {chip.letter}
@@ -83,7 +83,7 @@ export default function RecordCard({
           </a>
         )}
       </div>
-      <h2 className="mt-0.5 font-paper-title text-[19px] leading-[1.3] font-normal">
+      <h2 className="mt-0.5 font-paper-title text-[19px] leading-[1.3] font-semibold tracking-[-0.01em]">
         <Link to={href} className="wrap-anywhere after:absolute after:inset-0">
           {article.title}
         </Link>
@@ -99,7 +99,7 @@ export default function RecordCard({
             : "아직 내용이 없는 글이에요."}
         </p>
       )}
-      <p className="mt-auto flex min-h-8 items-center gap-2 pt-1 font-paper-title text-[13px] text-paper-soft">
+      <p className="mt-auto flex min-h-8 items-center gap-2 pt-1 text-[13px] font-medium text-paper-soft tabular-nums">
         ♡ {engagement?.reaction_count ?? 0} · 댓글{" "}
         {engagement?.comment_count ?? 0}
       </p>

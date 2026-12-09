@@ -9,13 +9,15 @@
   <body class="bg-paper-bg font-paper-ui text-paper-ink">
     <main class="mx-auto grid max-w-5xl gap-8 px-5 py-10 sm:px-10">
       <header class="border-b border-paper-line pb-5">
-        <h1 class="font-paper-title text-3xl break-keep sm:text-4xl">
+        <h1 class="font-paper-title text-3xl font-bold sm:text-4xl">
           CHECKIN 기록 디자인 토큰
         </h1>
       </header>
 
       <section aria-labelledby="paper" class="grid gap-3">
-        <h2 id="paper" class="font-paper-title text-xl">종이와 먹색</h2>
+        <h2 id="paper" class="font-paper-title text-xl font-bold">
+          종이와 먹색
+        </h2>
         <ul class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           <li class="rounded-paper-card border border-paper-line p-3">
             종이 바탕
@@ -32,51 +34,53 @@
       </section>
 
       <section aria-labelledby="months" class="grid gap-3">
-        <h2 id="months" class="font-paper-title text-xl">12달 색</h2>
+        <h2 id="months" class="font-paper-title text-xl font-bold">12달 색</h2>
         <ul
           class="grid grid-cols-3 gap-2 font-paper-title text-2xl leading-none sm:grid-cols-6"
         >
           <li class="rounded-paper-banner bg-month-1 p-4 text-month-1-ink">
-            1월
+            <span class="font-paper-display">1</span>월
           </li>
           <li class="rounded-paper-banner bg-month-2 p-4 text-month-2-ink">
-            2월
+            <span class="font-paper-display">2</span>월
           </li>
           <li class="rounded-paper-banner bg-month-3 p-4 text-month-3-ink">
-            3월
+            <span class="font-paper-display">3</span>월
           </li>
           <li class="rounded-paper-banner bg-month-4 p-4 text-month-4-ink">
-            4월
+            <span class="font-paper-display">4</span>월
           </li>
           <li class="rounded-paper-banner bg-month-5 p-4 text-month-5-ink">
-            5월
+            <span class="font-paper-display">5</span>월
           </li>
           <li class="rounded-paper-banner bg-month-6 p-4 text-month-6-ink">
-            6월
+            <span class="font-paper-display">6</span>월
           </li>
           <li class="rounded-paper-banner bg-month-7 p-4 text-month-7-ink">
-            7월
+            <span class="font-paper-display">7</span>월
           </li>
           <li class="rounded-paper-banner bg-month-8 p-4 text-month-8-ink">
-            8월
+            <span class="font-paper-display">8</span>월
           </li>
           <li class="rounded-paper-banner bg-month-9 p-4 text-month-9-ink">
-            9월
+            <span class="font-paper-display">9</span>월
           </li>
           <li class="rounded-paper-banner bg-month-10 p-4 text-month-10-ink">
-            10월
+            <span class="font-paper-display">10</span>월
           </li>
           <li class="rounded-paper-banner bg-month-11 p-4 text-month-11-ink">
-            11월
+            <span class="font-paper-display">11</span>월
           </li>
           <li class="rounded-paper-banner bg-month-12 p-4 text-month-12-ink">
-            12월
+            <span class="font-paper-display">12</span>월
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="emotions" class="grid gap-3">
-        <h2 id="emotions" class="font-paper-title text-xl">감정 색</h2>
+        <h2 id="emotions" class="font-paper-title text-xl font-bold">
+          감정 색
+        </h2>
         <ul
           class="grid grid-cols-5 gap-y-3 text-center text-sm sm:grid-cols-10 [&_span]:mx-auto [&_span]:mb-1 [&_span]:block [&_span]:size-9 [&_span]:rounded-full"
         >
@@ -94,23 +98,34 @@
       </section>
 
       <section aria-labelledby="type" class="grid gap-3">
-        <h2 id="type" class="font-paper-title text-xl">글꼴</h2>
+        <h2 id="type" class="font-paper-title text-xl font-bold">글꼴</h2>
         <dl
           class="grid gap-4 rounded-paper-reader border border-paper-line bg-paper-card p-5 sm:grid-cols-3"
         >
           <div>
-            <dt class="text-sm text-paper-soft">Jua · 제목과 숫자</dt>
-            <dd class="font-paper-title text-2xl">7월을 돌아보는 날</dd>
+            <dt class="text-sm text-paper-soft">Jua · 큰 월 숫자와 로고</dt>
+            <dd class="font-paper-display text-[28px] leading-none">7 C</dd>
           </div>
           <div>
-            <dt class="text-sm text-paper-soft">Gowun Dodum · 화면 본문</dt>
-            <dd class="text-lg">이번 달에는 4명이 썼어요.</dd>
+            <dt class="text-sm text-paper-soft">
+              Pretendard Variable · 제목과 화면 본문
+            </dt>
+            <dd
+              class="font-paper-title text-[21px] leading-tight font-bold tracking-[-0.02em] md:text-[26px]"
+            >
+              7월을 돌아보는 날
+            </dd>
+            <dd class="text-[15px] leading-relaxed">
+              이번 달에는 4명이 썼어요.
+            </dd>
           </div>
           <div>
             <dt class="text-sm text-paper-soft">
               Pretendard Variable · 회고 읽기
             </dt>
-            <dd class="font-paper-reading text-[17px] leading-[1.95]">
+            <dd
+              class="max-w-[38em] font-paper-reading text-base leading-[1.85] md:text-[17px]"
+            >
               한 달을 돌아보니 어제보다 조금 더 나아진 점이 보였다.
             </dd>
           </div>

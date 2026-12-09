@@ -1,9 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap&text=0123456789C");
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
 @theme {
+  --font-sans: "Pretendard Variable", system-ui, sans-serif;
+
   /* 일정·프로필·로그인·관리자 화면이 쓰는 기본 토큰 */
   /* Brand & Action */
   --color-primary: #111111;
@@ -106,9 +108,10 @@
   --color-face-knit-band: #2b2f44;
   --color-face-knit-band-warm: #d99a2b;
 
-  --font-paper-title: "Jua", sans-serif;
-  --font-paper-ui: "Gowun Dodum", sans-serif;
-  --font-paper-reading: "Pretendard Variable", system-ui, sans-serif;
+  --font-paper-title: var(--font-sans);
+  --font-paper-ui: var(--font-sans);
+  --font-paper-reading: var(--font-sans);
+  --font-paper-display: "Jua", var(--font-sans);
 
   --radius-paper-day: 8px;
   --radius-paper-menu: 14px;
@@ -116,6 +119,12 @@
   --radius-paper-reader: 18px;
   --radius-paper-banner: 20px;
   --radius-paper-pill: 999px;
+}
+
+@layer base {
+  html {
+    word-break: keep-all;
+  }
 }
 
 @keyframes record-face-pop {
