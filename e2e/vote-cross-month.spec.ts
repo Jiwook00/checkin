@@ -54,8 +54,8 @@ test("#171 같은 일자의 두 달에 각각 투표하고 다음 달 날짜를 
     await page.reload();
     await expect(december).toContainText("1명");
     await expect(january).toContainText("1명");
-    await expect(december).toHaveClass(/bg-primary/);
-    await expect(january).toHaveClass(/bg-primary/);
+    await expect(december).toHaveAttribute("data-mine", "true");
+    await expect(january).toHaveAttribute("data-mine", "true");
     await checkScreen("cross-month-calendar");
 
     await page.getByRole("button", { name: "현황 보기" }).click();

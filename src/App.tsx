@@ -524,6 +524,7 @@ export default function App() {
                 poll={activePoll}
                 onPollChange={setActivePoll}
                 isAdmin={authState.member.is_admin}
+                articles={articles}
               />
             )
           }

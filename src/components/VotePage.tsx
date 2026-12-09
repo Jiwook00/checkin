@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import type { VotePoll, VoteResponse, PollFormData } from "../types";
+import type {
+  Retrospective,
+  VotePoll,
+  VoteResponse,
+  PollFormData,
+} from "../types";
 import { usesHourGrid } from "../types";
 import {
   getVoteResponses,
@@ -21,9 +26,12 @@ import {
   computeHourGridVotes,
   computeWeekendHourVotes,
 } from "../lib/vote-tally";
+import { voteFaces } from "../lib/vote-faces";
 import { clockTime, parseCalendarDate } from "../lib/calendar-date";
 import { buildVoteDates, voteDateInfo } from "../lib/vote-dates";
+import VoteBanner from "./vote/VoteBanner";
 import VoteCalendar from "./vote/VoteCalendar";
+import type { CssVars } from "./record/cssVars";
 import TallyPopup, { type ClosePhase } from "./vote/TallyPopup";
 import VoteResult from "./vote/VoteResult";
 import {
@@ -146,6 +154,8 @@ interface Props {
   poll: VotePoll | null;
   onPollChange: (poll: VotePoll | null) => void;
   isAdmin: boolean;
+  // 배너 얼굴: 투표한 사람의 가장 최근 글에서 가져온다 (App이 한 번만 fetch)
+  articles: Retrospective[];
 }
 
 export default function VotePage({
@@ -153,6 +163,7 @@ export default function VotePage({
   poll,
   onPollChange,
   isAdmin,
+  articles,
 }: Props) {
   const [responses, setResponses] = useState<VoteResponse[]>([]);
   const [totalMembers, setTotalMembers] = useState(0);
@@ -407,10 +418,11 @@ export default function VotePage({
   const activeDateHourVotes = activeDateInfo
     ? weekendHourVotes[activeDateInfo.date]
     : undefined;
-  const maxVoteCount =
-    Object.keys(allWeekdayVotes).length > 0
-      ? Math.max(...Object.values(allWeekdayVotes))
-      : 0;
+  const maxVoteCount = Math.max(
+    0,
+    ...Object.values(allWeekdayVotes),
+    ...Object.values(allHourGridVotes),
+  );
 
   const getSummaryLines = () =>
     dates
@@ -492,16 +504,8 @@ export default function VotePage({
     setConfirming(false);
   };
 
-  const pollDate = voteDateInfo(poll.date_from);
-  const year = pollDate ? Number(pollDate.date.slice(0, 4)) : null;
-  const month = pollDate?.month;
-  const monthKO = year && month ? `${year}년 ${month}월` : "";
-  const retroMonth = month === 1 ? 12 : (month ?? 1) - 1;
-  const retroYear = year && month === 1 ? year - 1 : year;
-  const sessionLabel =
-    month && retroYear
-      ? `${month}월에 하는 ${retroYear}년 ${retroMonth}월 회고`
-      : "";
+  const { year, month } = poll;
+  const monthKO = `${year}년 ${month}월`;
 
   const confirmedTime = clockTime(poll.confirmed_time);
   const confirmedTallyItem = voteTally.find(
@@ -516,54 +520,46 @@ export default function VotePage({
     : null;
 
   return (
-    <div className="min-h-screen bg-surface-card">
-      {/* 헤더 */}
-      <div className="bg-canvas border-b border-hairline-soft px-4 py-3 md:px-6 md:py-4">
-        <div className="max-w-3xl mx-auto flex items-start justify-between gap-3">
-          <div>
-            <span className="text-xs font-semibold text-muted uppercase tracking-widest">
-              {sessionLabel}
-            </span>
-            <h1 className="text-lg font-black text-ink mt-0.5">일정 조율</h1>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap justify-end flex-shrink-0">
-            <span className="text-xs text-muted bg-surface-soft rounded-full px-3 py-1.5">
-              {respondedCount}/{totalMembers}명
-            </span>
-            {poll.status === "open" && closePhase === null && (
-              <>
-                <button
-                  onClick={() => setEditModalOpen(true)}
-                  className="hidden md:inline-flex text-xs text-muted border border-hairline rounded-full px-3 py-1.5 hover:border-hairline hover:text-ink transition-all"
-                >
-                  수정
-                </button>
-                {isAdmin && (
-                  <button
-                    onClick={() => setDeleteConfirmOpen(true)}
-                    className="inline-flex text-xs text-muted-soft border border-hairline rounded-full px-3 py-1.5 hover:border-red-200 hover:text-red-500 transition-all"
-                  >
-                    삭제
-                  </button>
-                )}
-                <button
-                  onClick={() => setClosePhase("tally")}
-                  className="text-xs text-muted border border-hairline rounded-full px-3 py-1.5 hover:border-hairline hover:text-ink transition-all"
-                >
-                  현황 보기
-                </button>
-              </>
-            )}
-            {poll.status === "confirmed" && (
-              <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 rounded-full px-3 py-1.5">
-                확정됨
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
+    <div
+      style={
+        {
+          "--mc": `var(--color-month-${month})`,
+          "--on": `var(--color-month-${month}-ink)`,
+        } as CssVars
+      }
+    >
+      <VoteBanner
+        year={year}
+        month={month}
+        status={poll.status}
+        deadline={deadlineLabel}
+        responded={respondedCount}
+        total={totalMembers}
+        faces={voteFaces(
+          responses.map((r) => r.member_id),
+          articles,
+        ).map((face) => ({
+          ...face,
+          nickname: memberNicknames[face.memberId]?.nickname ?? "알 수 없음",
+        }))}
+        onTally={
+          poll.status === "open" && closePhase === null
+            ? () => setClosePhase("tally")
+            : undefined
+        }
+        onEdit={
+          poll.status === "open" && closePhase === null
+            ? () => setEditModalOpen(true)
+            : undefined
+        }
+        onDelete={
+          isAdmin && poll.status === "open" && closePhase === null
+            ? () => setDeleteConfirmOpen(true)
+            : undefined
+        }
+      />
 
-      <div className="max-w-3xl mx-auto px-4 py-4 md:px-6 md:py-6">
+      <div>
         {poll.status === "confirmed" ? (
           <VoteResult
             poll={poll}
@@ -581,12 +577,6 @@ export default function VotePage({
               {poll.type === "offline"
                 ? "가능한 날짜를 선택하고 시작 시간을 골라주세요."
                 : `가능한 날짜를 선택하세요. 평일은 ${weekdayTime}, 주말은 시간도 선택해주세요.`}
-              {deadlineLabel && (
-                <span className="font-semibold text-body">
-                  {" "}
-                  {deadlineLabel}까지 투표해주세요.
-                </span>
-              )}
             </p>
 
             {/* 메인 레이아웃: 모바일 1열 / 데스크톱 2열 */}

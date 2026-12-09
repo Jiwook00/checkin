@@ -1,6 +1,7 @@
 import type { DateInfo, VotePoll } from "../../types";
 import { DAY_NAMES, usesHourGrid } from "../../types";
 import { buildCalendarRows } from "../../lib/vote-dates";
+import { voteLevel, type VoteLevel } from "../../lib/vote-tally";
 
 interface VoteCalendarProps {
   poll: VotePoll;
@@ -9,9 +10,21 @@ interface VoteCalendarProps {
   activeDate: string | null;
   allWeekdayVotes: Record<string, number>;
   allHourGridVotes: Record<string, number>;
+  // 모든 칸 중 가장 많은 득표. 칸 색의 단계(F21)를 나누는 기준이다
   maxVoteCount: number;
   onToggleDate: (date: string) => void;
 }
+
+// 득표 단계마다 그달 색(--mc)을 카드 종이에 섞는 비율. 0은 선만 둔다
+const LEVEL_CLASS: Record<VoteLevel, string> = {
+  0: "bg-paper-card shadow-[inset_0_0_0_1px_var(--color-paper-line)]",
+  1: "bg-[color-mix(in_srgb,var(--mc)_12%,var(--color-paper-card))]",
+  2: "bg-[color-mix(in_srgb,var(--mc)_24%,var(--color-paper-card))]",
+  3: "bg-[color-mix(in_srgb,var(--mc)_36%,var(--color-paper-card))]",
+  4: "bg-[color-mix(in_srgb,var(--mc)_48%,var(--color-paper-card))]",
+};
+
+const CELL = "flex h-12 flex-col items-center justify-center md:h-[58px]";
 
 function VoteCalendarMonth({
   month,
@@ -28,91 +41,76 @@ function VoteCalendarMonth({
   const last = dates.at(-1);
   if (!first || !last) return null;
   const dateLabel = poll.dates?.length
-    ? `${dates.map((info) => info.day).join(", ")}일`
+    ? `후보 ${dates.map((info) => info.day).join("·")}일`
     : `${first.day}일 ~ ${last.day}일`;
   return (
-    <div className="mb-4">
-      <div className="flex flex-wrap items-center justify-between gap-1 mb-4">
-        <span className="text-sm font-bold text-ink">
-          {month.slice(0, 4)}년 {first.month}월
+    <div className="mb-4 last:mb-0">
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <b className="font-paper-title text-[19px] font-bold text-paper-ink">
+          {first.month}월
+        </b>
+        <span className="text-[13px] font-medium text-paper-faint">
+          {month.slice(0, 4)}
         </span>
-        <span className="text-xs text-muted bg-surface-card rounded-full px-2 py-0.5">
-          {dateLabel}
-        </span>
+        <span className="ml-auto text-[13px] text-paper-soft">{dateLabel}</span>
       </div>
 
-      {/* 요일 헤더 */}
-      <div className="grid grid-cols-7 mb-1">
-        {DAY_NAMES.map((d, i) => (
-          <div
-            key={d}
-            className={`text-center text-xs font-medium py-1 ${i === 0 ? "text-red-400" : i === 6 ? "text-blue-400" : "text-muted"}`}
-          >
+      <div className="mb-1 grid grid-cols-7 gap-1 text-center">
+        {DAY_NAMES.map((d) => (
+          <span key={d} className="py-1 text-xs font-medium text-paper-faint">
             {d}
-          </div>
+          </span>
         ))}
       </div>
 
-      {/* 날짜 그리드 */}
       {buildCalendarRows(month).map((row, ri) => (
-        <div key={ri} className="grid grid-cols-7">
+        <div key={ri} className="mb-1 grid grid-cols-7 gap-1">
           {row.map((day, di) => {
-            if (!day) return <div key={di} className="aspect-square" />;
+            if (!day) return <div key={di} className={CELL} />;
             const date = `${month}-${String(day).padStart(2, "0")}`;
             const dateInfo = dates.find((d) => d.date === date);
-            const isMarked = selectedDates.has(date);
-            const isActive = activeDate === date;
-            const isSun = di === 0;
-            const isSat = di === 6;
-            const isWeekend = dateInfo?.isWeekend ?? false;
-            const hourGrid = usesHourGrid(isWeekend, poll.type);
-            const weekdayCount = !hourGrid ? (allWeekdayVotes[date] ?? 0) : 0;
-            const hourGridCount = hourGrid ? (allHourGridVotes[date] ?? 0) : 0;
-            const isTopVote = weekdayCount === maxVoteCount && weekdayCount > 0;
-
             if (!dateInfo) {
               return (
                 <div
                   key={di}
-                  className={`aspect-square flex items-center justify-center text-xs ${isSun ? "text-red-200" : isSat ? "text-blue-200" : "text-hairline"}`}
+                  className={`${CELL} text-sm font-medium text-paper-faint tabular-nums opacity-55`}
                 >
                   {day}
                 </div>
               );
             }
-
+            const isMarked = selectedDates.has(date);
+            const isActive = activeDate === date;
+            const hourGrid = usesHourGrid(dateInfo.isWeekend, poll.type);
+            const count =
+              (hourGrid ? allHourGridVotes[date] : allWeekdayVotes[date]) ?? 0;
+            const level = voteLevel(count, maxVoteCount);
             return (
               <button
                 key={di}
+                type="button"
                 data-date={date}
+                data-level={level}
+                data-mine={isMarked}
+                aria-pressed={isMarked}
                 onClick={() => onToggleDate(date)}
-                className={`aspect-square flex flex-col items-center justify-center text-xs rounded-lg transition-all relative
-            ${isMarked ? "bg-primary text-on-primary" : isActive ? "ring-2 ring-hairline text-ink font-semibold" : isTopVote ? "bg-emerald-50 ring-1 ring-emerald-200 text-ink" : "hover:bg-surface-card text-body font-medium"}
-            ${isWeekend && !isMarked && !isActive && isSun ? "text-red-500" : ""}
-            ${isWeekend && !isMarked && !isActive && isSat ? "text-blue-500" : ""}
-          `}
+                className={`${CELL} gap-0.5 rounded-paper-day font-paper-ui text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${
+                  isActive
+                    ? "bg-(--mc) text-(--on)"
+                    : `${LEVEL_CLASS[level]} text-paper-ink`
+                } ${isMarked ? "shadow-[inset_0_0_0_2.5px_var(--mc)]" : ""}`}
               >
                 <span>{day}</span>
-                {!hourGrid && weekdayCount > 0 && (
-                  <span
-                    className={`text-[9px] leading-none mt-0.5 font-bold ${isMarked ? "text-on-primary/60" : isTopVote ? "text-emerald-600" : "text-muted"}`}
-                  >
-                    {weekdayCount}명
+                {count > 0 ? (
+                  <span className="text-[11px] leading-none font-semibold">
+                    {count}명
                   </span>
-                )}
-                {hourGrid && hourGridCount > 0 && (
-                  <span
-                    className={`text-[9px] leading-none mt-0.5 font-bold ${isMarked ? "text-on-primary/60" : "text-blue-400"}`}
-                  >
-                    {hourGridCount}명
-                  </span>
-                )}
-                {isWeekend && hourGridCount === 0 && (
-                  <span
-                    className={`text-[9px] leading-none ${isMarked ? "opacity-60" : "opacity-40"}`}
-                  >
-                    주말
-                  </span>
+                ) : (
+                  dateInfo.isWeekend && (
+                    <span className="text-[10px] leading-none opacity-60">
+                      주말
+                    </span>
+                  )
                 )}
               </button>
             );
@@ -123,13 +121,15 @@ function VoteCalendarMonth({
   );
 }
 
+const SWATCH = "size-3.5 rounded-[4px]";
+
 export default function VoteCalendar(props: VoteCalendarProps) {
-  const { dates, maxVoteCount, allWeekdayVotes, allHourGridVotes } = props;
+  const { dates } = props;
   const months = [...new Set(dates.map((info) => info.date.slice(0, 7)))];
   return (
-    <div className="bg-canvas rounded-[12px] border border-hairline p-5">
+    <div className="rounded-paper-card bg-paper-card p-4 md:p-5">
       {months.length === 0 && (
-        <p className="text-sm text-muted">선택할 날짜가 없어요.</p>
+        <p className="text-sm text-paper-soft">선택할 날짜가 없어요.</p>
       )}
       {months.map((month) => (
         <VoteCalendarMonth
@@ -141,28 +141,23 @@ export default function VoteCalendar(props: VoteCalendarProps) {
       ))}
 
       {/* 범례 */}
-      <div className="mt-4 pt-3 border-t border-hairline-soft flex items-center gap-4 flex-wrap">
-        <div className="flex items-center gap-1.5 text-xs text-muted">
-          <div className="w-3 h-3 rounded bg-primary" />
-          <span>내가 가능</span>
-        </div>
-        <div className="flex items-center gap-1.5 text-xs text-muted">
-          <div className="w-3 h-3 rounded ring-2 ring-hairline" />
-          <span>선택 중</span>
-        </div>
-        {maxVoteCount > 0 && (
-          <div className="flex items-center gap-1.5 text-xs text-muted">
-            <div className="w-3 h-3 rounded bg-emerald-50 ring-1 ring-emerald-200" />
-            <span>최다 득표</span>
-          </div>
-        )}
-        {(Object.keys(allWeekdayVotes).length > 0 ||
-          Object.keys(allHourGridVotes).length > 0) && (
-          <div className="flex items-center gap-1 text-xs text-muted">
-            <span className="text-[10px] font-bold">N명</span>
-            <span>= 셀 안 응답 인원</span>
-          </div>
-        )}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-paper-line pt-3 text-xs text-paper-soft">
+        <span className="flex items-center gap-1.5">
+          <i className={`${SWATCH} shadow-[inset_0_0_0_2.5px_var(--mc)]`} />
+          내가 가능
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className={`${SWATCH} bg-(--mc)`} />
+          선택 중
+        </span>
+        <span className="flex items-center gap-1.5">
+          적게
+          {([1, 2, 3, 4] as const).map((level) => (
+            <i key={level} className={`${SWATCH} ${LEVEL_CLASS[level]}`} />
+          ))}
+          많이
+        </span>
+        <span className="tabular-nums">칸 숫자 = 그날 고른 사람 수</span>
       </div>
     </div>
   );
