@@ -83,7 +83,9 @@ test("#194 관리에서 공지를 등록하고 수정하고 내린다", async ({
   await checkScreen("05-record-without-question");
 
   await page.goto("/vote");
-  await expect(page.getByRole("heading", { name: "일정 조율" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "12월 모임 날을 고르고 있어요" }),
+  ).toBeVisible();
   await expect(page.getByText(revisedNotice, { exact: true })).toHaveCount(0);
   await expect(publish).toHaveCount(0);
   await page.goto("/admin/announcements");

@@ -123,3 +123,16 @@ export function computeVoteTally(
 
   return items.sort((a, b) => b.count - a.count);
 }
+
+export type VoteLevel = 0 | 1 | 2 | 3 | 4;
+
+// 달력 칸 색의 단계(F23). 표가 없으면 0, 최다 득표(max)면 4, 그 사이는 득표 비율로 1~4에 나눈다
+export function voteLevel(count: number, max: number): VoteLevel {
+  if (count <= 0) return 0;
+  if (max <= 0 || count >= max) return 4;
+  const ratio = count / max;
+  if (ratio <= 0.25) return 1;
+  if (ratio <= 0.5) return 2;
+  if (ratio <= 0.75) return 3;
+  return 4;
+}

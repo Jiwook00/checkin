@@ -66,7 +66,9 @@ test("F13 날짜가 정해지기 전에는 11월을 열고, 12월 화면에서 �
 
   await banner.getByRole("link", { name: "투표하러 가기" }).click();
   await expect(page).toHaveURL("/vote");
-  await expect(page.getByRole("heading", { name: "일정 조율" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "12월 모임 날을 고르고 있어요" }),
+  ).toBeVisible();
 });
 
 test("F13 투표가 없으면 멤버에게는 아직 일정이 없어요가 보인다", async ({
