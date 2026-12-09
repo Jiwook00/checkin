@@ -24,7 +24,7 @@ interface RecordReaderProps {
 }
 
 const readerButton =
-  "inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 text-sm leading-[1.3] font-semibold whitespace-nowrap hover:border-paper-soft disabled:opacity-40";
+  "inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 font-paper-title text-sm leading-[1.3] font-semibold whitespace-nowrap hover:border-paper-soft disabled:opacity-40";
 
 function getNickname(article: Retrospective) {
   return article.checkin_members?.nickname ?? "알 수 없음";
