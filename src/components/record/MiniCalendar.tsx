@@ -35,7 +35,7 @@ function MonthButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-[30px] place-items-center rounded-paper-day hover:bg-black/5 disabled:opacity-30 disabled:hover:bg-transparent"
+      className="grid size-[30px] place-items-center rounded-paper-day hover:bg-paper-ink/5 disabled:opacity-30 disabled:hover:bg-transparent"
     >
       <svg
         viewBox="0 0 24 24"
@@ -81,7 +81,7 @@ export default function MiniCalendar({
                 "--current-month-color": `var(--color-month-${Number(currentMonth.slice(5))})`,
               } as CssVars
             }
-            className="group relative grid size-[30px] place-items-center rounded-paper-day text-(--current-month-color) hover:bg-black/5"
+            className="group relative grid size-[30px] place-items-center rounded-paper-day text-(--current-month-color) hover:bg-paper-ink/5"
           >
             <svg
               viewBox="0 0 24 24"
@@ -108,7 +108,7 @@ export default function MiniCalendar({
           type="button"
           aria-label="연도 보기"
           onClick={onYearOpen}
-          className="grid size-[30px] place-items-center rounded-paper-day hover:bg-black/5"
+          className="grid size-[30px] place-items-center rounded-paper-day hover:bg-paper-ink/5"
         >
           <svg
             viewBox="0 0 24 24"

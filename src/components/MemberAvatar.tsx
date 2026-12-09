@@ -21,8 +21,7 @@ export default function MemberAvatar({
   const [imgError, setImgError] = useState(false);
 
   const showImage = !!avatarUrl && !imgError && !colorOverride;
-  const colorClass =
-    colorOverride ?? `${memberColorClass(memberId)} text-white`;
+  const colorClass = colorOverride ?? memberColorClass(memberId);
   const fontSize =
     size <= 24 ? "text-[10px]" : size <= 36 ? "text-xs" : "text-sm";
 

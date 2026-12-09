@@ -517,7 +517,7 @@ export default function App() {
       {authState.error && (
         <p
           role="alert"
-          className="fixed inset-x-4 top-4 z-50 mx-auto w-fit rounded-[8px] bg-canvas px-4 py-3 text-sm text-error shadow-lg"
+          className="fixed inset-x-4 top-4 z-50 mx-auto w-fit rounded-[8px] bg-paper-card px-4 py-3 text-sm text-error shadow-lg"
         >
           {authState.error}
         </p>
@@ -543,7 +543,7 @@ export default function App() {
                 {articleLoadMessage}
               </p>
             ) : (
-              <p className="text-muted">불러오는 중...</p>
+              <p className="text-paper-soft">불러오는 중...</p>
             )
           }
         />
@@ -555,7 +555,10 @@ export default function App() {
                 일정을 불러오지 못했어요.
               </p>
             ) : activePoll === undefined ? (
-              <p role="status" className="py-20 text-center text-sm text-muted">
+              <p
+                role="status"
+                className="py-20 text-center text-sm text-paper-soft"
+              >
                 불러오는 중...
               </p>
             ) : (

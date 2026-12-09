@@ -38,6 +38,9 @@ jobs:
       - name: 시크릿 검사
         run: npm run check:secrets
 
+      - name: 디자인 토큰 검사
+        run: npm run check:tokens
+
       - name: 빌드
         run: npm run build
 
