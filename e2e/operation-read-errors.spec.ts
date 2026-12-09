@@ -216,12 +216,10 @@ test("#169 투표 저장 후 집계 조회 실패를 알려준다", async ({ pag
   });
   await login(page, "/vote", "서연");
   await page.getByRole("button", { name: /^9\s+\d+명$/ }).click();
+  await page.getByRole("button", { name: "21:00", exact: true }).click();
   const done = page.getByRole("button", { name: "완료", exact: true });
   if (await done.isVisible()) await done.click();
-  await page
-    .getByRole("button", { name: "저장하기", exact: true })
-    .filter({ visible: true })
-    .click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "응답은 저장했지만 득표 현황을 불러오지 못했어요.",
   );
