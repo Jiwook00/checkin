@@ -95,6 +95,11 @@ test("F9 같은 메뉴에서 기존 탭과 프로필을 열고 로그아웃한�
   await page.route("**/storage/v1/object/list/checkin-images", (route) =>
     route.fulfill({ json: [] }),
   );
+  // 메뉴 이동은 GitHub 릴리스 API의 호출 한도와 관계없이 검사한다.
+  await page.route(
+    "https://api.github.com/repos/Jiwook00/checkin/releases",
+    (route) => route.fulfill({ json: [] }),
+  );
   await page.goto("/");
   await page.getByRole("button", { name: "관리자", exact: true }).click();
   await expect(page.getByRole("heading", { name: currentMonth })).toBeVisible();
