@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { VotePoll } from "../src/types";
+import { mockReleases } from "./screen";
 
 const articleId = "00000000-0000-4000-b000-000000000003";
 
@@ -44,6 +45,7 @@ test("#169 OAuth 로그인 오류가 로그인 화면에 보인다", async ({ pa
 });
 
 test("#169 로그아웃 오류가 보이고 현재 화면에 남는다", async ({ page }) => {
+  await mockReleases(page);
   await page.route("**/auth/v1/logout?*", (route) => route.fulfill(failed));
   await login(page, "/updates");
   const mobileMenu = page.getByRole("button", { name: "메뉴 열기" });
