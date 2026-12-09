@@ -3,6 +3,8 @@ import { DEFAULT_AVATAR, getArticleAvatar } from "../lib/avatar";
 import type { AvatarConfig } from "../types";
 import EmotionBlob from "./EmotionBlob";
 import EmotionPicker from "./EmotionPicker";
+import PaperButton from "./paper/PaperButton";
+import PaperDialog from "./paper/PaperDialog";
 
 interface FaceFieldProps {
   // null이면 아직 얼굴을 고르지 않은 글이다
@@ -23,40 +25,23 @@ function FaceDialog({
   const [draft, setDraft] = useState(initial);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="이달의 얼굴 고르기"
-        className="w-full max-w-md rounded-[12px] bg-canvas p-6 shadow-xl"
-      >
-        <h2 className="mb-4 text-lg font-bold text-ink">
-          이번 달 나의 감정은?
-        </h2>
-        <div className="flex justify-center border-b border-hairline pb-4">
-          <EmotionBlob avatar={draft} size={72} />
-        </div>
-        <div className="max-h-[300px] overflow-y-auto">
-          <EmotionPicker value={draft} onChange={setDraft} />
-        </div>
-        <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 rounded-[8px] border border-hairline py-2.5 text-sm font-medium text-body transition-colors hover:border-muted"
-          >
-            취소
-          </button>
-          <button
-            type="button"
-            onClick={() => onDone(draft)}
-            className="flex-1 rounded-[8px] bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active"
-          >
-            완료
-          </button>
-        </div>
+    <PaperDialog open onClose={onCancel} title="이달의 얼굴 고르기">
+      <div className="flex flex-col items-center gap-2 border-b border-paper-line pb-4">
+        <EmotionBlob avatar={draft} size={72} />
+        <p className="text-[13px] text-paper-soft">이번 달 나의 감정은?</p>
       </div>
-    </div>
+      <div className="max-h-[300px] overflow-y-auto">
+        <EmotionPicker value={draft} onChange={setDraft} />
+      </div>
+      <div className="mt-4 flex gap-2">
+        <PaperButton variant="line" onClick={onCancel} className="flex-1">
+          취소
+        </PaperButton>
+        <PaperButton onClick={() => onDone(draft)} className="flex-1">
+          완료
+        </PaperButton>
+      </div>
+    </PaperDialog>
   );
 }
 
@@ -69,20 +54,20 @@ export default function FaceField({ value, onChange }: FaceFieldProps) {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-[8px] border border-hairline px-3 py-2 text-left transition-colors hover:border-muted"
+        className="flex w-full items-center gap-3 rounded-paper-field border border-paper-line bg-paper-card px-3.5 py-2.5 text-left transition-colors hover:border-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink"
       >
         <EmotionBlob avatar={getArticleAvatar(value)} size={40} />
         <span className="flex-1">
-          <span className="block text-sm font-medium text-body">
+          <span className="block font-paper-title text-sm font-semibold">
             이달의 얼굴
           </span>
           {!value && (
-            <span className="block text-xs text-muted">
+            <span className="block text-[13px] text-paper-soft">
               아직 고르지 않았어요
             </span>
           )}
         </span>
-        <span className="text-xs text-muted">
+        <span className="text-[13px] text-paper-soft">
           {value ? "바꾸기" : "고르기"}
         </span>
       </button>

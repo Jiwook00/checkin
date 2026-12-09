@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 import type { AvatarConfig, Retrospective } from "../types";
 import FaceField from "./FaceField";
+import PaperButton from "./paper/PaperButton";
+import PaperDialog from "./paper/PaperDialog";
+import PaperField from "./paper/PaperField";
+import PaperNotice from "./paper/PaperNotice";
 
 interface EditArticleModalProps {
   isOpen: boolean;
@@ -33,8 +37,6 @@ export default function EditArticleModal({
     }
   }, [article]);
 
-  if (!isOpen || !article) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -50,64 +52,42 @@ export default function EditArticleModal({
     }
   };
 
+  const handleClose = () => {
+    setError("");
+    onClose();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-[12px] bg-canvas p-6 shadow-xl">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-ink">회고 글 수정</h2>
-          <button
-            onClick={onClose}
-            className="text-muted transition-colors hover:text-body"
-          >
-            &times;
-          </button>
-        </div>
+    <PaperDialog
+      open={isOpen && article !== null}
+      onClose={handleClose}
+      title="회고 글 수정"
+    >
+      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+        <PaperField
+          label="제목"
+          type="text"
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <PaperField
+          label="회차"
+          type="text"
+          required
+          placeholder="2026-02"
+          value={session}
+          onChange={(e) => setSession(e.target.value)}
+        />
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-body">
-              제목 <span className="text-error">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-[8px] border border-hairline px-3 py-2 text-sm focus:border-ink focus:outline-none"
-            />
-          </div>
+        <FaceField value={avatar} onChange={setAvatar} />
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-body">
-              회차 <span className="text-error">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="2026-02"
-              value={session}
-              onChange={(e) => setSession(e.target.value)}
-              className="w-full rounded-[8px] border border-hairline px-3 py-2 text-sm focus:border-ink focus:outline-none"
-            />
-          </div>
+        {error && <PaperNotice tone="error" title={error} />}
 
-          <FaceField value={avatar} onChange={setAvatar} />
-
-          {error && (
-            <p className="rounded-[8px] bg-error/10 px-3 py-2 text-sm text-error">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-[8px] bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active disabled:cursor-not-allowed disabled:bg-primary-disabled"
-          >
-            {loading ? "저장 중..." : "저장"}
-          </button>
-        </form>
-      </div>
-    </div>
+        <PaperButton type="submit" disabled={loading} className="w-full">
+          {loading ? "저장 중..." : "저장"}
+        </PaperButton>
+      </form>
+    </PaperDialog>
   );
 }

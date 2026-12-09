@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AVATAR_LABELS, randomAvatar } from "../lib/avatar";
 import type { AvatarConfig } from "../types";
 import EmotionBlob from "./EmotionBlob";
+import PaperButton from "./paper/PaperButton";
 
 interface EmotionPickerProps {
   value: AvatarConfig;
@@ -37,7 +38,9 @@ function AxisOptions({
 
   return (
     <div>
-      <p className="mb-2 text-xs font-medium text-muted">{TITLES[axis]}</p>
+      <p className="mb-2 font-paper-title text-[13px] font-semibold text-paper-soft">
+        {TITLES[axis]}
+      </p>
       <div className="flex flex-wrap gap-2">
         {Object.entries(AVATAR_LABELS[axis]).map(([v, label]) => {
           const selected = current === v;
@@ -51,9 +54,9 @@ function AxisOptions({
               aria-label={label}
               aria-pressed={selected}
               onClick={select}
-              className={`h-7 w-7 rounded-full border-2 transition-all ${
+              className={`size-7 rounded-full border-2 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${
                 selected
-                  ? "border-ink scale-110"
+                  ? "scale-110 border-paper-ink"
                   : "border-transparent hover:scale-105"
               }`}
               style={{
@@ -68,10 +71,10 @@ function AxisOptions({
               aria-label={label}
               aria-pressed={selected}
               onClick={select}
-              className={`flex h-11 w-11 items-center justify-center rounded-[8px] border transition-all ${
+              className={`flex size-11 items-center justify-center rounded-paper-day border transition-colors focus-visible:outline-2 focus-visible:outline-paper-ink ${
                 selected
-                  ? "border-ink bg-surface-strong"
-                  : "border-hairline bg-surface-card hover:border-muted"
+                  ? "border-paper-ink bg-paper-context"
+                  : "border-paper-line bg-paper-card hover:border-paper-soft"
               }`}
             >
               <EmotionBlob avatar={{ ...value, [axis]: v }} size={34} />
@@ -89,29 +92,32 @@ export default function EmotionPicker({ value, onChange }: EmotionPickerProps) {
 
   return (
     <div>
-      <div className="sticky top-0 z-10 flex items-center gap-2 bg-canvas py-3">
-        <div className="flex flex-1 gap-1 rounded-[8px] bg-surface-strong p-1">
+      <div className="sticky top-0 z-10 flex items-center gap-2 bg-paper-card py-3">
+        <div className="flex flex-1 gap-1 rounded-paper-field bg-paper-context p-1">
           {TABS.map((t, i) => (
             <button
               key={t.label}
               type="button"
               aria-pressed={tab === i}
               onClick={() => setTab(i)}
-              className={`flex-1 rounded-[6px] py-1.5 text-xs font-medium transition-colors ${
-                tab === i ? "bg-canvas text-ink shadow-sm" : "text-muted"
+              className={`flex-1 rounded-paper-day py-1.5 font-paper-title text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-paper-ink ${
+                tab === i
+                  ? "bg-paper-card text-paper-ink shadow-sm"
+                  : "text-paper-soft hover:text-paper-ink"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <button
-          type="button"
+        <PaperButton
+          variant="line"
+          size="sm"
           onClick={() => onChange(randomAvatar())}
-          className="shrink-0 rounded-[8px] border border-hairline bg-surface-card px-2.5 py-2 text-xs text-body hover:border-muted"
+          className="shrink-0"
         >
           🎲 아무렇게나
-        </button>
+        </PaperButton>
       </div>
       <div className="space-y-4">
         {TABS[tab]?.axes.map((axis) => (

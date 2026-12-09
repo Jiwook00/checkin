@@ -447,8 +447,8 @@ export default function App() {
 
   if (authState.status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-50">
-        <p className="text-sm text-muted">로딩 중...</p>
+      <div className="flex min-h-dvh items-center justify-center bg-paper-bg">
+        <p className="text-sm text-paper-soft">로딩 중...</p>
       </div>
     );
   }

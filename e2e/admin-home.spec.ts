@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("button", { name: "다음 달" })).toBeVisible();
 });
 
-test("F30 관리 홈은 제목과 종이 카드 두 개이고 카드로 각 화면에 간다", async ({
+test("F31 관리 홈은 제목과 종이 카드 두 개이고 카드로 각 화면에 간다", async ({
   page,
   checkScreen,
 }) => {
@@ -38,7 +38,7 @@ test("F30 관리 홈은 제목과 종이 카드 두 개이고 카드로 각 화�
   await expect(page).toHaveURL("/admin");
 });
 
-test("F30 공지 화면은 입력한 글을 맥락 칸 공지 카드 모양으로 미리 보여 준다", async ({
+test("F31 공지 화면은 입력한 글을 맥락 칸 공지 카드 모양으로 미리 보여 준다", async ({
   page,
   checkScreen,
 }, info) => {

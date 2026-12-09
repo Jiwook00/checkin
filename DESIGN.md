@@ -61,6 +61,7 @@
 | `PaperSwitch` | `checked`·`onChange(next)`, 이름은 `label` 또는 보이는 글의 id를 `labelledBy`로             | `role="switch"`, 44×24. 켜짐 먹색, 꺼짐 `paper-line`                                                                     |
 | `PaperDialog` | `open`·`onClose`·`title`·`children`. Esc·바깥 누르기·닫기 버튼이 모두 `onClose`를 부른다    | 네이티브 `<dialog>`. 데스크톱은 가운데 카드(최대 448px, 반경 18px), 폰은 아래에서 올라오는 시트. 닫히면 연 버튼에 포커스 |
 | `PageHeader`  | `title`·`description`·`actions`                                                             | 제목 26px(폰 22px) 700, 설명 `paper-soft`. 버튼은 오른쪽, 좁으면 아래 줄                                                 |
+| `PaperNotice` | `tone`: `info`(기본)·`error`, `title`, 이유·다음 행동은 `children`                          | 안내 칸, 반경 12px. `info`는 `paper-context`(`status`), `error`는 빨간 선·제목(`alert`)                                  |
 | `EmptyState`  | `kind`: `loading`·`empty`·`error`, `title`·`description`·`action`                           | 카드 종이 칸 가운데 정렬. 로딩은 `role="status"`와 도는 원, 오류는 `role="alert"`와 빨간 제목                            |
 
 - 버튼은 한 화면에 `ink` 하나를 주 동작으로 두고 나머지는 `line`이다. 달 배너 위에서는 `onBanner`를 쓴다.
