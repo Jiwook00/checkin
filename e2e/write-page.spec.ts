@@ -1,4 +1,4 @@
-// F26 글 쓰기 화면 (docs/acceptance.md, #232)
+// F27 글 쓰기 화면 (docs/acceptance.md, #232)
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./screen";
@@ -21,12 +21,12 @@ const bodyStyle = (page: Page, selector: string) =>
       };
     });
 
-test("F26 직접 쓰기로 저장한 글이 기록의 그 모임 달 카드로 보이고, 쓰는 본문과 읽는 본문의 글꼴·크기·줄 간격이 같다", async ({
+test("F27 직접 쓰기로 저장한 글이 기록의 그 모임 달 카드로 보이고, 쓰는 본문과 읽는 본문의 글꼴·크기·줄 간격이 같다", async ({
   page,
   checkScreen,
 }) => {
   await page.clock.setFixedTime(new Date("2026-12-02T12:00:00+09:00"));
-  const title = `F26 글 쓰기 ${randomUUID().slice(0, 8)}`;
+  const title = `F27 글 쓰기 ${randomUUID().slice(0, 8)}`;
   let auth: Record<string, string> | undefined;
   let table = "";
   page.on("request", (request) => {
