@@ -221,6 +221,15 @@ export default function AddArticleModal({
               </p>
             )}
 
+            {apiResult?.imageSaveFailed && (
+              <p
+                role="alert"
+                className="mt-3 rounded-[8px] bg-error/10 px-3 py-2 text-sm text-error"
+              >
+                글은 등록했지만 이미지 변경을 저장하지 못했어요.
+              </p>
+            )}
+
             <div className="mt-4">
               {completed ? (
                 <button

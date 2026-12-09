@@ -307,6 +307,7 @@ export default function App() {
     }
 
     // 이미지 처리
+    let imageSaveFailed = false;
     const imageUrls: string[] = data.image_urls ?? [];
     if (imageUrls.length > 0) {
       let processed = 0;
@@ -336,12 +337,14 @@ export default function App() {
         }
       }
 
-      if (urlMap.size > 0) await saveUploadedImages(data.data, urlMap);
+      if (urlMap.size > 0) {
+        imageSaveFailed = !(await saveUploadedImages(data.data, urlMap));
+      }
     }
 
     // 목록 갱신
     await fetchArticles();
-    return { articleId: data.data.id, parseError: null };
+    return { articleId: data.data.id, parseError: null, imageSaveFailed };
   };
 
   // 감정 아바타 저장
@@ -380,6 +383,14 @@ export default function App() {
 
   // 글 삭제
   const handleDeleteArticle = async (id: string) => {
+    const { data, error } = await supabase
+      .from("checkin_retrospectives")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    if (error) throw new Error(error.message);
+    if (data.length === 0) throw new Error("삭제한 글이 없어요.");
+
     const article = articles.find((a) => a.id === id);
     if (article) {
       const storagePaths = extractStorageImagePaths(
@@ -391,11 +402,6 @@ export default function App() {
       }
     }
 
-    const { error } = await supabase
-      .from("checkin_retrospectives")
-      .delete()
-      .eq("id", id);
-    if (error) throw new Error(error.message);
     setArticles((prev) => prev.filter((a) => a.id !== id));
   };
 

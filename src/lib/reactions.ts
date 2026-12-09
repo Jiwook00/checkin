@@ -11,7 +11,7 @@ export async function fetchReactions(targetIds: string[]): Promise<Reaction[]> {
     .in("target_id", targetIds)
     .order("created_at", { ascending: true })
     .overrideTypes<Reaction[], { merge: false }>();
-  if (error || !data) return [];
+  if (error) throw new Error(error.message);
   return data;
 }
 
