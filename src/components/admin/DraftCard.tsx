@@ -1,7 +1,15 @@
-import { useMemo, useState, type ReactNode } from "react";
-import type { ReminderDraft, ReminderDraftStatus } from "../../types";
+import { useId, useMemo, useState, type ReactNode } from "react";
+import type {
+  AvatarConfig,
+  ReminderDraft,
+  ReminderDraftStatus,
+} from "../../types";
 import type { ReviewInput } from "../../lib/reminder-drafts";
 import { mailFileName, renderDraftHtml } from "../../lib/reminder-mail";
+import EmotionBlob from "../EmotionBlob";
+import PaperButton from "../paper/PaperButton";
+import PaperField from "../paper/PaperField";
+import Chip, { type ChipTone } from "./Chip";
 
 const STATUS_LABEL: Record<ReminderDraftStatus, string> = {
   draft: "검토 전",
@@ -10,11 +18,11 @@ const STATUS_LABEL: Record<ReminderDraftStatus, string> = {
   rejected: "반려",
 };
 
-const STATUS_STYLE: Record<ReminderDraftStatus, string> = {
-  draft: "bg-surface-card text-muted",
-  approved: "bg-success/10 text-success",
-  edited: "bg-brand-accent/10 text-brand-accent",
-  rejected: "bg-error/10 text-error",
+const STATUS_TONE: Record<ReminderDraftStatus, ChipTone> = {
+  draft: "neutral",
+  approved: "outline",
+  edited: "outline",
+  rejected: "error",
 };
 
 const RULE_LABEL: Record<string, string> = {
@@ -39,26 +47,22 @@ function failedRules(draft: ReminderDraft) {
 
 export function DraftStatusBadge({ draft }: { draft: ReminderDraft }) {
   return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[draft.status]}`}
-    >
-      {STATUS_LABEL[draft.status]}
-    </span>
+    <Chip tone={STATUS_TONE[draft.status]}>{STATUS_LABEL[draft.status]}</Chip>
   );
 }
 
 export function RuleFailBadge({ draft }: { draft: ReminderDraft }) {
   const failed = failedRules(draft).length;
   if (failed === 0) return null;
-  return (
-    <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
-      규칙 {failed}건 걸림
-    </span>
-  );
+  return <Chip tone="warn">규칙 {failed}건 걸림</Chip>;
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <p className="mb-1.5 text-xs font-medium text-muted">{children}</p>;
+  return (
+    <p className="mb-1.5 font-paper-title text-[13px] font-semibold text-paper-soft">
+      {children}
+    </p>
+  );
 }
 
 function MailPreview({ draft }: { draft: ReminderDraft }) {
@@ -77,25 +81,23 @@ function MailPreview({ draft }: { draft: ReminderDraft }) {
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between">
-        <p className="text-xs font-medium text-muted">
-          {draft.edited_mail ? "메일 (수정본)" : "메일"}
-        </p>
-        <button
-          type="button"
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <Label>{draft.edited_mail ? "메일 (수정본)" : "메일"}</Label>
+        <PaperButton
+          variant="line"
+          size="sm"
           onClick={() => void copy()}
           disabled={!text}
-          className="rounded-[8px] border border-hairline px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
         >
           {copied ? "복사됨" : "평문 복사"}
-        </button>
+        </PaperButton>
       </div>
       {text ? (
-        <pre className="whitespace-pre-wrap rounded-[8px] border border-hairline bg-canvas p-3 font-sans text-sm leading-relaxed text-ink">
+        <pre className="rounded-paper-field border border-paper-line bg-paper-white p-3.5 font-sans text-sm leading-relaxed break-words whitespace-pre-wrap text-paper-ink">
           {text}
         </pre>
       ) : (
-        <p className="rounded-[8px] bg-surface-card px-3 py-2 text-sm text-error">
+        <p className="rounded-paper-field bg-paper-context px-3.5 py-2.5 text-sm text-error">
           모델 응답을 읽지 못해 메일이 만들어지지 않았어요. 다시 생성해 주세요.
         </p>
       )}
@@ -113,7 +115,7 @@ function Materials({ draft }: { draft: ReminderDraft }) {
         {dropped > 0 && ` · 근거 검증 탈락 ${dropped}개`}
       </Label>
       {materials.length === 0 ? (
-        <p className="rounded-[8px] bg-surface-card px-3 py-2 text-sm text-muted">
+        <p className="rounded-paper-field bg-paper-context px-3.5 py-2.5 text-sm text-paper-soft">
           고른 재료 없음 — 콜백 없이 생성
         </p>
       ) : (
@@ -121,13 +123,13 @@ function Materials({ draft }: { draft: ReminderDraft }) {
           {materials.map((m, i) => (
             <li
               key={m.evidence}
-              className={`rounded-[8px] px-3 py-2 text-sm ${
+              className={`rounded-paper-field px-3.5 py-2.5 text-sm ${
                 picked === i + 1
-                  ? "border border-ink bg-canvas text-ink"
-                  : "bg-surface-card text-muted"
+                  ? "border border-paper-ink bg-paper-white text-paper-ink"
+                  : "bg-paper-context text-paper-soft"
               }`}
             >
-              <span className="mr-1.5 text-xs font-semibold uppercase text-muted-soft">
+              <span className="mr-1.5 text-xs font-semibold uppercase text-paper-soft">
                 {m.kind}
                 {picked === i + 1 && " · 고름"}
               </span>
@@ -147,20 +149,13 @@ function Rules({ draft }: { draft: ReminderDraft }) {
       <Label>규칙 채점</Label>
       <div className="flex flex-wrap gap-1.5">
         {entries.map(([key, s]) => (
-          <span
-            key={key}
-            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-              s.value >= 1
-                ? "bg-success/10 text-success"
-                : "bg-error/10 text-error"
-            }`}
-          >
+          <Chip key={key} tone={s.value >= 1 ? "neutral" : "error"}>
             {s.value >= 1 ? "✓" : "✕"} {RULE_LABEL[key] ?? key}
-          </span>
+          </Chip>
         ))}
       </div>
       {failedRules(draft).map(([key, s]) => (
-        <p key={key} className="mt-1.5 text-xs text-error">
+        <p key={key} className="mt-1.5 text-[13px] text-error">
           {RULE_LABEL[key] ?? key}: {s.reason}
         </p>
       ))}
@@ -170,7 +165,7 @@ function Rules({ draft }: { draft: ReminderDraft }) {
 
 function Meta({ draft }: { draft: ReminderDraft }) {
   return (
-    <p className="text-xs text-muted-soft">
+    <p className="text-xs text-paper-soft">
       {draft.model} · 프롬프트 {draft.prompt_sha256.slice(0, 8)} · 토큰{" "}
       {draft.tokens_in.toLocaleString()} / {draft.tokens_out.toLocaleString()} ·{" "}
       {(draft.latency_ms / 1000).toFixed(1)}초
@@ -214,25 +209,25 @@ function ReviewActions({
     // 지울 게 없는 '승인'만 발송 전에 되돌릴 수 있고, 수정·반려는 '다시 생성'으로 새 초안을 만든다
     const canRevert = draft.status === "approved" && !draft.sent_at;
     return (
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-paper-soft">
           {draft.review_note ? `사유: ${draft.review_note}` : "검토 완료"}
           {!canRevert && draft.status === "rejected" && (
-            <span className="block text-xs text-muted-soft">
+            <span className="block text-[13px]">
               기록을 남기려고 되돌리지 않아요. 다시 만들려면 “다시 생성”을
               눌러요.
             </span>
           )}
         </p>
         {canRevert && (
-          <button
-            type="button"
+          <PaperButton
+            variant="line"
+            size="sm"
             disabled={busy}
             onClick={() => void submit({ status: "draft" })}
-            className="shrink-0 rounded-[8px] border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
           >
             다시 검토
-          </button>
+          </PaperButton>
         )}
       </div>
     );
@@ -244,36 +239,33 @@ function ReviewActions({
       ? text.trim().length > 0 && text !== current
       : note.trim().length > 0;
     return (
-      <div className="space-y-2">
+      <div className="space-y-3">
         {isEdit ? (
-          <textarea
+          <PaperField
+            as="textarea"
+            label="메일 수정"
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={10}
-            className="w-full rounded-[8px] border border-hairline bg-canvas p-3 text-sm text-ink focus:border-ink focus:outline-none"
           />
         ) : null}
-        <input
+        <PaperField
+          label={isEdit ? "수정 메모" : "반려 사유"}
+          required={!isEdit}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder={
+          hint={
             isEdit
               ? "무엇을 왜 고쳤는지 (선택, 나중에 평가 데이터가 돼요)"
-              : "반려 사유 (필수, 나중에 평가 데이터가 돼요)"
+              : "필수예요. 나중에 평가 데이터가 돼요"
           }
-          className="w-full rounded-[8px] border border-hairline bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted-soft focus:border-ink focus:outline-none"
+          error={error}
         />
-        {error && <p className="text-xs text-error">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => setMode("idle")}
-            className="rounded-[8px] px-3 py-2 text-sm font-semibold text-muted hover:text-ink"
-          >
+        <div className="flex flex-wrap justify-end gap-2">
+          <PaperButton variant="line" onClick={() => setMode("idle")}>
             취소
-          </button>
-          <button
-            type="button"
+          </PaperButton>
+          <PaperButton
             disabled={!canSubmit || busy}
             onClick={() =>
               void submit(
@@ -282,10 +274,9 @@ function ReviewActions({
                   : { status: "rejected", note },
               )
             }
-            className="rounded-[8px] bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-active disabled:bg-primary-disabled disabled:text-muted-soft"
           >
             {isEdit ? "수정 승인" : "반려"}
-          </button>
+          </PaperButton>
         </div>
       </div>
     );
@@ -293,38 +284,28 @@ function ReviewActions({
 
   return (
     <div className="space-y-2">
-      {error && <p className="text-right text-xs text-error">{error}</p>}
-      <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={() => open("reject")}
-          className="rounded-[8px] border border-hairline px-3 py-2 text-sm font-semibold text-error hover:bg-surface-card"
-        >
+      {error && <p className="text-right text-[13px] text-error">{error}</p>}
+      <div className="flex flex-wrap justify-end gap-2">
+        <PaperButton variant="line" onClick={() => open("reject")}>
           반려
-        </button>
-        <button
-          type="button"
+        </PaperButton>
+        <PaperButton
+          variant="line"
           onClick={() => open("edit")}
           disabled={!current}
-          className="rounded-[8px] border border-hairline px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
         >
           수정
-        </button>
-        <button
-          type="button"
+        </PaperButton>
+        <PaperButton
           disabled={busy || !draft.mail}
           onClick={() => void submit({ status: "approved" })}
-          className="rounded-[8px] bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-active disabled:bg-primary-disabled disabled:text-muted-soft"
         >
           승인
-        </button>
+        </PaperButton>
       </div>
     </div>
   );
 }
-
-const EXPORT_BUTTON =
-  "rounded-[8px] border border-hairline px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft";
 
 // 렌더된 갈피 메일(HTML)을 내보낸다. 열기 → 전체 복사해 메일 앱에 붙이는 흐름이 기본이고,
 // HTML 복사는 클립보드에 text/html과 text/plain을 함께 넣는다
@@ -377,36 +358,38 @@ function HtmlExportActions({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium text-muted">HTML 메일</p>
-        <div className="flex gap-1.5">
-          <button
-            type="button"
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Label>HTML 메일</Label>
+        <div className="flex flex-wrap gap-1.5">
+          <PaperButton
+            variant="line"
+            size="sm"
             onClick={open}
             disabled={!rendered.ok}
-            className={EXPORT_BUTTON}
           >
             브라우저에서 열기
-          </button>
-          <button
-            type="button"
+          </PaperButton>
+          <PaperButton
+            variant="line"
+            size="sm"
             onClick={download}
             disabled={!rendered.ok}
-            className={EXPORT_BUTTON}
           >
             HTML 다운로드
-          </button>
-          <button
-            type="button"
+          </PaperButton>
+          <PaperButton
+            variant="line"
+            size="sm"
             onClick={() => void copyHtml()}
             disabled={!rendered.ok}
-            className={EXPORT_BUTTON}
           >
             {copied ? "복사됨" : "HTML 복사"}
-          </button>
+          </PaperButton>
         </div>
       </div>
-      {!rendered.ok && <p className="text-xs text-error">{rendered.reason}</p>}
+      {!rendered.ok && (
+        <p className="text-[13px] text-error">{rendered.reason}</p>
+      )}
     </div>
   );
 }
@@ -439,25 +422,21 @@ function SendActions({
 
   return (
     <div className="space-y-1.5">
-      {error && <p className="text-right text-xs text-error">{error}</p>}
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">
+      {error && <p className="text-right text-[13px] text-error">{error}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-paper-soft">
           {draft.sent_at
             ? `발송됨 · ${SENT_FORMAT.format(new Date(draft.sent_at))}`
             : "직접 보낸 뒤 눌러 기록해요"}
         </p>
-        <button
-          type="button"
+        <PaperButton
+          variant={draft.sent_at ? "line" : "ink"}
+          size={draft.sent_at ? "sm" : "md"}
           disabled={busy}
           onClick={() => void submit(!draft.sent_at)}
-          className={
-            draft.sent_at
-              ? "shrink-0 rounded-[8px] border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
-              : "shrink-0 rounded-[8px] bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-active disabled:bg-primary-disabled disabled:text-muted-soft"
-          }
         >
           {draft.sent_at ? "표시 취소" : "발송함으로 표시"}
-        </button>
+        </PaperButton>
       </div>
     </div>
   );
@@ -465,6 +444,8 @@ function SendActions({
 
 interface DraftCardProps {
   nickname: string;
+  // 이름 옆 얼굴(그 멤버의 가장 최근 글). 없으면 이름만 보인다
+  avatar?: AvatarConfig;
   draft?: ReminderDraft;
   // 이번 회차에 이미 쓴 멤버. 리마인더를 만들지 않는다
   written: boolean;
@@ -480,6 +461,7 @@ interface DraftCardProps {
 
 export default function DraftCard({
   nickname,
+  avatar,
   draft,
   written,
   generating,
@@ -487,50 +469,54 @@ export default function DraftCard({
   onReview,
   onSend,
 }: DraftCardProps) {
+  const titleId = useId();
   return (
-    <section className="rounded-[12px] border border-hairline bg-canvas p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h3 className="text-base font-semibold text-ink">{nickname}</h3>
+    <section
+      aria-labelledby={titleId}
+      className="rounded-paper-card bg-paper-card p-5 md:p-6"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {avatar && (
+            <EmotionBlob avatar={avatar} size={32} className="shrink-0" />
+          )}
+          <h3
+            id={titleId}
+            className="font-paper-title text-lg font-bold text-paper-ink"
+          >
+            {nickname}
+          </h3>
           {written ? (
-            <span className="rounded-full bg-surface-card px-2 py-0.5 text-xs font-medium text-muted-soft">
-              이미 씀
-            </span>
+            <Chip>이미 씀</Chip>
           ) : draft ? (
             <>
               <DraftStatusBadge draft={draft} />
-              {draft.sent_at && (
-                <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-on-primary">
-                  발송됨
-                </span>
-              )}
+              {draft.sent_at && <Chip tone="ink">발송됨</Chip>}
               <RuleFailBadge draft={draft} />
             </>
           ) : (
-            <span className="rounded-full border border-hairline px-2 py-0.5 text-xs font-medium text-muted">
-              생성 전
-            </span>
+            <Chip tone="outline">생성 전</Chip>
           )}
         </div>
         {/* 이미 보낸 멤버는 다시 만들지 않는다 (새 초안이 최신으로 보이면 발송 기록이 가려진다) */}
         {!written && !draft?.sent_at && (
-          <button
-            type="button"
+          <PaperButton
+            variant="line"
+            size="sm"
             disabled={generating}
             onClick={onGenerate}
-            className="shrink-0 rounded-[8px] border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-card disabled:text-muted-soft"
           >
             {generating ? "생성 중…" : draft ? "다시 생성" : "생성"}
-          </button>
+          </PaperButton>
         )}
       </div>
 
       {written ? (
-        <p className="rounded-[8px] bg-surface-card px-3 py-2.5 text-sm text-muted">
+        <p className="rounded-paper-field bg-paper-context px-3.5 py-2.5 text-sm text-paper-soft">
           이번 회차 회고를 이미 써서 리마인더를 만들지 않아요.
         </p>
       ) : !draft ? (
-        <p className="rounded-[8px] bg-surface-card px-3 py-2.5 text-sm text-muted">
+        <p className="rounded-paper-field bg-paper-context px-3.5 py-2.5 text-sm text-paper-soft">
           아직 초안이 없어요.
         </p>
       ) : (
@@ -539,7 +525,7 @@ export default function DraftCard({
           <Materials draft={draft} />
           <Rules draft={draft} />
           <Meta draft={draft} />
-          <div className="border-t border-hairline-soft pt-3">
+          <div className="border-t border-paper-line pt-4">
             <ReviewActions
               key={draft.id + draft.status}
               draft={draft}
@@ -547,7 +533,7 @@ export default function DraftCard({
             />
           </div>
           {(draft.status === "approved" || draft.status === "edited") && (
-            <div className="space-y-3 border-t border-hairline-soft pt-3">
+            <div className="space-y-3 border-t border-paper-line pt-4">
               <HtmlExportActions draft={draft} nickname={nickname} />
               <SendActions
                 draft={draft}
