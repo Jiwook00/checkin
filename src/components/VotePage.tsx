@@ -511,6 +511,22 @@ export default function VotePage({
       (!poll.confirmed_time || item.time === confirmedTime),
   );
 
+  // 투표한 사람마다 가장 최근 글의 얼굴. 배너와 현황 창이 함께 쓴다
+  const faceByMember = Object.fromEntries(
+    voteFaces(
+      [...responses.map((r) => r.member_id), ...Object.keys(memberNicknames)],
+      articles,
+    ).map((face) => [face.memberId, face.avatar]),
+  );
+  const confirmed = poll.status === "confirmed";
+  // 확정된 뒤에는 확정한 시간을 고른 사람이 배너에 선다
+  const bannerVoterIds = confirmed
+    ? (confirmedTallyItem?.voters.map((v) => v.memberId) ?? [])
+    : responses.map((r) => r.member_id);
+  const confirmedDateInfo = confirmed
+    ? voteDateInfo(poll.confirmed_date)
+    : null;
+
   const deadline = voteDateInfo(poll.vote_deadline);
   const deadlineLabel = deadline
     ? `${deadline.month}월 ${deadline.day}일(${deadline.dayName})`
@@ -552,27 +568,32 @@ export default function VotePage({
         month={month}
         status={poll.status}
         deadline={deadlineLabel}
-        responded={respondedCount}
+        confirmed={
+          confirmed
+            ? {
+                date: confirmedDateInfo
+                  ? `${confirmedDateInfo.month}월 ${confirmedDateInfo.day}일 (${confirmedDateInfo.dayName})`
+                  : null,
+                time:
+                  confirmedTime ??
+                  confirmedTallyItem?.time ??
+                  clockTime(poll.time_weekday) ??
+                  clockTime(poll.time_start),
+              }
+            : undefined
+        }
+        responded={confirmed ? bannerVoterIds.length : respondedCount}
         total={totalMembers}
-        faces={voteFaces(
-          responses.map((r) => r.member_id),
-          articles,
-        ).map((face) => ({
+        faces={voteFaces(bannerVoterIds, articles).map((face) => ({
           ...face,
           nickname: memberNicknames[face.memberId]?.nickname ?? "알 수 없음",
         }))}
-        onTally={
-          poll.status === "open" && closePhase === null
-            ? () => setClosePhase("tally")
-            : undefined
-        }
+        onTally={() => setClosePhase("tally")}
         onEdit={
-          poll.status === "open" && closePhase === null
-            ? () => setEditModalOpen(true)
-            : undefined
+          poll.status === "open" ? () => setEditModalOpen(true) : undefined
         }
         onDelete={
-          isAdmin && poll.status === "open" && closePhase === null
+          isAdmin && poll.status === "open"
             ? () => setDeleteConfirmOpen(true)
             : undefined
         }
@@ -584,6 +605,7 @@ export default function VotePage({
             poll={poll}
             confirmedTallyItem={confirmedTallyItem ?? undefined}
             memberNicknames={memberNicknames}
+            faces={faceByMember}
             isAdmin={isAdmin}
             onCreateNext={() => setCreateStep("preset")}
             onEdit={() => setEditModalOpen(true)}
@@ -619,21 +641,21 @@ export default function VotePage({
       </div>
 
       {/* 득표 현황 팝업 + 날짜 확정 모달 */}
-      {closePhase && (
-        <TallyPopup
-          closePhase={closePhase}
-          onSetClosePhase={setClosePhase}
-          voteTally={voteTally}
-          totalMembers={totalMembers}
-          respondedCount={respondedCount}
-          cannotAttendCount={cannotAttendCount}
-          monthKO={monthKO}
-          confirmedDate={confirmedDate}
-          onSelectConfirmedDate={setConfirmedDate}
-          confirming={confirming}
-          onConfirm={() => void handleConfirm()}
-        />
-      )}
+      <TallyPopup
+        closePhase={closePhase}
+        onSetClosePhase={setClosePhase}
+        voteTally={voteTally}
+        totalMembers={totalMembers}
+        respondedCount={respondedCount}
+        cannotAttendCount={cannotAttendCount}
+        monthKO={monthKO}
+        faces={faceByMember}
+        readOnly={poll.status === "confirmed"}
+        confirmedDate={confirmedDate}
+        onSelectConfirmedDate={setConfirmedDate}
+        confirming={confirming}
+        onConfirm={() => void handleConfirm()}
+      />
 
       {/* 수정 모달 */}
       {editModalOpen && (

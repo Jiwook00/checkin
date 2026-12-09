@@ -1,107 +1,91 @@
-import type { TallyItem, VotePoll } from "../../types";
+import type { AvatarConfig, TallyItem, VotePoll } from "../../types";
 import type { MemberInfo } from "../../lib/vote";
-import { clockTime } from "../../lib/calendar-date";
-import { voteDateInfo } from "../../lib/vote-dates";
-import MemberAvatar from "../MemberAvatar";
+import { getArticleAvatar } from "../../lib/avatar";
+import EmotionBlob from "../EmotionBlob";
+import PaperButton from "../paper/PaperButton";
 import DiscordEventStatus from "./DiscordEventStatus";
 
 interface VoteResultProps {
   poll: VotePoll;
   confirmedTallyItem: TallyItem | undefined;
   memberNicknames: Record<string, MemberInfo>;
+  // 얼굴이 없는 사람은 기본 얼굴이다
+  faces?: Record<string, AvatarConfig>;
   isAdmin: boolean;
   onCreateNext: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
+// 확정 일시와 올 수 있는 사람은 배너가 보이고, 이 카드는 누가 오는지 이름과 뒤처리 버튼을 둔다
 export default function VoteResult({
   poll,
   confirmedTallyItem,
   memberNicknames,
+  faces = {},
   isAdmin,
   onCreateNext,
   onEdit,
   onDelete,
 }: VoteResultProps) {
-  const date = voteDateInfo(poll.confirmed_date);
-  const time =
-    clockTime(poll.confirmed_time) ??
-    confirmedTallyItem?.time ??
-    clockTime(poll.time_weekday) ??
-    clockTime(poll.time_start);
   return (
-    <div className="text-center">
-      <div className="bg-canvas rounded-[12px] border border-emerald-200 p-8 max-w-sm md:max-w-md mx-auto">
-        <div className="text-4xl mb-4">📆</div>
-        <p className="text-xs font-semibold text-emerald-600 uppercase tracking-widest mb-2">
-          일정 확정
-        </p>
-        <p className="text-2xl font-black text-ink mb-1">
-          {date
-            ? `${date.month}월 ${date.day}일 (${date.dayName})`
-            : "날짜 미정"}
-        </p>
-        {date && time && (
-          <p className="text-lg font-bold text-body mb-4">{time} 시작</p>
-        )}
-        {confirmedTallyItem && (
-          <>
-            <p className="text-sm text-muted mb-3">
-              {confirmedTallyItem.count}명이 참여 가능한 날짜예요
-            </p>
-            <div className="flex justify-center gap-2 flex-wrap">
-              {Object.entries(memberNicknames)
-                .sort(([a], [b]) => a.localeCompare(b))
-                .map(([id, info]) => {
-                  const attending = confirmedTallyItem.voters.some(
-                    (v) => v.memberId === id,
-                  );
-                  return (
-                    <MemberAvatar
-                      key={id}
-                      memberId={id}
-                      name={info.nickname}
-                      avatarUrl={info.avatarUrl}
-                      size={36}
-                      ringClass="ring-1"
-                      colorOverride={
-                        attending
-                          ? undefined
-                          : "bg-surface-card text-muted-soft ring-hairline"
-                      }
+    <section className="mx-auto max-w-xl rounded-paper-card bg-paper-card p-5 shadow-[0_1px_0_rgb(0_0_0/0.06)] md:p-6">
+      <p className="text-[13px] font-semibold text-paper-soft">일정 확정</p>
+      {confirmedTallyItem && (
+        <>
+          <p className="mt-1 font-paper-title text-lg font-bold text-paper-ink">
+            {confirmedTallyItem.count}명이 참여 가능한 날짜예요
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {Object.entries(memberNicknames)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([id, info]) => {
+                const attending = confirmedTallyItem.voters.some(
+                  (v) => v.memberId === id,
+                );
+                return (
+                  <li
+                    key={id}
+                    data-attending={attending}
+                    className={`flex items-center gap-1.5 rounded-paper-pill py-1 pr-3 pl-1 text-sm font-medium ${
+                      attending
+                        ? "bg-paper-context text-paper-ink"
+                        : "text-paper-faint ring-1 ring-paper-line ring-inset"
+                    }`}
+                  >
+                    <EmotionBlob
+                      avatar={faces[id] ?? getArticleAvatar(null)}
+                      size={28}
+                      outline
+                      className={`block size-7 ${attending ? "" : "opacity-40"}`}
                     />
-                  );
-                })}
-            </div>
-          </>
-        )}
-        <div className="flex flex-col gap-2 mt-6">
-          <button
-            onClick={onCreateNext}
-            className="w-full bg-primary text-on-primary rounded-[8px] py-2.5 text-sm font-semibold hover:bg-primary-active transition-colors"
-          >
-            + 다음 회차 일정 만들기
-          </button>
-          <div className="flex gap-2">
-            <button
-              onClick={onEdit}
-              className="flex-1 border border-hairline text-body rounded-[8px] py-2 text-xs font-medium hover:border-muted hover:text-ink transition-colors"
+                    {info.nickname}
+                  </li>
+                );
+              })}
+          </ul>
+        </>
+      )}
+      <div className="mt-6 flex flex-col gap-2">
+        <PaperButton onClick={onCreateNext}>
+          + 다음 회차 일정 만들기
+        </PaperButton>
+        <div className="flex gap-2">
+          <PaperButton variant="line" className="flex-1" onClick={onEdit}>
+            일정 수정
+          </PaperButton>
+          {isAdmin && (
+            <PaperButton
+              variant="line"
+              className="flex-1 text-error"
+              onClick={onDelete}
             >
-              일정 수정
-            </button>
-            {isAdmin && (
-              <button
-                onClick={onDelete}
-                className="flex-1 border border-hairline text-muted rounded-[8px] py-2 text-xs font-medium hover:border-red-200 hover:text-red-500 transition-colors"
-              >
-                일정 삭제
-              </button>
-            )}
-          </div>
+              일정 삭제
+            </PaperButton>
+          )}
         </div>
-        {isAdmin && <DiscordEventStatus pollId={poll.id} />}
       </div>
-    </div>
+      {isAdmin && <DiscordEventStatus pollId={poll.id} />}
+    </section>
   );
 }
