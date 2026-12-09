@@ -289,21 +289,11 @@ export default function VotePage({
   }, [dates, memberId, poll]);
 
   if (loading) {
-    return (
-      <div className="py-20 text-center">
-        <p className="text-paper-soft">불러오는 중...</p>
-      </div>
-    );
+    return <EmptyState kind="loading" title="불러오는 중이에요" />;
   }
 
   if (loadError) {
-    return (
-      <div className="py-20 text-center">
-        <p role="alert" className="text-sm text-error">
-          {loadError}
-        </p>
-      </div>
-    );
+    return <EmptyState kind="error" title={loadError} />;
   }
 
   const handleCreatePoll = async (data: PollFormData) => {
