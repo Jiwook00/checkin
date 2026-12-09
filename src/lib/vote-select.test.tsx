@@ -1,4 +1,4 @@
-// F24 일정 날짜 선택·저장·폰 바텀시트 (docs/acceptance.md, #226)
+// F26 일정 날짜 선택·저장·폰 바텀시트 (docs/acceptance.md, #226)
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import VoteDayPicker from "../components/vote/VoteDayPicker";
@@ -28,12 +28,12 @@ const JAN: DateInfo = {
 };
 
 describe("고른 시간 요약", () => {
-  it("F24 시간은 두 자리 시:00으로 적는다", () => {
+  it("F26 시간은 두 자리 시:00으로 적는다", () => {
     expect(hourLabel(9)).toBe("09:00");
     expect(hourLabel(16)).toBe("16:00");
   });
 
-  it("F24 평일은 고정 시간, 주말은 고른 시간을 날짜 순서대로 적는다", () => {
+  it("F26 평일은 고정 시간, 주말은 고른 시간을 날짜 순서대로 적는다", () => {
     const lines = voteSelectionSummary({
       dates: [WED, SAT],
       selectedDates: new Set([SAT.date, WED.date]),
@@ -45,7 +45,7 @@ describe("고른 시간 요약", () => {
     expect(lines.slots).toBe(3);
   });
 
-  it("F24 후보가 두 달에 걸치면 월을 붙이고, 고르지 않은 날은 적지 않는다", () => {
+  it("F26 후보가 두 달에 걸치면 월을 붙이고, 고르지 않은 날은 적지 않는다", () => {
     const lines = voteSelectionSummary({
       dates: [WED, JAN],
       selectedDates: new Set([JAN.date]),
@@ -57,7 +57,7 @@ describe("고른 시간 요약", () => {
     expect(lines.slots).toBe(1);
   });
 
-  it("F24 시간을 고르지 않은 주말은 시간 미선택으로 센다", () => {
+  it("F26 시간을 고르지 않은 주말은 시간 미선택으로 센다", () => {
     const lines = voteSelectionSummary({
       dates: [SAT],
       selectedDates: new Set([SAT.date]),
@@ -89,7 +89,7 @@ function picker(props: Partial<Parameters<typeof VoteDayPicker>[0]> = {}) {
 }
 
 describe("고른 날 시간 칩", () => {
-  it("F24 날짜 제목과 시간 칩이 보이고 고른 칩만 눌린 상태다", () => {
+  it("F26 날짜 제목과 시간 칩이 보이고 고른 칩만 눌린 상태다", () => {
     const html = picker();
     expect(html).toContain("12월 12일 토요일");
     for (const time of ["14:00", "16:00", "19:00", "21:00"]) {
@@ -99,18 +99,18 @@ describe("고른 날 시간 칩", () => {
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(2);
   });
 
-  it("F24 칩은 달 색(--mc)과 그 글자색(--on)을 쓰고 하드코딩 색이 없다", () => {
+  it("F26 칩은 달 색(--mc)과 그 글자색(--on)을 쓰고 하드코딩 색이 없다", () => {
     const html = picker();
     expect(html).toContain("bg-(--mc)");
     expect(html).toContain("text-(--on)");
     expect(html).not.toMatch(/#[0-9a-f]{3,8}\b|bg-primary|text-white/i);
   });
 
-  it("F24 다른 멤버가 그 시간을 고른 수를 알려준다", () => {
+  it("F26 다른 멤버가 그 시간을 고른 수를 알려준다", () => {
     expect(picker()).toContain("16:00 2명");
   });
 
-  it("F24 평일은 고정 시간 칩 하나이고 누르면 날짜를 고른다", () => {
+  it("F26 평일은 고정 시간 칩 하나이고 누르면 날짜를 고른다", () => {
     const html = picker({
       info: WED,
       selected: false,

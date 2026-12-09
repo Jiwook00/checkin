@@ -1,6 +1,6 @@
 import { expect, test } from "./screen";
 
-test("F24 후보 날을 눌러 시간을 고르고 저장하면 새로고침해도 남고, 못 가요로 저장하면 사라진다", async ({
+test("F26 후보 날을 눌러 시간을 고르고 저장하면 새로고침해도 남고, 못 가요로 저장하면 사라진다", async ({
   page,
   checkScreen,
 }, info) => {

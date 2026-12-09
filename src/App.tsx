@@ -114,6 +114,7 @@ export default function App() {
   const legacyArticle = useMatch("/articles/:id");
   const isWriting = useMatch("/write/:id?") !== null;
   const isRecordList = isRecord && !recordRoute.id;
+  const isProfile = pathname === "/profile";
   const [articles, setArticles] = useState<Retrospective[]>([]);
   const [articleRefresh, setArticleRefresh] = useState<
     Record<string, ArticleRefreshStatus | undefined>
@@ -210,8 +211,8 @@ export default function App() {
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
-    if (memberId && isRecordList) void fetchEngagement();
-  }, [pathname, isRecordList, memberId]);
+    if (memberId && (isRecordList || isProfile)) void fetchEngagement();
+  }, [pathname, isRecordList, isProfile, memberId]);
 
   const handleSaveAnnouncement = async (content: string, id?: string) => {
     if (!memberId) throw new Error("로그인이 필요해요.");
@@ -496,7 +497,7 @@ export default function App() {
   const articleLoadMessage = "글 목록을 불러오지 못했어요.";
   const warnings = [
     isRecord && announcement === "error" && "공지를 불러오지 못했어요.",
-    isRecordList &&
+    (isRecordList || isProfile) &&
       engagementError &&
       "글의 반응과 댓글 수를 불러오지 못했어요.",
     (isRecord || isWriting || isReminders) &&
@@ -630,10 +631,16 @@ export default function App() {
           element={
             <ProfilePage
               member={authState.member}
+              articles={articles}
+              engagement={engagement}
+              engagementError={engagementError}
+              loading={loading}
+              articlesError={articlesError}
               onAvatarUpdate={(url) => updateMember({ avatar_url: url })}
               onNotifyCommentDmChange={(preference, value) =>
                 updateMember({ [preference]: value })
               }
+              onLogout={() => void signOut()}
             />
           }
         />
