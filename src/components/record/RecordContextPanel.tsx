@@ -7,6 +7,7 @@ import {
 } from "../../lib/record";
 import type { ConfirmedPoll } from "../../lib/vote";
 import type { Announcement } from "../../types";
+import AnnouncementCard from "./AnnouncementCard";
 import MiniCalendar from "./MiniCalendar";
 import QuestionBubble from "./QuestionBubble";
 
@@ -113,22 +114,10 @@ export default function RecordContextPanel({
       </div>
       {question && <QuestionBubble question={question} />}
       {announcement && (
-        <section
-          aria-label="공지"
-          className="rounded-paper-card border border-paper-line bg-paper-card px-4 py-3.5"
-        >
-          <h2 className="mb-1.5 font-paper-title text-[15px] font-bold">
-            공지
-          </h2>
-          <p className="whitespace-pre-wrap wrap-anywhere text-[15px] leading-relaxed">
-            {announcement.content}
-          </p>
-          {announcement.checkin_members && (
-            <p className="mt-2 wrap-anywhere text-xs text-paper-soft">
-              {announcement.checkin_members.nickname}
-            </p>
-          )}
-        </section>
+        <AnnouncementCard
+          content={announcement.content}
+          author={announcement.checkin_members?.nickname}
+        />
       )}
     </aside>
   );
