@@ -26,7 +26,7 @@ export default function IconRail({
       <Link
         to="/"
         aria-label="Checkin 처음으로"
-        className="grid size-[42px] place-items-center rounded-paper-menu bg-paper-ink pt-[3px] font-paper-title text-2xl leading-none text-paper-white"
+        className="grid size-[42px] place-items-center rounded-paper-menu bg-paper-ink pt-[3px] font-paper-display text-2xl leading-none text-paper-white"
       >
         C
       </Link>
@@ -45,7 +45,9 @@ export default function IconRail({
               >
                 {icon}
               </svg>
-              <span className="font-paper-title text-[11px]">{label}</span>
+              <span className="font-paper-title text-[11px] leading-[1.3] font-medium">
+                {label}
+              </span>
             </Link>
           </li>
         ))}

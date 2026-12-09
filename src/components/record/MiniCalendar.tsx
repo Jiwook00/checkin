@@ -65,9 +65,11 @@ export default function MiniCalendar({
   return (
     <div>
       <div className="flex items-center gap-0.5">
-        <b className="flex-1 font-paper-title text-[19px] font-normal">
+        <b className="flex-1 font-paper-title text-[19px] font-bold whitespace-nowrap">
           {Number(month.slice(5))}월{" "}
-          <span className="text-paper-faint">{month.slice(0, 4)}</span>
+          <span className="text-[13px] font-medium text-paper-faint">
+            {month.slice(0, 4)}
+          </span>
         </b>
         {month !== currentMonth && (
           <button
@@ -96,7 +98,7 @@ export default function MiniCalendar({
             </svg>
             <span
               role="tooltip"
-              className="pointer-events-none invisible absolute top-full left-1/2 z-10 -translate-x-1/2 rounded-paper-day bg-paper-ink px-2.5 py-1 font-paper-title text-xs whitespace-nowrap text-paper-white before:absolute before:bottom-full before:left-1/2 before:-translate-x-1/2 before:border-4 before:border-t-0 before:border-transparent before:border-b-paper-ink group-focus-visible:visible group-hover:visible"
+              className="pointer-events-none invisible absolute top-full left-1/2 z-10 -translate-x-1/2 rounded-paper-day bg-paper-ink px-2.5 py-1 font-paper-title text-xs font-medium whitespace-nowrap text-paper-white before:absolute before:bottom-full before:left-1/2 before:-translate-x-1/2 before:border-4 before:border-t-0 before:border-transparent before:border-b-paper-ink group-focus-visible:visible group-hover:visible"
             >
               이번 달로
             </span>
@@ -135,7 +137,7 @@ export default function MiniCalendar({
       <div
         role="grid"
         aria-label={`${month} 달력`}
-        className="mt-1.5 grid grid-cols-7 gap-y-0.5 text-center font-paper-title text-sm leading-[26px]"
+        className="mt-1.5 grid grid-cols-7 gap-y-0.5 text-center text-sm leading-[26px] font-medium tabular-nums"
       >
         {WEEKDAYS.map((weekday) => (
           <span key={weekday} className="text-[13px] text-paper-faint">
@@ -162,7 +164,7 @@ export default function MiniCalendar({
                   onMouseLeave={() => onMeetingHover(false)}
                   onFocus={() => onMeetingHover(true)}
                   onBlur={() => onMeetingHover(false)}
-                  className={`${style} cursor-pointer font-normal ${
+                  className={`${style} cursor-pointer ${
                     meetingFilled
                       ? "bg-(--mc) text-(--on)"
                       : "text-(--mc) shadow-[inset_0_0_0_2px_var(--mc)]"
@@ -171,7 +173,7 @@ export default function MiniCalendar({
                   {day}
                 </button>
               ) : (
-                <b className={`${style} font-normal`}>{day}</b>
+                <b className={`${style} font-medium`}>{day}</b>
               )}
             </span>
           );

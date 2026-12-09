@@ -56,7 +56,7 @@ export default function ReactionBar({
           }`}
         >
           <span>{g.emoji}</span>
-          <span className="tabular-nums">{g.count}</span>
+          <span className="font-medium tabular-nums">{g.count}</span>
         </button>
       ))}
 
