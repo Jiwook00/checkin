@@ -66,6 +66,8 @@
 - 버튼은 한 화면에 `ink` 하나를 주 동작으로 두고 나머지는 `line`이다. 달 배너 위에서는 `onBanner`를 쓴다.
 - 기록 밖 화면의 본문 폭은 `max-w-4xl`이다(`Layout`). 사진첩의 사진 벽은 본문 폭을 모두 쓴다.
 - 사진첩 라이트박스는 `PaperDialog`의 `fullscreen`으로 열고, 먹색 전체 화면 위의 조작 버튼은 `onBanner`를 쓴다.
+- 회고 본문의 글꼴·크기·줄 간격은 `paperReadingClass`(`src/components/paper/reading.ts`) 한 곳에 있다. 읽기 화면과 글 쓰기 에디터가 같은 클래스를 써서 글이 쓰는 모양 그대로 읽힌다. 에디터 전용 규칙(할 일 목록·빈 문단 안내)만 `.tiptap`(`index.css`)에 둔다.
+- 글 쓰기 화면은 `paper-card` 종이 패널 안에 머리말("M월 모임에 올리는 N월 회고", 모임 달 색 점), 회차 `PaperField`, 공통 질문 `QuestionBubble`, 위에 붙는 알약 툴바를 둔다.
 - 오류 빨강은 아직 기본 토큰 `--color-error`를 쓴다.
 
 ## 화면에 적용할 때
