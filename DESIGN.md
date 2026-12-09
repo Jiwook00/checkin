@@ -64,7 +64,8 @@
 | `EmptyState`  | `kind`: `loading`·`empty`·`error`, `title`·`description`·`action`                           | 카드 종이 칸 가운데 정렬. 로딩은 `role="status"`와 도는 원, 오류는 `role="alert"`와 빨간 제목                            |
 
 - 버튼은 한 화면에 `ink` 하나를 주 동작으로 두고 나머지는 `line`이다. 달 배너 위에서는 `onBanner`를 쓴다.
-- 기록 밖 화면의 본문 폭은 `max-w-4xl`이다(`Layout`).
+- 기록 밖 화면의 본문 폭은 `max-w-4xl`이다(`Layout`). 사진첩의 사진 벽은 본문 폭을 모두 쓴다.
+- 사진첩 라이트박스는 `PaperDialog`의 `fullscreen`으로 열고, 먹색 전체 화면 위의 조작 버튼은 `onBanner`를 쓴다.
 - 오류 빨강은 아직 기본 토큰 `--color-error`를 쓴다.
 
 ## 화면에 적용할 때
