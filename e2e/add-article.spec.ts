@@ -1,4 +1,4 @@
-// F29 글 추가 모달: 링크로 등록 (docs/acceptance.md, #233)
+// F30 글 추가 모달: 링크로 등록 (docs/acceptance.md, #233)
 import type { Page, Route } from "@playwright/test";
 import { expect, goToDecember, test } from "./screen";
 
@@ -63,11 +63,11 @@ async function storeLink(page: Page, route: Route, title: string) {
   };
 }
 
-test("F29 링크로 등록하면 기다리는 동안 얼굴을 꾸미고, 등록 뒤 카드가 생긴다", async ({
+test("F30 링크로 등록하면 기다리는 동안 얼굴을 꾸미고, 등록 뒤 카드가 생긴다", async ({
   page,
   checkScreen,
 }) => {
-  const title = "F29 링크 등록";
+  const title = "F30 링크 등록";
   let release: () => void = () => {};
   const gate = new Promise<void>((resolve) => (release = resolve));
   let removeStored: (() => Promise<unknown>) | undefined;
@@ -167,11 +167,11 @@ test("F29 링크로 등록하면 기다리는 동안 얼굴을 꾸미고, 등록
   }
 });
 
-test("F29 파싱이 실패해 링크만 저장되면 종이 안내로 이유를 알려 준다", async ({
+test("F30 파싱이 실패해 링크만 저장되면 종이 안내로 이유를 알려 준다", async ({
   page,
   checkScreen,
 }) => {
-  const title = "F29 링크만 저장";
+  const title = "F30 링크만 저장";
   let removeStored: (() => Promise<unknown>) | undefined;
   await page.route(ENDPOINT, async (route) => {
     const stored = await storeLink(page, route, title);

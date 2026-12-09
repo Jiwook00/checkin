@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import EmptyState from "./paper/EmptyState";
+import PageHeader from "./paper/PageHeader";
 
 interface GithubRelease {
   id: number;
@@ -29,48 +31,46 @@ export default function UpdatesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="py-20 text-center">
-        <p className="text-muted">불러오는 중...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="py-20 text-center">
-        <p className="text-muted">업데이트 정보를 불러오지 못했습니다.</p>
-      </div>
-    );
-  }
-
   return (
-    <div>
-      <h1 className="text-xl font-bold text-ink mb-8">업데이트</h1>
-      <div className="space-y-12">
-        {releases.map((release) => (
-          <div key={release.id}>
-            <div className="flex items-baseline gap-3 mb-4">
-              <h2 className="text-base font-semibold text-ink">
-                {release.name}
-              </h2>
-              <span className="text-xs text-muted">
-                {new Date(release.published_at).toLocaleDateString("ko-KR", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </span>
-            </div>
-            <div className="prose prose-sm prose-stone max-w-none">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {release.body}
-              </ReactMarkdown>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <section className="px-4 pt-4 pb-8 md:px-7 md:pt-6">
+      <PageHeader title="업데이트" />
+      {loading ? (
+        <EmptyState kind="loading" title="불러오는 중..." />
+      ) : error ? (
+        <EmptyState kind="error" title="업데이트 정보를 불러오지 못했습니다." />
+      ) : releases.length === 0 ? (
+        <EmptyState kind="empty" title="아직 올라온 업데이트가 없어요." />
+      ) : (
+        <div className="space-y-4">
+          {releases.map((release) => (
+            <article
+              key={release.id}
+              className="rounded-paper-card bg-paper-card p-5 md:p-6"
+            >
+              <header className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 className="font-paper-title text-lg font-bold text-paper-ink">
+                  {release.name || release.tag_name}
+                </h2>
+                <time
+                  dateTime={release.published_at}
+                  className="text-[13px] text-paper-soft"
+                >
+                  {new Date(release.published_at).toLocaleDateString("ko-KR", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </time>
+              </header>
+              <div className="prose prose-sm max-w-none font-paper-ui text-paper-ink wrap-anywhere prose-headings:font-paper-title prose-headings:text-paper-ink prose-a:text-paper-ink prose-a:underline prose-strong:text-paper-ink prose-code:font-normal prose-code:text-paper-ink prose-li:marker:text-paper-faint">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {release.body}
+                </ReactMarkdown>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

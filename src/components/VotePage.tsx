@@ -39,12 +39,13 @@ import VoteResult from "./vote/VoteResult";
 import VoteSelectPanel, { type VoteSelectProps } from "./vote/VoteSelectPanel";
 import VoteSelectPhone from "./vote/VoteSelectPhone";
 import {
-  EmptyState,
-  PresetSelect,
-  PollForm,
-  EditPollModal,
+  PollCreateDialog,
+  EditPollDialog,
   type PollType,
 } from "./vote/PollAdmin";
+import EmptyState from "./paper/EmptyState";
+import PaperButton from "./paper/PaperButton";
+import PaperDialog from "./paper/PaperDialog";
 
 // --- 투표 UI 상태 (useReducer) ---
 
@@ -325,37 +326,42 @@ export default function VotePage({
     setCreating(false);
   };
 
-  // --- 새 일정 만들기 플로우 ---
-  if (createStep === "preset") {
-    return (
-      <div className="py-12 px-6">
-        <PresetSelect
-          onSelect={(type) => {
-            setPollType(type);
-            setCreateStep("form");
-          }}
-          onBack={() => setCreateStep(null)}
-        />
-      </div>
-    );
-  }
-  if (createStep === "form") {
-    return (
-      <div className="py-12 px-6">
-        <PollForm
-          pollType={pollType}
-          onBack={() => setCreateStep("preset")}
-          onSubmit={(data) => void handleCreatePoll(data)}
-          disabled={creating}
-        />
-      </div>
-    );
-  }
+  // 투표 만들기 창은 투표가 없을 때도, 확정된 뒤 다음 회차를 만들 때도 같은 것을 쓴다
+  const createDialog = (
+    <PollCreateDialog
+      step={createStep}
+      pollType={pollType}
+      creating={creating}
+      onSelectType={(type) => {
+        setPollType(type);
+        setCreateStep("form");
+      }}
+      onBack={() => setCreateStep("preset")}
+      onClose={() => setCreateStep(null)}
+      onSubmit={(data) => void handleCreatePoll(data)}
+    />
+  );
 
   if (!poll) {
     return (
-      <div className="py-20">
-        <EmptyState onStart={() => setCreateStep("preset")} />
+      <div className="py-8">
+        <EmptyState
+          kind="empty"
+          title="진행 중인 일정 투표가 없어요"
+          description={
+            isAdmin
+              ? "투표를 만들어 멤버들이 가능한 날짜를 고르게 해 보세요."
+              : "관리자가 투표를 열면 여기서 가능한 날짜를 고를 수 있어요."
+          }
+          action={
+            isAdmin ? (
+              <PaperButton onClick={() => setCreateStep("preset")}>
+                투표 만들기
+              </PaperButton>
+            ) : undefined
+          }
+        />
+        {createDialog}
       </div>
     );
   }
@@ -657,51 +663,55 @@ export default function VotePage({
         onConfirm={() => void handleConfirm()}
       />
 
-      {/* 수정 모달 */}
-      {editModalOpen && (
-        <EditPollModal
-          poll={poll}
-          hasVotes={responses.length > 0}
-          onClose={() => setEditModalOpen(false)}
-          onSaveMeta={handleUpdateMeta}
-          onSaveSchedule={handleUpdateSchedule}
-        />
-      )}
+      {/* 수정 창 */}
+      <EditPollDialog
+        open={editModalOpen}
+        poll={poll}
+        hasVotes={responses.length > 0}
+        onClose={() => setEditModalOpen(false)}
+        onSaveMeta={handleUpdateMeta}
+        onSaveSchedule={handleUpdateSchedule}
+      />
 
-      {/* 삭제 확인 다이얼로그 */}
-      {deleteConfirmOpen && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-canvas rounded-[12px] p-6 max-w-xs w-full shadow-xl">
-            <p className="text-sm font-bold text-ink mb-1">
-              일정을 삭제할까요?
-            </p>
-            <p className="text-xs text-muted mb-5">
-              투표 응답도 함께 삭제되며 되돌릴 수 없어요.
-            </p>
-            {deleteError && (
-              <p className="text-xs text-red-500 mb-3">{deleteError}</p>
-            )}
-            <div className="flex gap-2">
-              <button
-                onClick={() => {
-                  setDeleteConfirmOpen(false);
-                  setDeleteError(null);
-                }}
-                className="flex-1 py-2.5 border border-hairline rounded-[8px] text-sm text-muted hover:border-hairline transition-colors"
-              >
-                취소
-              </button>
-              <button
-                onClick={() => void handleDeletePoll()}
-                disabled={deleting}
-                className="flex-1 py-2.5 bg-red-500 text-white rounded-[8px] text-sm font-semibold hover:bg-red-600 transition-colors disabled:opacity-40"
-              >
-                {deleting ? "삭제 중..." : "삭제"}
-              </button>
-            </div>
-          </div>
+      {createDialog}
+
+      {/* 삭제 확인 창 */}
+      <PaperDialog
+        open={deleteConfirmOpen}
+        onClose={() => {
+          setDeleteConfirmOpen(false);
+          setDeleteError(null);
+        }}
+        title="일정을 삭제할까요?"
+      >
+        <p className="mb-5 text-sm leading-relaxed text-paper-soft">
+          투표 응답도 함께 삭제되며 되돌릴 수 없어요.
+        </p>
+        {deleteError && (
+          <p role="alert" className="mb-3 text-[13px] text-error">
+            {deleteError}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <PaperButton
+            className="flex-1"
+            onClick={() => {
+              setDeleteConfirmOpen(false);
+              setDeleteError(null);
+            }}
+          >
+            취소
+          </PaperButton>
+          <PaperButton
+            variant="line"
+            className="flex-1 text-error!"
+            onClick={() => void handleDeletePoll()}
+            disabled={deleting}
+          >
+            {deleting ? "삭제 중..." : "삭제"}
+          </PaperButton>
         </div>
-      )}
+      </PaperDialog>
     </div>
   );
 }
