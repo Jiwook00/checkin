@@ -63,6 +63,8 @@ describe("V13 카드와 읽기 화면의 작성일 문구", () => {
           keyboardEnabled={false}
           onEdit={() => {}}
           onDelete={async () => {}}
+          refreshStatus={undefined}
+          onRefresh={async () => {}}
         />
       </MemoryRouter>,
     );
@@ -73,21 +75,53 @@ describe("V13 카드와 읽기 화면의 작성일 문구", () => {
 });
 
 // V21 읽기 화면 머리는 제목 아래 한 줄(닉네임 · 원문 열기)이고 얼굴이 없다 (docs/acceptance.md V21)
-function renderReader(overrides: Partial<Retrospective>) {
+function renderReader(overrides: Partial<Retrospective>, memberId = "m2") {
   return renderToStaticMarkup(
     <MemoryRouter>
       <RecordReader
         article={{ ...article, ...overrides }}
         articles={[article]}
         meeting={meeting}
-        memberId="m2"
+        memberId={memberId}
         keyboardEnabled={false}
         onEdit={() => {}}
         onDelete={async () => {}}
+        refreshStatus={undefined}
+        onRefresh={async () => {}}
       />
     </MemoryRouter>,
   );
 }
+
+describe("F19 원문 다시 가져오기", () => {
+  it.each(["ok", "failed", "degraded"] as const)(
+    "F19 내 링크 글에는 파싱 상태가 %s여도 원문 다시 가져오기가 있다",
+    (parse_status) => {
+      const html = renderReader(
+        {
+          content_type: "url",
+          source_url: "https://example.com/post",
+          parse_status,
+        },
+        article.member_id,
+      );
+      expect(html).toContain("원문 다시 가져오기");
+    },
+  );
+
+  it("F19 내가 직접 쓴 글, 주소 없는 글, 다른 사람의 글에서는 숨긴다", () => {
+    const link = { source_url: "https://example.com/post" };
+    expect(renderReader(link, article.member_id)).not.toContain(
+      "원문 다시 가져오기",
+    );
+    expect(
+      renderReader({ content_type: "url" }, article.member_id),
+    ).not.toContain("원문 다시 가져오기");
+    expect(renderReader({ content_type: "url", ...link })).not.toContain(
+      "원문 다시 가져오기",
+    );
+  });
+});
 
 function bylineOf(html: string) {
   const match = html.match(

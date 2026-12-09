@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import type { ArticleRefreshStatus } from "../../lib/article-refresh";
 import { getArticleAvatar } from "../../lib/avatar";
 import { getRecordNeighbors, type RecordMeeting } from "../../lib/record";
 import { recordPath } from "../../lib/record-route";
@@ -18,6 +19,8 @@ interface RecordReaderProps {
   keyboardEnabled: boolean;
   onEdit: (article: Retrospective) => void;
   onDelete: (id: string) => Promise<void>;
+  refreshStatus: ArticleRefreshStatus | undefined;
+  onRefresh: (id: string) => Promise<void>;
 }
 
 const readerButton =
@@ -107,6 +110,8 @@ export default function RecordReader({
   keyboardEnabled,
   onEdit,
   onDelete,
+  refreshStatus,
+  onRefresh,
 }: RecordReaderProps) {
   const navigate = useNavigate();
   const panel = useRef<HTMLElement>(null);
@@ -116,6 +121,8 @@ export default function RecordReader({
   const nextPath = next && recordPath(meeting.month, next.id);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
+  const canRefresh = article.content_type === "url" && !!article.source_url;
+  const actionsBusy = deleting || refreshStatus?.phase === "pending";
 
   const deleteArticle = async () => {
     if (!window.confirm("이 회고 글을 삭제할까요?")) return;
@@ -265,7 +272,7 @@ export default function RecordReader({
               <button
                 type="button"
                 className={readerButton}
-                disabled={deleting}
+                disabled={actionsBusy}
                 onClick={() => onEdit(article)}
               >
                 글 수정
@@ -273,11 +280,38 @@ export default function RecordReader({
               <button
                 type="button"
                 className={readerButton}
-                disabled={deleting}
+                disabled={actionsBusy}
                 onClick={() => void deleteArticle()}
               >
                 글 삭제
               </button>
+              {canRefresh && (
+                <>
+                  <button
+                    type="button"
+                    className={`${readerButton} aria-disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink`}
+                    aria-disabled={actionsBusy}
+                    onClick={() => {
+                      if (actionsBusy) return;
+                      setDeleteError(false);
+                      void onRefresh(article.id);
+                    }}
+                  >
+                    원문 다시 가져오기
+                  </button>
+                  <p
+                    role="status"
+                    className="w-full text-sm break-keep text-paper-soft empty:sr-only"
+                  >
+                    {refreshStatus?.phase === "pending" &&
+                      "원문을 다시 가져오는 중이에요."}
+                    {refreshStatus?.phase === "success" &&
+                      "원문을 다시 가져왔어요."}
+                    {refreshStatus?.phase === "failure" &&
+                      `${article.parse_status === "failed" ? "기존 글은 그대로예요." : "기존 본문을 그대로 보여드려요."} ${refreshStatus.message}`}
+                  </p>
+                </>
+              )}
               {deleteError && (
                 <p role="alert">글을 삭제하지 못했어요. 다시 시도해 주세요.</p>
               )}
