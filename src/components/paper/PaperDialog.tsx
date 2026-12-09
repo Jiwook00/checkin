@@ -1,0 +1,85 @@
+import { useEffect, useId, useRef, type ReactNode } from "react";
+
+interface PaperDialogProps {
+  open: boolean;
+  /** Esc·바깥 누르기·닫기 버튼 모두 여기로 온다 */
+  onClose: () => void;
+  title: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * 네이티브 `<dialog>` 모달. 데스크톱은 가운데 카드, 폰(md 미만)은 아래에서 올라오는 시트다.
+ * 닫히면 브라우저가 연 버튼으로 포커스를 돌려준다.
+ */
+export default function PaperDialog({
+  open,
+  onClose,
+  title,
+  children,
+}: PaperDialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const openRef = useRef(open);
+  const onCloseRef = useRef(onClose);
+  const pressedBackdrop = useRef(false);
+
+  useEffect(() => {
+    openRef.current = open;
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    // 부모가 이미 닫은 경우(open=false)에는 다시 알리지 않는다
+    const handleClose = () => {
+      if (openRef.current) onCloseRef.current();
+    };
+    dialog.addEventListener("close", handleClose);
+    return () => dialog.removeEventListener("close", handleClose);
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === ref.current;
+      }}
+      onClick={(event) => {
+        // 안쪽에서 눌러 바깥에서 뗀 드래그는 닫지 않는다
+        if (pressedBackdrop.current && event.target === ref.current)
+          ref.current.close();
+      }}
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-paper-reader bg-paper-card text-paper-ink shadow-xl backdrop:bg-paper-ink/45 open:flex open:flex-col max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:motion-safe:animate-[paper-sheet-up_200ms_ease-out]"
+    >
+      <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-4">
+        <h2
+          id={titleId}
+          className="font-paper-title text-lg font-bold tracking-[-0.01em]"
+        >
+          {title}
+        </h2>
+        <button
+          type="button"
+          aria-label="닫기"
+          onClick={() => ref.current?.close()}
+          className="-mr-2 grid size-9 place-items-center rounded-full text-xl leading-none text-paper-soft transition-colors hover:bg-paper-context hover:text-paper-ink focus-visible:outline-2 focus-visible:outline-paper-ink"
+        >
+          &times;
+        </button>
+      </div>
+      <div className="min-h-0 overflow-y-auto px-6 pb-6 max-md:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {open && children}
+      </div>
+    </dialog>
+  );
+}

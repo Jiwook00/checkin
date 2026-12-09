@@ -18,7 +18,7 @@ async function signIn(page: Page, path: string, nickname = "서연") {
   await expect(page).toHaveURL(path);
 }
 
-test("F19 관리자도 다른 사람의 링크 글을 다시 가져올 수 없다", async ({
+test("F21 관리자도 다른 사람의 링크 글을 다시 가져올 수 없다", async ({
   page,
 }) => {
   await signIn(page, articlePath, "관리자");
@@ -28,7 +28,7 @@ test("F19 관리자도 다른 사람의 링크 글을 다시 가져올 수 없�
   await expect(refreshButton(page)).toHaveCount(0);
 });
 
-test("F20 키보드로 원문을 다시 가져오고, 본문과 미리보기만 바로 바꾼다", async ({
+test("F22 키보드로 원문을 다시 가져오고, 본문과 미리보기만 바로 바꾼다", async ({
   page,
   checkScreen,
 }) => {
@@ -107,7 +107,7 @@ test("F20 키보드로 원문을 다시 가져오고, 본문과 미리보기만 
   ).toContainText(newContent);
 });
 
-test("F20 추출 품질이 낮으면 기존 본문과 댓글을 두고 원문 확인 방법을 안내한다", async ({
+test("F22 추출 품질이 낮으면 기존 본문과 댓글을 두고 원문 확인 방법을 안내한다", async ({
   page,
   checkScreen,
 }) => {
@@ -135,7 +135,7 @@ test("F20 추출 품질이 낮으면 기존 본문과 댓글을 두고 원문 �
   await checkScreen("원문-다시-가져오기-실패", false);
 });
 
-test("F20 충돌과 네트워크 오류 뒤 다시 시도할 수 있고 다른 글로 결과가 넘어가지 않는다", async ({
+test("F22 충돌과 네트워크 오류 뒤 다시 시도할 수 있고 다른 글로 결과가 넘어가지 않는다", async ({
   page,
 }) => {
   await signIn(page, articlePath);
