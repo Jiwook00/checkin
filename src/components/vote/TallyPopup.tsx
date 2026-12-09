@@ -1,4 +1,4 @@
-import type { TallyItem, VotePoll } from "../../types";
+import type { TallyItem } from "../../types";
 import MemberAvatar from "../MemberAvatar";
 
 export type ClosePhase = "tally" | "date-modal";
@@ -11,9 +11,8 @@ interface TallyPopupProps {
   respondedCount: number;
   cannotAttendCount: number;
   monthKO: string;
-  poll: VotePoll;
-  confirmedDate: { date: number; time: string } | null;
-  onSelectConfirmedDate: (v: { date: number; time: string } | null) => void;
+  confirmedDate: { date: string; time: string } | null;
+  onSelectConfirmedDate: (v: { date: string; time: string } | null) => void;
   confirming: boolean;
   onConfirm: () => void;
 }
@@ -26,7 +25,6 @@ export default function TallyPopup({
   respondedCount,
   cannotAttendCount,
   monthKO,
-  poll,
   confirmedDate,
   onSelectConfirmedDate,
   confirming,
@@ -35,13 +33,22 @@ export default function TallyPopup({
   if (closePhase === "tally") {
     return (
       <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-        <div className="bg-canvas rounded-[12px] w-full max-w-md shadow-2xl overflow-hidden">
+        <div
+          role="dialog"
+          aria-labelledby="vote-tally-heading"
+          className="bg-canvas rounded-[12px] w-full max-w-md shadow-2xl overflow-hidden"
+        >
           <div className="px-6 py-5 border-b border-hairline-soft flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-muted uppercase tracking-widest mb-1">
                 {monthKO}
               </p>
-              <h2 className="text-lg font-black text-ink">득표 현황</h2>
+              <h2
+                id="vote-tally-heading"
+                className="text-lg font-black text-ink"
+              >
+                득표 현황
+              </h2>
               <p className="text-xs text-muted mt-1">
                 {respondedCount}/{totalMembers}명 응답 완료
                 {cannotAttendCount > 0 && (
@@ -75,7 +82,7 @@ export default function TallyPopup({
                     >
                       <div className="w-10 h-10 rounded-lg flex flex-col items-center justify-center flex-shrink-0 bg-canvas border border-hairline-soft">
                         <span className="text-sm font-black text-ink">
-                          {item.date}
+                          {item.day}
                         </span>
                         <span className="text-[10px] text-muted">
                           {item.dayName}
@@ -83,7 +90,7 @@ export default function TallyPopup({
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-semibold text-ink">
-                          {poll.month}월 {item.date}일 ({item.dayName}){" "}
+                          {item.month}월 {item.day}일 ({item.dayName}){" "}
                           {item.time}
                         </p>
                         {isTop && idx === 0 && (
@@ -200,7 +207,7 @@ export default function TallyPopup({
                       <span
                         className={`text-sm font-black ${isSelected ? "text-on-primary" : "text-ink"}`}
                       >
-                        {item.date}
+                        {item.day}
                       </span>
                       <span
                         className={`text-[10px] ${isSelected ? "text-on-primary/60" : "text-muted"}`}
@@ -212,8 +219,7 @@ export default function TallyPopup({
                       <p
                         className={`text-sm font-semibold ${isSelected ? "text-on-primary" : "text-ink"}`}
                       >
-                        {poll.month}월 {item.date}일 ({item.dayName}){" "}
-                        {item.time}
+                        {item.month}월 {item.day}일 ({item.dayName}) {item.time}
                       </p>
                       {isTop && !isSelected && (
                         <p className="text-xs text-emerald-600 font-semibold mt-0.5">

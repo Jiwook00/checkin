@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import type { VotePoll, VoteResponse, DateInfo, PollFormData } from "../types";
-import { DAY_NAMES, usesHourGrid } from "../types";
+import type { VotePoll, VoteResponse, PollFormData } from "../types";
+import { usesHourGrid } from "../types";
 import {
   getVoteResponses,
   getTotalMemberCount,
@@ -21,6 +21,8 @@ import {
   computeHourGridVotes,
   computeWeekendHourVotes,
 } from "../lib/vote-tally";
+import { clockTime, parseCalendarDate } from "../lib/calendar-date";
+import { buildVoteDates, voteDateInfo } from "../lib/vote-dates";
 import VoteCalendar from "./vote/VoteCalendar";
 import TallyPopup, { type ClosePhase } from "./vote/TallyPopup";
 import VoteResult from "./vote/VoteResult";
@@ -32,82 +34,30 @@ import {
   type PollType,
 } from "./vote/PollAdmin";
 
-// --- Utility functions ---
-
-function dateInfoOf(d: Date): DateInfo {
-  const dow = d.getDay();
-  return {
-    date: d.getDate(),
-    dayName: DAY_NAMES[dow] ?? "",
-    isWeekend: dow === 0 || dow === 6,
-  };
-}
-
-function buildDates(
-  dateFrom: string,
-  dateTo: string,
-  dates?: string[] | null,
-): DateInfo[] {
-  // 특정 날짜 모드: 명시된 날짜들만 후보로 사용
-  if (dates && dates.length > 0) {
-    return dates
-      .map((d) => new Date(d + "T00:00:00"))
-      .sort((a, b) => a.getTime() - b.getTime())
-      .map(dateInfoOf);
-  }
-  // 범위 모드: date_from ~ date_to 연속 날짜
-  const from = new Date(dateFrom + "T00:00:00");
-  const to = new Date(dateTo + "T00:00:00");
-  const result: DateInfo[] = [];
-  const cur = new Date(from);
-  while (cur <= to) {
-    result.push(dateInfoOf(cur));
-    cur.setDate(cur.getDate() + 1);
-  }
-  return result;
-}
-
-function getWeekendHourRange(poll: VotePoll): number[] {
-  const start = parseInt(poll.time_start.split(":")[0] ?? "");
-  const end = parseInt(poll.time_end.split(":")[0] ?? "");
-  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-}
-
-function buildCalendarRows(year: number, month: number): (number | null)[][] {
-  const firstDow = new Date(year, month - 1, 1).getDay();
-  const daysInMonth = new Date(year, month, 0).getDate();
-  const cells: (number | null)[] = Array<null>(firstDow).fill(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-  const rows: (number | null)[][] = [];
-  for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
-  return rows;
-}
-
 // --- 투표 UI 상태 (useReducer) ---
 
 interface VoteState {
-  selectedDates: Set<number>;
-  weekendHours: Record<number, Set<number>>;
-  activeDate: number | null;
+  selectedDates: Set<string>;
+  weekendHours: Record<string, Set<number>>;
+  activeDate: string | null;
   saved: boolean;
   saveError: string | null;
   cannotAttend: boolean;
 }
 
 type VoteAction =
-  | { type: "TOGGLE_DATE"; date: number }
-  | { type: "TOGGLE_HOUR"; date: number; hour: number }
-  | { type: "SET_ACTIVE_DATE"; date: number | null }
+  | { type: "TOGGLE_DATE"; date: string }
+  | { type: "TOGGLE_HOUR"; date: string; hour: number }
+  | { type: "SET_ACTIVE_DATE"; date: string | null }
   | { type: "MARK_SAVED" }
   | { type: "MARK_UNSAVED" }
   | { type: "SET_SAVE_ERROR"; error: string | null }
   | { type: "SET_CANNOT_ATTEND"; value: boolean }
   | {
       type: "RESTORE";
-      selectedDates: Set<number>;
-      weekendHours: Record<number, Set<number>>;
-      activeDate: number | null;
+      selectedDates: Set<string>;
+      weekendHours: Record<string, Set<number>>;
+      activeDate: string | null;
       cannotAttend: boolean;
     };
 
@@ -220,7 +170,7 @@ export default function VotePage({
 
   const [closePhase, setClosePhase] = useState<ClosePhase | null>(null);
   const [confirmedDate, setConfirmedDate] = useState<{
-    date: number;
+    date: string;
     time: string;
   } | null>(null);
 
@@ -247,7 +197,7 @@ export default function VotePage({
     () =>
       date_from === undefined || date_to === undefined
         ? []
-        : buildDates(date_from, date_to, candidateDates),
+        : buildVoteDates(date_from, date_to, candidateDates),
     [date_from, date_to, candidateDates],
   );
   const voteTally = useMemo(
@@ -268,7 +218,7 @@ export default function VotePage({
 
       try {
         const [allResponses, memberCount, nicknames] = await Promise.all([
-          getVoteResponses(poll.id),
+          getVoteResponses(poll.id, dates),
           getTotalMemberCount(),
           getMemberInfo(),
         ]);
@@ -279,19 +229,14 @@ export default function VotePage({
 
         if (!initializedRef.current) {
           initializedRef.current = true;
-          const effectDates = buildDates(
-            poll.date_from,
-            poll.date_to,
-            poll.dates,
-          );
           const mine = allResponses.find((r) => r.member_id === memberId);
           if (mine) {
             const restoredDates = new Set(
               mine.selected_dates.map((s) => s.date),
             );
-            const restoredHours: Record<number, Set<number>> = {};
+            const restoredHours: Record<string, Set<number>> = {};
             for (const s of mine.selected_dates) {
-              const info = effectDates.find((d) => d.date === s.date);
+              const info = dates.find((d) => d.date === s.date);
               if (
                 info &&
                 usesHourGrid(info.isWeekend, poll.type) &&
@@ -317,7 +262,7 @@ export default function VotePage({
     }
 
     void load();
-  }, [memberId, poll]);
+  }, [dates, memberId, poll]);
 
   if (loading) {
     return (
@@ -414,9 +359,10 @@ export default function VotePage({
   };
 
   const handleUpdateSchedule = async (data: UpdatePollScheduleData) => {
-    const fromDate = new Date(data.date_from + "T00:00:00");
-    const year = fromDate.getFullYear();
-    const month = fromDate.getMonth() + 1;
+    const fromDate = parseCalendarDate(data.date_from);
+    if (!fromDate) return;
+    const year = fromDate.getUTCFullYear();
+    const month = fromDate.getUTCMonth() + 1;
     const { error } = await updatePollSchedule(poll.id, data);
     if (!error) {
       onPollChange({
@@ -431,8 +377,17 @@ export default function VotePage({
   };
 
   // --- 활성 poll ---
-  const calendarRows = buildCalendarRows(poll.year, poll.month);
-  const weekendHourRange = getWeekendHourRange(poll);
+  const weekdayTime = clockTime(poll.time_weekday) ?? "22:00";
+  const startTime = clockTime(poll.time_start);
+  const endTime = clockTime(poll.time_end);
+  const startHour = Number(startTime?.slice(0, 2));
+  const endHour = Number(endTime?.slice(0, 2));
+  const weekendHourRange =
+    startTime && endTime
+      ? Array.from({ length: endHour - startHour + 1 }, (_, i) => startHour + i)
+      : [];
+  const spansMonths =
+    dates[0]?.date.slice(0, 7) !== dates.at(-1)?.date.slice(0, 7);
   const otherResponses = responses.filter((r) => r.member_id !== memberId);
   // 오른쪽 패널 "다른 멤버 응답" 표시용 (나 제외)
   const weekdayVotes = computeWeekdayVotes(otherResponses, dates, poll.type);
@@ -457,19 +412,12 @@ export default function VotePage({
       ? Math.max(...Object.values(allWeekdayVotes))
       : 0;
 
-  const dateFromDay = parseInt(poll.date_from.split("-")[2] ?? "");
-  const dateToDay = parseInt(poll.date_to.split("-")[2] ?? "");
-  const dateLabel =
-    poll.dates && poll.dates.length > 0
-      ? `${dates.map((d) => d.date).join(", ")}일`
-      : `${dateFromDay}일 ~ ${dateToDay}일`;
-
   const getSummaryLines = () =>
     dates
       .filter((d) => selectedDates.has(d.date))
       .map((d) => {
         if (!usesHourGrid(d.isWeekend, poll.type))
-          return `${d.date}일 (${d.dayName}) ${poll.time_weekday ?? "22:00"}`;
+          return `${spansMonths ? `${d.month}월 ` : ""}${d.day}일 (${d.dayName}) ${weekdayTime}`;
         const h = weekendHours[d.date];
         const hList =
           h && h.size > 0
@@ -478,7 +426,7 @@ export default function VotePage({
                 .map((hr) => `${hr}시`)
                 .join(" · ")
             : "시간 미선택";
-        return `${d.date}일 (${d.dayName}) — ${hList}`;
+        return `${spansMonths ? `${d.month}월 ` : ""}${d.day}일 (${d.dayName}) — ${hList}`;
       });
 
   const canSave =
@@ -516,7 +464,7 @@ export default function VotePage({
       });
     } else {
       dispatch({ type: "MARK_SAVED" });
-      const updated = await getVoteResponses(poll.id);
+      const updated = await getVoteResponses(poll.id, dates);
       setResponses(updated);
     }
     setSaving(false);
@@ -525,7 +473,7 @@ export default function VotePage({
   const handleConfirm = async () => {
     if (!confirmedDate) return;
     setConfirming(true);
-    const dateStr = `${poll.year}-${String(poll.month).padStart(2, "0")}-${String(confirmedDate.date).padStart(2, "0")}`;
+    const dateStr = confirmedDate.date;
     const tallyTime = confirmedDate.time;
     const { error } = await confirmPoll(poll.id, dateStr, tallyTime);
     if (!error) {
@@ -541,33 +489,28 @@ export default function VotePage({
     setConfirming(false);
   };
 
-  const MONTH_KO = `${poll.year}년 ${poll.month}월`;
-  const retroMonth = poll.month === 1 ? 12 : poll.month - 1;
-  const retroYear = poll.month === 1 ? poll.year - 1 : poll.year;
-  const sessionLabel = `${poll.month}월에 하는 ${retroYear}년 ${retroMonth}월 회고`;
+  const pollDate = voteDateInfo(poll.date_from);
+  const year = pollDate ? Number(pollDate.date.slice(0, 4)) : null;
+  const month = pollDate?.month;
+  const monthKO = year && month ? `${year}년 ${month}월` : "";
+  const retroMonth = month === 1 ? 12 : (month ?? 1) - 1;
+  const retroYear = year && month === 1 ? year - 1 : year;
+  const sessionLabel =
+    month && retroYear
+      ? `${month}월에 하는 ${retroYear}년 ${retroMonth}월 회고`
+      : "";
 
-  const confirmedDay = poll.confirmed_date
-    ? parseInt(poll.confirmed_date.split("-")[2] ?? "")
-    : null;
-  const confirmedDateInfo = confirmedDay
-    ? dates.find((d) => d.date === confirmedDay)
-    : null;
-  const confirmedTallyItem = confirmedDay
-    ? voteTally.find(
-        (t) =>
-          t.date === confirmedDay &&
-          (!poll.confirmed_time || t.time === poll.confirmed_time),
-      )
-    : null;
+  const confirmedTime = clockTime(poll.confirmed_time);
+  const confirmedTallyItem = voteTally.find(
+    (item) =>
+      item.date === poll.confirmed_date &&
+      (!poll.confirmed_time || item.time === confirmedTime),
+  );
 
-  const deadlineLabel = (() => {
-    if (!poll.vote_deadline) return null;
-    const [y = NaN, m = NaN, d = NaN] = poll.vote_deadline
-      .split("-")
-      .map(Number);
-    const dow = DAY_NAMES[new Date(y, m - 1, d).getDay()];
-    return `${m}월 ${d}일(${dow})`;
-  })();
+  const deadline = voteDateInfo(poll.vote_deadline);
+  const deadlineLabel = deadline
+    ? `${deadline.month}월 ${deadline.day}일(${deadline.dayName})`
+    : null;
 
   return (
     <div className="min-h-screen bg-surface-card">
@@ -621,8 +564,6 @@ export default function VotePage({
         {poll.status === "confirmed" ? (
           <VoteResult
             poll={poll}
-            confirmedDay={confirmedDay}
-            confirmedDateInfo={confirmedDateInfo ?? undefined}
             confirmedTallyItem={confirmedTallyItem ?? undefined}
             memberNicknames={memberNicknames}
             isAdmin={isAdmin}
@@ -636,7 +577,7 @@ export default function VotePage({
             <p className="text-xs text-muted mb-5">
               {poll.type === "offline"
                 ? "가능한 날짜를 선택하고 시작 시간을 골라주세요."
-                : `가능한 날짜를 선택하세요. 평일은 ${poll.time_weekday ?? "22:00"}, 주말은 시간도 선택해주세요.`}
+                : `가능한 날짜를 선택하세요. 평일은 ${weekdayTime}, 주말은 시간도 선택해주세요.`}
               {deadlineLabel && (
                 <span className="font-semibold text-body">
                   {" "}
@@ -651,14 +592,11 @@ export default function VotePage({
               <VoteCalendar
                 poll={poll}
                 dates={dates}
-                calendarRows={calendarRows}
                 selectedDates={selectedDates}
                 activeDate={activeDate}
                 allWeekdayVotes={allWeekdayVotes}
                 allHourGridVotes={allHourGridVotes}
                 maxVoteCount={maxVoteCount}
-                dateLabel={dateLabel}
-                monthKO={MONTH_KO}
                 onToggleDate={(date) => dispatch({ type: "TOGGLE_DATE", date })}
               />
 
@@ -671,7 +609,7 @@ export default function VotePage({
                       <div>
                         <p className="text-xs text-muted mb-0.5">선택한 날짜</p>
                         <p className="text-lg font-black text-ink">
-                          {poll.month}월 {activeDate}일 (
+                          {activeDateInfo.month}월 {activeDateInfo.day}일 (
                           {activeDateInfo.dayName})
                         </p>
                         <p className="text-xs text-muted mt-0.5">
@@ -679,19 +617,19 @@ export default function VotePage({
                         </p>
                       </div>
                       {!usesHourGrid(activeDateInfo.isWeekend, poll.type) &&
-                        weekdayVotes[activeDate!] !== undefined && (
+                        weekdayVotes[activeDateInfo.date] !== undefined && (
                           <div className="text-right">
                             <p className="text-xs text-muted mb-1">
                               다른 멤버 응답
                             </p>
                             <p className="text-xl font-black text-ink">
-                              {weekdayVotes[activeDate!]}
+                              {weekdayVotes[activeDateInfo.date]}
                               <span className="text-sm font-normal text-muted">
                                 /{totalMembers - 1}명
                               </span>
                             </p>
                             <p className="text-xs text-muted">
-                              {poll.time_weekday ?? "22:00"} 가능
+                              {weekdayTime} 가능
                             </p>
                           </div>
                         )}
@@ -706,7 +644,9 @@ export default function VotePage({
                               참여 가능한 시작 시간
                             </p>
                             <p className="text-xs text-muted">
-                              {poll.time_start} ~ {poll.time_end}
+                              {startTime && endTime
+                                ? `${startTime} ~ ${endTime}`
+                                : "시간 미정"}
                             </p>
                           </div>
                           <div className="grid grid-cols-4 gap-1.5 mb-3">
@@ -765,11 +705,10 @@ export default function VotePage({
                           <div className="flex items-center justify-between mb-4">
                             <div>
                               <p className="text-sm font-semibold text-ink">
-                                {poll.time_weekday ?? "22:00"} 시작
+                                {weekdayTime} 시작
                               </p>
                               <p className="text-xs text-muted mt-0.5">
-                                평일은 {poll.time_weekday ?? "22:00"} 시작으로
-                                고정
+                                평일은 {weekdayTime} 시작으로 고정
                               </p>
                             </div>
                             {weekdayVotes[activeDateInfo.date] !==
@@ -794,8 +733,8 @@ export default function VotePage({
                             }`}
                           >
                             {selectedDates.has(activeDateInfo.date)
-                              ? `✓ ${poll.time_weekday ?? "22:00"} 가능`
-                              : `${poll.time_weekday ?? "22:00"} 가능으로 표시`}
+                              ? `✓ ${weekdayTime} 가능`
+                              : `${weekdayTime} 가능으로 표시`}
                           </button>
                         </div>
                       )}
@@ -946,14 +885,15 @@ export default function VotePage({
                             .map((h) => `${h}시`)
                             .join("·")
                         : "시간 미선택"
-                      : (poll.time_weekday ?? "22:00");
+                      : weekdayTime;
                     return (
                       <div
                         key={d.date}
                         className="flex items-center gap-1.5 bg-primary text-white rounded-full px-3 py-1.5 text-xs"
                       >
                         <span>
-                          {d.date}일 ({d.dayName})
+                          {spansMonths && `${d.month}월 `}
+                          {d.day}일 ({d.dayName})
                         </span>
                         <span className="text-white/60 text-[10px]">
                           {hourLabel}
@@ -1009,7 +949,8 @@ export default function VotePage({
                   <div className="flex items-center justify-between mb-3">
                     <div>
                       <p className="text-base font-black text-ink">
-                        {poll.month}월 {activeDate}일 ({activeDateInfo.dayName})
+                        {activeDateInfo.month}월 {activeDateInfo.day}일 (
+                        {activeDateInfo.dayName})
                       </p>
                       <p className="text-[10px] text-muted mt-0.5">
                         {activeDateInfo.isWeekend ? "주말" : "평일"}
@@ -1030,10 +971,11 @@ export default function VotePage({
                             </span>
                           )}
                         {!usesHourGrid(activeDateInfo.isWeekend, poll.type) &&
-                          weekdayVotes[activeDate!] !== undefined && (
+                          weekdayVotes[activeDateInfo.date] !== undefined && (
                             <span>
                               {" "}
-                              · 다른 멤버 {weekdayVotes[activeDate!]}명 응답
+                              · 다른 멤버 {weekdayVotes[activeDateInfo.date]}명
+                              응답
                             </span>
                           )}
                       </p>
@@ -1105,8 +1047,8 @@ export default function VotePage({
                         }`}
                       >
                         {selectedDates.has(activeDateInfo.date)
-                          ? `✓ ${poll.time_weekday ?? "22:00"} 가능`
-                          : `${poll.time_weekday ?? "22:00"} 가능으로 표시`}
+                          ? `✓ ${weekdayTime} 가능`
+                          : `${weekdayTime} 가능으로 표시`}
                       </button>
                     </div>
                   )}
@@ -1200,8 +1142,7 @@ export default function VotePage({
           totalMembers={totalMembers}
           respondedCount={respondedCount}
           cannotAttendCount={cannotAttendCount}
-          monthKO={MONTH_KO}
-          poll={poll}
+          monthKO={monthKO}
           confirmedDate={confirmedDate}
           onSelectConfirmedDate={setConfirmedDate}
           confirming={confirming}

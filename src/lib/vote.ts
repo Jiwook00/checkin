@@ -7,6 +7,7 @@ import type {
   DateInfo,
 } from "../types";
 import { usesHourGrid } from "../types";
+import { clockTime, parseCalendarDate } from "./calendar-date";
 
 const AVATAR_COLORS = [
   "bg-badge-orange",
@@ -83,15 +84,40 @@ export async function getPendingPolls(): Promise<
   return data ?? [];
 }
 
+type StoredVoteResponse = Omit<VoteResponse, "selected_dates"> & {
+  selected_dates: { date: string | number; hours: number[] }[];
+};
+
 export async function getVoteResponses(
   pollId: string,
+  dates: DateInfo[],
 ): Promise<VoteResponse[]> {
   const { data } = await supabase
     .from("checkin_vote_responses")
     .select("*")
     .eq("poll_id", pollId)
-    .overrideTypes<VoteResponse[], { merge: false }>();
-  return data ?? [];
+    .overrideTypes<StoredVoteResponse[], { merge: false }>();
+  return (data ?? []).map((response) => ({
+    ...response,
+    selected_dates: response.selected_dates.flatMap(({ date, hours }) => {
+      // 예전 응답은 '일'만 저장했다. 당시 선택 화면에서 먼저 매칭한 후보를 사용한다.
+      const info = dates.find((candidate) =>
+        typeof date === "number"
+          ? candidate.day === date
+          : candidate.date === date,
+      );
+      return info
+        ? [
+            {
+              date: info.date,
+              hours: hours.filter(
+                (hour) => Number.isInteger(hour) && hour >= 0 && hour < 24,
+              ),
+            },
+          ]
+        : [];
+    }),
+  }));
 }
 
 export async function getTotalMemberCount(): Promise<number> {
@@ -139,9 +165,10 @@ export interface CreatePollData {
 export async function createPoll(
   data: CreatePollData,
 ): Promise<{ poll: VotePoll | null; error: string | null }> {
-  const fromDate = new Date(data.date_from + "T00:00:00");
-  const year = fromDate.getFullYear();
-  const month = fromDate.getMonth() + 1;
+  const fromDate = parseCalendarDate(data.date_from);
+  if (!fromDate) return { poll: null, error: "시작 날짜를 확인해주세요." };
+  const year = fromDate.getUTCFullYear();
+  const month = fromDate.getUTCMonth() + 1;
   const session = `${year}-${String(month).padStart(2, "0")}`;
 
   // 기존 open/confirmed poll을 모두 closed로 전환
@@ -246,9 +273,10 @@ export async function updatePollSchedule(
   pollId: string,
   data: UpdatePollScheduleData,
 ): Promise<{ error: string | null }> {
-  const fromDate = new Date(data.date_from + "T00:00:00");
-  const year = fromDate.getFullYear();
-  const month = fromDate.getMonth() + 1;
+  const fromDate = parseCalendarDate(data.date_from);
+  if (!fromDate) return { error: "시작 날짜를 확인해주세요." };
+  const year = fromDate.getUTCFullYear();
+  const month = fromDate.getUTCMonth() + 1;
   const session = `${year}-${String(month).padStart(2, "0")}`;
 
   const { error } = await supabase
@@ -280,15 +308,15 @@ export async function deletePoll(
 export async function upsertVoteResponse(
   pollId: string,
   memberId: string,
-  selectedDates: Set<number>,
-  weekendHours: Record<number, Set<number>>,
+  selectedDates: Set<string>,
+  weekendHours: Record<string, Set<number>>,
   dateInfos: DateInfo[],
   poll: VotePoll,
   cannotAttend: boolean = false,
 ): Promise<{ error: string | null }> {
-  const weekdayHour = poll.time_weekday
-    ? parseInt(poll.time_weekday.split(":")[0] ?? "")
-    : 22;
+  const weekdayHour = Number(
+    (clockTime(poll.time_weekday) ?? "22:00").slice(0, 2),
+  );
 
   const selected: VoteDateSelection[] = [];
   if (!cannotAttend) {

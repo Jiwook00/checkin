@@ -462,3 +462,9 @@ describe("기록 처음 열리는 달과 모임 뒤 흐름 (#190)", () => {
     ).toBe(4);
   });
 });
+
+it("V30 기록에서 비정상 모임 날짜는 날짜 미정으로 표시한다", () => {
+  expect(formatRecordMeetingDate("invalid", "NaN:00")).toBe("날짜 미정");
+  expect(formatRecordMeetingDate("2026-02-30", null)).toBe("날짜 미정");
+  expect(formatRecordMeetingDate("2026-12-12", "99:99")).toBe("12월 12일 (토)");
+});

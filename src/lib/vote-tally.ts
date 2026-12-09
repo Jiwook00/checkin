@@ -2,13 +2,14 @@
 import type { DateInfo, TallyItem, VotePoll, VoteResponse } from "../types";
 import { usesHourGrid } from "../types";
 import type { MemberInfo } from "./vote";
+import { clockTime } from "./calendar-date";
 
 export function computeWeekdayVotes(
   others: VoteResponse[],
   dates: DateInfo[],
   pollType: "online" | "offline",
-): Record<number, number> {
-  const result: Record<number, number> = {};
+): Record<string, number> {
+  const result: Record<string, number> = {};
   for (const { date } of dates.filter(
     (d) => !usesHourGrid(d.isWeekend, pollType),
   )) {
@@ -26,8 +27,8 @@ export function computeHourGridVotes(
   responses: VoteResponse[],
   dates: DateInfo[],
   pollType: "online" | "offline",
-): Record<number, number> {
-  const result: Record<number, number> = {};
+): Record<string, number> {
+  const result: Record<string, number> = {};
   for (const { date } of dates.filter((d) =>
     usesHourGrid(d.isWeekend, pollType),
   )) {
@@ -44,8 +45,8 @@ export function computeWeekendHourVotes(
   dates: DateInfo[],
   weekendHourRange: number[],
   pollType: "online" | "offline",
-): Record<number, Record<number, number>> {
-  const result: Record<number, Record<number, number>> = {};
+): Record<string, Record<number, number>> {
+  const result: Record<string, Record<number, number>> = {};
   for (const { date } of dates.filter((d) =>
     usesHourGrid(d.isWeekend, pollType),
   )) {
@@ -94,26 +95,23 @@ export function computeVoteTally(
       }
       for (const [hourStr, count] of Object.entries(hourCounts)) {
         items.push({
-          date: dateInfo.date,
-          dayName: dateInfo.dayName,
-          isWeekend: true,
+          ...dateInfo,
           count,
-          time: `${hourStr}:00`,
+          time: `${hourStr.padStart(2, "0")}:00`,
           voters: hourVoters[Number(hourStr)] ?? [],
         });
       }
     } else {
       // 평일: 날짜 단위 집계
+      const time = clockTime(poll.time_weekday) ?? "22:00";
       const avail = allResponses.filter((r) =>
         r.selected_dates.some((s) => s.date === dateInfo.date),
       );
       if (avail.length === 0) continue;
       items.push({
-        date: dateInfo.date,
-        dayName: dateInfo.dayName,
-        isWeekend: false,
+        ...dateInfo,
         count: avail.length,
-        time: poll.time_weekday ?? "22:00",
+        time,
         voters: avail.map((r) => ({
           memberId: r.member_id,
           name: memberNicknames[r.member_id]?.nickname ?? r.member_id,

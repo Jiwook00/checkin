@@ -1,4 +1,5 @@
 import type { Retrospective, VotePoll } from "../types";
+import { clockTime, parseCalendarDate } from "./calendar-date";
 
 type RecordArticle = Pick<
   Retrospective,
@@ -152,6 +153,7 @@ export function getRecordMeeting(
       poll.month === monthNumber &&
       poll.status === "confirmed" &&
       date &&
+      parseCalendarDate(date) &&
       (!fixedDate || date === fixedDate) &&
       (!pollDate || date < pollDate)
     ) {
@@ -376,11 +378,13 @@ export function formatRecordMeetingDate(
   date: string,
   time: string | null,
 ): string {
-  const day = new Date(`${date}T00:00:00Z`);
+  const day = parseCalendarDate(date);
+  if (!day) return "날짜 미정";
   const label = `${day.getUTCMonth() + 1}월 ${day.getUTCDate()}일 (${WEEKDAYS[day.getUTCDay()]})`;
-  if (!time) return label;
-  const [hour = NaN, minute] = time.split(":").map(Number);
-  if (Number.isNaN(hour)) return label;
+  const clockLabel = clockTime(time);
+  if (!clockLabel) return label;
+  const hour = Number(clockLabel.slice(0, 2));
+  const minute = Number(clockLabel.slice(3, 5));
   const half = hour < 12 ? "오전" : "오후";
   const clock = `${half} ${hour > 12 ? hour - 12 : hour || 12}시`;
   return minute ? `${label} ${clock} ${minute}분` : `${label} ${clock}`;
