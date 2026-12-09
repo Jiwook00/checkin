@@ -135,6 +135,12 @@
   }
 }
 
+@keyframes photo-lightbox-in {
+  from {
+    opacity: 0.45;
+  }
+}
+
 @keyframes record-face-pop {
   0% {
     transform: translateY(16px);
