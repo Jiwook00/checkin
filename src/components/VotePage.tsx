@@ -595,7 +595,7 @@ export default function VotePage({
                 {isAdmin && (
                   <button
                     onClick={() => setDeleteConfirmOpen(true)}
-                    className="hidden md:inline-flex text-xs text-muted-soft border border-hairline rounded-full px-3 py-1.5 hover:border-red-200 hover:text-red-500 transition-all"
+                    className="inline-flex text-xs text-muted-soft border border-hairline rounded-full px-3 py-1.5 hover:border-red-200 hover:text-red-500 transition-all"
                   >
                     삭제
                   </button>
