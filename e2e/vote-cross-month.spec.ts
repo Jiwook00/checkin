@@ -40,17 +40,17 @@ test("#171 같은 일자의 두 달에 각각 투표하고 다음 달 날짜를 
     const january = page.locator('button[data-date="2027-01-05"]');
     const mobile = info.project.name === "390px";
     await december.click();
-    await page.getByRole("button", { name: "20시", exact: true }).click();
+    await page.getByRole("button", { name: "20:00", exact: true }).click();
     if (mobile) {
       await page.getByRole("button", { name: "완료", exact: true }).click();
     }
     await january.click();
+    await page.getByRole("button", { name: "21:00", exact: true }).click();
     if (mobile) {
       await page.getByRole("button", { name: "완료", exact: true }).click();
     }
-    const saved = page.getByText("✓ 저장됐어요");
-    await page.getByRole("button", { name: "저장하기", exact: true }).click();
-    await expect(saved.filter({ visible: true })).toBeVisible();
+    await page.getByRole("button", { name: "저장", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("저장됐어요");
     await page.reload();
     await expect(december).toContainText("1명");
     await expect(january).toContainText("1명");

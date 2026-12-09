@@ -60,9 +60,10 @@ test("F2 일정 투표 → 평일 날짜 선택 → 득표 현황", async ({
   ).toHaveCount(0);
   await checkScreen("일정 투표");
   await day.click();
+  await page.getByRole("button", { name: "21:00", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "✓ 21:00 가능" }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "21:00", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await checkScreen("날짜 선택");
   const done = page.getByRole("button", { name: "완료", exact: true });
   if (await done.isVisible()) await done.click();

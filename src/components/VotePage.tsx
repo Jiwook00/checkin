@@ -27,6 +27,8 @@ import {
   computeWeekendHourVotes,
 } from "../lib/vote-tally";
 import { voteFaces } from "../lib/vote-faces";
+import { voteSelectionSummary } from "../lib/vote-select";
+import { usePhoneWidth } from "../hooks/usePhoneWidth";
 import { clockTime, parseCalendarDate } from "../lib/calendar-date";
 import { buildVoteDates, voteDateInfo } from "../lib/vote-dates";
 import VoteBanner from "./vote/VoteBanner";
@@ -34,6 +36,8 @@ import VoteCalendar from "./vote/VoteCalendar";
 import type { CssVars } from "./record/cssVars";
 import TallyPopup, { type ClosePhase } from "./vote/TallyPopup";
 import VoteResult from "./vote/VoteResult";
+import VoteSelectPanel, { type VoteSelectProps } from "./vote/VoteSelectPanel";
+import VoteSelectPhone from "./vote/VoteSelectPhone";
 import {
   EmptyState,
   PresetSelect,
@@ -81,7 +85,6 @@ function voteReducer(state: VoteState, action: VoteAction): VoteState {
       return {
         ...state,
         selectedDates: next,
-        activeDate: action.date,
         cannotAttend: false,
         saved: false,
         saveError: null,
@@ -93,8 +96,10 @@ function voteReducer(state: VoteState, action: VoteAction): VoteState {
         : new Set<number>();
       if (cur.has(action.hour)) cur.delete(action.hour);
       else cur.add(action.hour);
+      // 시간을 모두 빼면 그 날짜도 고르지 않은 것이다
       const nextDates = new Set(state.selectedDates);
-      nextDates.add(action.date);
+      if (cur.size > 0) nextDates.add(action.date);
+      else nextDates.delete(action.date);
       return {
         ...state,
         selectedDates: nextDates,
@@ -105,7 +110,12 @@ function voteReducer(state: VoteState, action: VoteAction): VoteState {
       };
     }
     case "SET_ACTIVE_DATE":
-      return { ...state, activeDate: action.date };
+      return {
+        ...state,
+        activeDate: action.date,
+        // 날을 누르면 못 가요 상태에서 날짜 고르기로 돌아온다
+        cannotAttend: action.date ? false : state.cannotAttend,
+      };
     case "MARK_SAVED":
       return { ...state, saved: true, saveError: null };
     case "MARK_UNSAVED":
@@ -116,6 +126,7 @@ function voteReducer(state: VoteState, action: VoteAction): VoteState {
       return {
         ...state,
         cannotAttend: action.value,
+        activeDate: action.value ? null : state.activeDate,
         selectedDates: action.value ? new Set() : state.selectedDates,
         weekendHours: action.value ? {} : state.weekendHours,
         saved: false,
@@ -201,6 +212,7 @@ export default function VotePage({
   } = voteState;
 
   const initializedRef = useRef(false);
+  const phone = usePhoneWidth();
 
   // useMemo는 early return 전에 반드시 호출되어야 함 (hooks 순서 고정)
   const { date_from, date_to, dates: candidateDates } = poll ?? {};
@@ -397,10 +409,8 @@ export default function VotePage({
     startTime && endTime
       ? Array.from({ length: endHour - startHour + 1 }, (_, i) => startHour + i)
       : [];
-  const spansMonths =
-    dates[0]?.date.slice(0, 7) !== dates.at(-1)?.date.slice(0, 7);
   const otherResponses = responses.filter((r) => r.member_id !== memberId);
-  // 오른쪽 패널 "다른 멤버 응답" 표시용 (나 제외)
+  // 고른 날 패널의 "다른 멤버" 표시용 (나 제외)
   const weekdayVotes = computeWeekdayVotes(otherResponses, dates, poll.type);
   const weekendHourVotes = computeWeekendHourVotes(
     otherResponses,
@@ -415,31 +425,18 @@ export default function VotePage({
   const respondedCount = new Set(responses.map((r) => r.member_id)).size;
   const cannotAttendCount = responses.filter((r) => r.cannot_attend).length;
   const activeDateInfo = dates.find((d) => d.date === activeDate);
-  const activeDateHourVotes = activeDateInfo
-    ? weekendHourVotes[activeDateInfo.date]
-    : undefined;
   const maxVoteCount = Math.max(
     0,
     ...Object.values(allWeekdayVotes),
     ...Object.values(allHourGridVotes),
   );
-
-  const getSummaryLines = () =>
-    dates
-      .filter((d) => selectedDates.has(d.date))
-      .map((d) => {
-        if (!usesHourGrid(d.isWeekend, poll.type))
-          return `${spansMonths ? `${d.month}월 ` : ""}${d.day}일 (${d.dayName}) ${weekdayTime}`;
-        const h = weekendHours[d.date];
-        const hList =
-          h && h.size > 0
-            ? [...h]
-                .sort((a, b) => a - b)
-                .map((hr) => `${hr}시`)
-                .join(" · ")
-            : "시간 미선택";
-        return `${spansMonths ? `${d.month}월 ` : ""}${d.day}일 (${d.dayName}) — ${hList}`;
-      });
+  const summary = voteSelectionSummary({
+    dates,
+    selectedDates,
+    weekendHours,
+    pollType: poll.type,
+    weekdayTime,
+  });
 
   const canSave =
     cannotAttend ||
@@ -519,6 +516,28 @@ export default function VotePage({
     ? `${deadline.month}월 ${deadline.day}일(${deadline.dayName})`
     : null;
 
+  const selectProps: VoteSelectProps = {
+    pollType: poll.type,
+    weekdayTime,
+    hours: weekendHourRange,
+    activeDateInfo,
+    selectedDates,
+    weekendHours,
+    othersWeekday: weekdayVotes,
+    othersHours: weekendHourVotes,
+    summary,
+    cannotAttend,
+    saved,
+    saving,
+    saveError,
+    canSave,
+    onToggleDate: (date) => dispatch({ type: "TOGGLE_DATE", date }),
+    onToggleHour: (date, hour) => dispatch({ type: "TOGGLE_HOUR", date, hour }),
+    onClearActive: () => dispatch({ type: "SET_ACTIVE_DATE", date: null }),
+    onCannotAttend: (value) => dispatch({ type: "SET_CANNOT_ATTEND", value }),
+    onSave: () => void handleSave(),
+  };
+
   return (
     <div
       style={
@@ -572,16 +591,14 @@ export default function VotePage({
           />
         ) : (
           /* 투표 중 화면 */
-          <>
-            <p className="text-xs text-muted mb-5">
+          <div className="max-md:pb-28">
+            <p className="mb-4 text-[13px] text-paper-soft">
               {poll.type === "offline"
-                ? "가능한 날짜를 선택하고 시작 시간을 골라주세요."
-                : `가능한 날짜를 선택하세요. 평일은 ${weekdayTime}, 주말은 시간도 선택해주세요.`}
+                ? "가능한 날짜를 눌러 시작 시간을 골라요."
+                : `가능한 날짜를 눌러요. 평일은 ${weekdayTime}, 주말은 시간도 골라요.`}
             </p>
 
-            {/* 메인 레이아웃: 모바일 1열 / 데스크톱 2열 */}
-            <div className="md:grid md:grid-cols-[1fr_1.15fr] md:gap-6 md:items-start">
-              {/* 왼쪽: 달력 */}
+            <div className="md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start md:gap-5">
               <VoteCalendar
                 poll={poll}
                 dates={dates}
@@ -590,539 +607,14 @@ export default function VotePage({
                 allWeekdayVotes={allWeekdayVotes}
                 allHourGridVotes={allHourGridVotes}
                 maxVoteCount={maxVoteCount}
-                onToggleDate={(date) => dispatch({ type: "TOGGLE_DATE", date })}
-              />
-
-              {/* 오른쪽(데스크톱): 선택 날짜 상세 패널 + 저장 카드 */}
-              <div className="hidden md:block space-y-4">
-                {activeDateInfo && !cannotAttend ? (
-                  <div className="bg-canvas rounded-[12px] border border-hairline overflow-hidden">
-                    {/* 날짜 헤더 */}
-                    <div className="px-5 py-4 border-b border-hairline-soft flex items-center justify-between">
-                      <div>
-                        <p className="text-xs text-muted mb-0.5">선택한 날짜</p>
-                        <p className="text-lg font-black text-ink">
-                          {activeDateInfo.month}월 {activeDateInfo.day}일 (
-                          {activeDateInfo.dayName})
-                        </p>
-                        <p className="text-xs text-muted mt-0.5">
-                          {activeDateInfo.isWeekend ? "주말" : "평일"}
-                        </p>
-                      </div>
-                      {!usesHourGrid(activeDateInfo.isWeekend, poll.type) &&
-                        weekdayVotes[activeDateInfo.date] !== undefined && (
-                          <div className="text-right">
-                            <p className="text-xs text-muted mb-1">
-                              다른 멤버 응답
-                            </p>
-                            <p className="text-xl font-black text-ink">
-                              {weekdayVotes[activeDateInfo.date]}
-                              <span className="text-sm font-normal text-muted">
-                                /{totalMembers - 1}명
-                              </span>
-                            </p>
-                            <p className="text-xs text-muted">
-                              {weekdayTime} 가능
-                            </p>
-                          </div>
-                        )}
-                    </div>
-
-                    <div className="p-5">
-                      {usesHourGrid(activeDateInfo.isWeekend, poll.type) ? (
-                        /* 시간 그리드: 시작 시간 복수 선택 */
-                        <div>
-                          <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs font-semibold text-muted">
-                              참여 가능한 시작 시간
-                            </p>
-                            <p className="text-xs text-muted">
-                              {startTime && endTime
-                                ? `${startTime} ~ ${endTime}`
-                                : "시간 미정"}
-                            </p>
-                          </div>
-                          <div className="grid grid-cols-4 gap-1.5 mb-3">
-                            {weekendHourRange.map((hour) => {
-                              const mySelected =
-                                weekendHours[activeDateInfo.date]?.has(hour) ??
-                                false;
-                              const othersCount =
-                                weekendHourVotes[activeDateInfo.date]?.[hour] ??
-                                0;
-                              return (
-                                <button
-                                  key={hour}
-                                  onClick={() =>
-                                    dispatch({
-                                      type: "TOGGLE_HOUR",
-                                      date: activeDateInfo.date,
-                                      hour,
-                                    })
-                                  }
-                                  className={`py-2 rounded-lg text-xs font-medium transition-all ${
-                                    mySelected
-                                      ? "bg-primary text-white"
-                                      : "bg-surface-card text-muted hover:bg-surface-soft border border-hairline"
-                                  }`}
-                                >
-                                  <span>{hour}시</span>
-                                  {othersCount > 0 && (
-                                    <span
-                                      className={`block text-[9px] ${mySelected ? "text-white/60" : "text-muted"}`}
-                                    >
-                                      {othersCount}명
-                                    </span>
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          {selectedDates.has(activeDateInfo.date) && (
-                            <button
-                              onClick={() =>
-                                dispatch({
-                                  type: "TOGGLE_DATE",
-                                  date: activeDateInfo.date,
-                                })
-                              }
-                              className="text-xs text-muted underline underline-offset-2 hover:text-ink"
-                            >
-                              이 날짜 선택 해제
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        /* 평일: 고정 시간 토글 */
-                        <div>
-                          <div className="flex items-center justify-between mb-4">
-                            <div>
-                              <p className="text-sm font-semibold text-ink">
-                                {weekdayTime} 시작
-                              </p>
-                              <p className="text-xs text-muted mt-0.5">
-                                평일은 {weekdayTime} 시작으로 고정
-                              </p>
-                            </div>
-                            {weekdayVotes[activeDateInfo.date] !==
-                              undefined && (
-                              <span className="text-xs text-muted">
-                                다른 멤버 {weekdayVotes[activeDateInfo.date]}명
-                                가능
-                              </span>
-                            )}
-                          </div>
-                          <button
-                            onClick={() =>
-                              dispatch({
-                                type: "TOGGLE_DATE",
-                                date: activeDateInfo.date,
-                              })
-                            }
-                            className={`w-full py-3 rounded-[8px] text-sm font-semibold transition-all border-2 ${
-                              selectedDates.has(activeDateInfo.date)
-                                ? "border-primary bg-primary text-white"
-                                : "border-hairline bg-canvas text-ink hover:border-hairline"
-                            }`}
-                          >
-                            {selectedDates.has(activeDateInfo.date)
-                              ? `✓ ${weekdayTime} 가능`
-                              : `${weekdayTime} 가능으로 표시`}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : !cannotAttend ? (
-                  <div className="bg-canvas rounded-[12px] border border-dashed border-hairline p-8 text-center">
-                    <p className="text-sm text-muted">
-                      달력에서 날짜를 선택하세요
-                    </p>
-                  </div>
-                ) : null}
-
-                {/* 선택 요약 + 저장 카드 */}
-                {(cannotAttend || selectedDates.size > 0) && (
-                  <div className="bg-canvas rounded-[12px] border border-hairline p-5">
-                    {cannotAttend ? (
-                      saved ? (
-                        <div className="text-center py-2">
-                          <p className="text-sm font-bold text-ink mb-1">
-                            ✓ 참여 불가로 저장됐어요
-                          </p>
-                          <p className="text-xs text-muted mt-1">
-                            응답 완료로 카운트됩니다
-                          </p>
-                          <button
-                            onClick={() => dispatch({ type: "MARK_UNSAVED" })}
-                            className="mt-3 text-xs text-muted underline"
-                          >
-                            수정하기
-                          </button>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-xs font-semibold text-muted mb-1">
-                            이번 일정에 참여하기 어려워요
-                          </p>
-                          <p className="text-xs text-muted mb-4">
-                            불참으로 저장해도 응답 완료로 카운트됩니다.
-                          </p>
-                          {saveError && (
-                            <p className="text-xs text-red-500 mb-2">
-                              {saveError}
-                            </p>
-                          )}
-                          <button
-                            onClick={() => void handleSave()}
-                            disabled={saving}
-                            className="w-full py-2.5 bg-primary text-white text-sm font-semibold rounded-[8px] hover:bg-primary/90 transition-colors disabled:opacity-50"
-                          >
-                            {saving ? "저장 중..." : "참여 불가로 저장하기"}
-                          </button>
-                          <button
-                            onClick={() =>
-                              dispatch({
-                                type: "SET_CANNOT_ATTEND",
-                                value: false,
-                              })
-                            }
-                            className="mt-2 w-full text-xs text-muted underline"
-                          >
-                            날짜 선택으로 돌아가기
-                          </button>
-                        </div>
-                      )
-                    ) : (
-                      <>
-                        <p className="text-xs font-semibold text-muted mb-3">
-                          내 가능 일정 요약
-                        </p>
-                        {saved ? (
-                          <div className="text-center py-2">
-                            <p className="text-sm font-bold text-ink mb-1">
-                              ✓ 저장됐어요
-                            </p>
-                            <div className="space-y-1">
-                              {getSummaryLines().map((line, i) => (
-                                <p key={i} className="text-xs text-muted">
-                                  {line}
-                                </p>
-                              ))}
-                            </div>
-                            <button
-                              onClick={() => dispatch({ type: "MARK_UNSAVED" })}
-                              className="mt-3 text-xs text-muted underline"
-                            >
-                              수정하기
-                            </button>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="space-y-1 mb-4">
-                              {getSummaryLines().map((line, i) => (
-                                <p key={i} className="text-xs text-muted">
-                                  {line}
-                                </p>
-                              ))}
-                            </div>
-                            {saveError && (
-                              <p className="text-xs text-red-500 mb-2">
-                                {saveError}
-                              </p>
-                            )}
-                            {!canSave && (
-                              <p className="text-xs text-muted mb-2">
-                                시간을 선택하지 않은 날짜가 있어요
-                              </p>
-                            )}
-                            <button
-                              onClick={() => void handleSave()}
-                              disabled={!canSave || saving}
-                              className="w-full py-2.5 bg-primary text-white text-sm font-semibold rounded-[8px] hover:bg-primary/90 transition-colors disabled:opacity-50"
-                            >
-                              {saving ? "저장 중..." : "저장하기"}
-                            </button>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {/* 참여 불가 버튼 */}
-                {!cannotAttend && !saved && (
-                  <button
-                    onClick={() =>
-                      dispatch({ type: "SET_CANNOT_ATTEND", value: true })
-                    }
-                    className="w-full py-3 border border-dashed border-hairline rounded-[12px] text-xs text-muted hover:border-hairline hover:text-ink transition-all"
-                  >
-                    이번에 참여 불가
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* 모바일 전용: 선택 칩 */}
-            {selectedDates.size > 0 && !cannotAttend && (
-              <div className="md:hidden flex flex-wrap gap-2 mt-3">
-                {dates
-                  .filter((d) => selectedDates.has(d.date))
-                  .map((d) => {
-                    const hrs = weekendHours[d.date];
-                    const hourLabel = usesHourGrid(d.isWeekend, poll.type)
-                      ? hrs && hrs.size > 0
-                        ? [...hrs]
-                            .sort((a, b) => a - b)
-                            .map((h) => `${h}시`)
-                            .join("·")
-                        : "시간 미선택"
-                      : weekdayTime;
-                    return (
-                      <div
-                        key={d.date}
-                        className="flex items-center gap-1.5 bg-primary text-white rounded-full px-3 py-1.5 text-xs"
-                      >
-                        <span>
-                          {spansMonths && `${d.month}월 `}
-                          {d.day}일 ({d.dayName})
-                        </span>
-                        <span className="text-white/60 text-[10px]">
-                          {hourLabel}
-                        </span>
-                        <button
-                          onClick={() =>
-                            dispatch({ type: "TOGGLE_DATE", date: d.date })
-                          }
-                          className="text-white/60 ml-0.5"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    );
-                  })}
-              </div>
-            )}
-
-            {/* 모바일 전용: 참석 불가 상태 카드 */}
-            {cannotAttend && (
-              <div className="md:hidden mt-4 bg-canvas rounded-[12px] border border-hairline p-4">
-                <p className="text-sm font-semibold text-ink mb-1">
-                  이번 일정에 참여하기 어려워요
-                </p>
-                <p className="text-xs text-muted">
-                  아래 버튼으로 저장하거나 날짜 선택으로 돌아갈 수 있어요.
-                </p>
-              </div>
-            )}
-
-            {/* 모바일 전용: 바텀시트 딤 오버레이 */}
-            {activeDateInfo && !cannotAttend && (
-              <div
-                className="md:hidden fixed inset-0 bg-ink/30 z-30"
-                onClick={() =>
-                  dispatch({ type: "SET_ACTIVE_DATE", date: null })
+                onPickDate={(date) =>
+                  dispatch({ type: "SET_ACTIVE_DATE", date })
                 }
               />
-            )}
-
-            {/* 모바일 전용: 바텀시트 */}
-            {activeDateInfo && !cannotAttend && (
-              <div
-                className="md:hidden fixed left-0 right-0 bg-canvas rounded-t-3xl shadow-2xl ring-1 ring-hairline/60 z-40"
-                style={{ bottom: 68 }}
-              >
-                {/* 드래그 핸들 */}
-                <div className="flex justify-center pt-3 pb-1">
-                  <div className="w-10 h-1 rounded-full bg-hairline" />
-                </div>
-
-                <div className="px-4 pt-2 pb-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <p className="text-base font-black text-ink">
-                        {activeDateInfo.month}월 {activeDateInfo.day}일 (
-                        {activeDateInfo.dayName})
-                      </p>
-                      <p className="text-[10px] text-muted mt-0.5">
-                        {activeDateInfo.isWeekend ? "주말" : "평일"}
-                        {usesHourGrid(activeDateInfo.isWeekend, poll.type) &&
-                          activeDateHourVotes &&
-                          Object.keys(activeDateHourVotes).length > 0 && (
-                            <span>
-                              {" "}
-                              · 다른 멤버{" "}
-                              {
-                                otherResponses.filter((r) =>
-                                  r.selected_dates.some(
-                                    (s) => s.date === activeDateInfo.date,
-                                  ),
-                                ).length
-                              }
-                              명 응답
-                            </span>
-                          )}
-                        {!usesHourGrid(activeDateInfo.isWeekend, poll.type) &&
-                          weekdayVotes[activeDateInfo.date] !== undefined && (
-                            <span>
-                              {" "}
-                              · 다른 멤버 {weekdayVotes[activeDateInfo.date]}명
-                              응답
-                            </span>
-                          )}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() =>
-                        dispatch({ type: "SET_ACTIVE_DATE", date: null })
-                      }
-                      className="w-7 h-7 rounded-full bg-surface-soft flex items-center justify-center text-muted text-xs"
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  {usesHourGrid(activeDateInfo.isWeekend, poll.type) ? (
-                    <>
-                      <p className="text-[11px] font-semibold text-muted mb-2.5">
-                        참여 가능한 시작 시간을 선택하세요
-                      </p>
-                      <div className="grid grid-cols-4 gap-1.5 mb-4">
-                        {weekendHourRange.map((hour) => {
-                          const mySelected =
-                            weekendHours[activeDateInfo.date]?.has(hour) ??
-                            false;
-                          const othersCount =
-                            weekendHourVotes[activeDateInfo.date]?.[hour] ?? 0;
-                          return (
-                            <button
-                              key={hour}
-                              onClick={() =>
-                                dispatch({
-                                  type: "TOGGLE_HOUR",
-                                  date: activeDateInfo.date,
-                                  hour,
-                                })
-                              }
-                              className={`rounded-[8px] py-2.5 text-[11px] font-semibold flex flex-col items-center gap-0.5 border ${
-                                mySelected
-                                  ? "bg-primary text-white border-transparent"
-                                  : "border-hairline text-muted"
-                              }`}
-                            >
-                              <span>{hour}시</span>
-                              {othersCount > 0 && (
-                                <span
-                                  className={`text-[9px] ${mySelected ? "text-white/60" : "text-blue-400"}`}
-                                >
-                                  {othersCount}명
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="mb-4">
-                      <button
-                        onClick={() =>
-                          dispatch({
-                            type: "TOGGLE_DATE",
-                            date: activeDateInfo.date,
-                          })
-                        }
-                        className={`w-full py-3 rounded-[8px] text-sm font-semibold transition-all border-2 ${
-                          selectedDates.has(activeDateInfo.date)
-                            ? "border-primary bg-primary text-white"
-                            : "border-hairline bg-canvas text-ink"
-                        }`}
-                      >
-                        {selectedDates.has(activeDateInfo.date)
-                          ? `✓ ${weekdayTime} 가능`
-                          : `${weekdayTime} 가능으로 표시`}
-                      </button>
-                    </div>
-                  )}
-
-                  <button
-                    onClick={() =>
-                      dispatch({ type: "SET_ACTIVE_DATE", date: null })
-                    }
-                    className="w-full bg-primary text-white rounded-[12px] py-3 text-sm font-bold"
-                  >
-                    완료
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* 모바일 전용: 하단 고정 액션바 */}
-            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-canvas border-t border-hairline px-4 py-3 z-30 flex gap-2">
-              {saveError ? (
-                <p className="absolute -top-6 left-4 text-xs text-red-500">
-                  {saveError}
-                </p>
-              ) : (
-                !saved &&
-                !cannotAttend &&
-                selectedDates.size > 0 &&
-                !canSave && (
-                  <p className="absolute -top-6 left-4 text-xs text-muted">
-                    시간을 선택하지 않은 날짜가 있어요
-                  </p>
-                )
-              )}
-              {saved ? (
-                <div className="flex-1 flex items-center justify-between px-1">
-                  <p className="text-sm font-semibold text-ink">✓ 저장됐어요</p>
-                  <button
-                    onClick={() => dispatch({ type: "MARK_UNSAVED" })}
-                    className="text-xs text-muted underline"
-                  >
-                    수정하기
-                  </button>
-                </div>
-              ) : cannotAttend ? (
-                <>
-                  <button
-                    onClick={() =>
-                      dispatch({ type: "SET_CANNOT_ATTEND", value: false })
-                    }
-                    className="flex-1 border border-hairline text-muted rounded-[12px] py-2.5 text-sm font-medium"
-                  >
-                    날짜 선택으로
-                  </button>
-                  <button
-                    onClick={() => void handleSave()}
-                    disabled={saving}
-                    className="flex-[2] bg-primary text-white rounded-[12px] py-2.5 text-sm font-bold disabled:opacity-50"
-                  >
-                    {saving ? "저장 중..." : "참여 불가로 저장"}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={() =>
-                      dispatch({ type: "SET_CANNOT_ATTEND", value: true })
-                    }
-                    className="flex-1 border border-hairline text-muted rounded-[12px] py-2.5 text-sm font-medium"
-                  >
-                    참석 불가
-                  </button>
-                  <button
-                    onClick={() => void handleSave()}
-                    disabled={!canSave || saving}
-                    className="flex-[2] bg-primary text-white rounded-[12px] py-2.5 text-sm font-bold disabled:opacity-40"
-                  >
-                    {saving ? "저장 중..." : "저장하기"}
-                  </button>
-                </>
-              )}
+              {phone ? null : <VoteSelectPanel {...selectProps} />}
             </div>
-          </>
+            {phone && <VoteSelectPhone {...selectProps} />}
+          </div>
         )}
       </div>
 
