@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import type { ArticleRefreshStatus } from "../../lib/article-refresh";
 import {
   getMeetingMonth,
   getRecordCurrentMonth,
@@ -51,6 +52,8 @@ interface RecordPageProps {
   announcement: Announcement | null;
   onEdit: (article: Retrospective) => void;
   onDelete: (id: string) => Promise<void>;
+  refreshStatus: ArticleRefreshStatus | undefined;
+  onRefresh: (id: string) => Promise<void>;
 }
 
 // 연도 보기로 올 때 달력이 실어 보낸 "보던 모임 달"
@@ -82,6 +85,8 @@ export default function RecordPage({
   announcement,
   onEdit,
   onDelete,
+  refreshStatus,
+  onRefresh,
 }: RecordPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -247,6 +252,8 @@ export default function RecordPage({
             memberId={memberId}
             onEdit={onEdit}
             onDelete={onDelete}
+            refreshStatus={refreshStatus}
+            onRefresh={onRefresh}
             keyboardEnabled={!addModalOpen}
           />
         ) : (

@@ -25,6 +25,10 @@ import { fetchSessionQuestions } from "./lib/session-questions";
 import { parseErrorMessage } from "./lib/parse-errors";
 import { detectSourceType } from "./lib/source-type";
 import { saveUploadedImages } from "./lib/article-images";
+import {
+  refreshArticle,
+  type ArticleRefreshStatus,
+} from "./lib/article-refresh";
 import Layout from "./components/Layout";
 import AddArticleModal from "./components/AddArticleModal";
 import LoginPage from "./components/LoginPage";
@@ -111,6 +115,9 @@ export default function App() {
   const isWriting = useMatch("/write/:id?") !== null;
   const isRecordList = isRecord && !recordRoute.id;
   const [articles, setArticles] = useState<Retrospective[]>([]);
+  const [articleRefresh, setArticleRefresh] = useState<
+    Record<string, ArticleRefreshStatus | undefined>
+  >({});
   const [loading, setLoading] = useState(true);
   const [articlesError, setArticlesError] = useState(false);
   const [engagementError, setEngagementError] = useState(false);
@@ -357,6 +364,38 @@ export default function App() {
     setArticles((prev) =>
       prev.map((a) => (a.id === articleId ? { ...a, avatar } : a)),
     );
+  };
+
+  const handleRefreshArticle = async (id: string) => {
+    if (articleRefresh[id]?.phase === "pending") return;
+    setArticleRefresh((prev) => ({ ...prev, [id]: { phase: "pending" } }));
+    const result = await refreshArticle(id).catch(() => ({
+      message: parseErrorMessage("UNREACHABLE"),
+    }));
+    if ("article" in result) {
+      const { content_html, content_markdown, parse_status, updated_at } =
+        result.article;
+      setArticles((prev) =>
+        prev.map((article) =>
+          article.id === id
+            ? {
+                ...article,
+                content_html,
+                content_markdown,
+                parse_status,
+                updated_at,
+              }
+            : article,
+        ),
+      );
+    }
+    setArticleRefresh((prev) => ({
+      ...prev,
+      [id]:
+        "article" in result
+          ? { phase: "success" }
+          : { phase: "failure", message: result.message },
+    }));
   };
 
   // 글 수정
@@ -614,6 +653,10 @@ export default function App() {
                 onAddClick={() => setShowAddModal(true)}
                 onEdit={handleEditArticleAction}
                 onDelete={handleDeleteArticle}
+                refreshStatus={
+                  recordRoute.id ? articleRefresh[recordRoute.id] : undefined
+                }
+                onRefresh={handleRefreshArticle}
                 addModalOpen={showAddModal || editingArticle !== null}
                 announcement={
                   typeof announcement === "object" ? announcement : null

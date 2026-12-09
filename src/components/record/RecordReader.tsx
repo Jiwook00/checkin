@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import type { ArticleRefreshStatus } from "../../lib/article-refresh";
 import { getArticleAvatar } from "../../lib/avatar";
 import { getRecordNeighbors, type RecordMeeting } from "../../lib/record";
 import { recordPath } from "../../lib/record-route";
@@ -18,10 +19,12 @@ interface RecordReaderProps {
   keyboardEnabled: boolean;
   onEdit: (article: Retrospective) => void;
   onDelete: (id: string) => Promise<void>;
+  refreshStatus: ArticleRefreshStatus | undefined;
+  onRefresh: (id: string) => Promise<void>;
 }
 
 const readerButton =
-  "inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 text-sm leading-[1.3] font-semibold whitespace-nowrap hover:border-paper-soft disabled:opacity-40";
+  "inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 font-paper-title text-sm leading-[1.3] font-semibold whitespace-nowrap hover:border-paper-soft disabled:opacity-40";
 
 function getNickname(article: Retrospective) {
   return article.checkin_members?.nickname ?? "알 수 없음";
@@ -109,6 +112,8 @@ export default function RecordReader({
   keyboardEnabled,
   onEdit,
   onDelete,
+  refreshStatus,
+  onRefresh,
 }: RecordReaderProps) {
   const navigate = useNavigate();
   const panel = useRef<HTMLElement>(null);
@@ -118,6 +123,8 @@ export default function RecordReader({
   const nextPath = next && recordPath(meeting.month, next.id);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
+  const canRefresh = article.content_type === "url" && !!article.source_url;
+  const actionsBusy = deleting || refreshStatus?.phase === "pending";
 
   const deleteArticle = async () => {
     if (!window.confirm("이 회고 글을 삭제할까요?")) return;
@@ -136,7 +143,8 @@ export default function RecordReader({
     window.scrollTo(0, 0);
   }, []);
 
-  useEffect(() => {
+  // 읽기 화면에 포커스를 옮기기 전에 키보드 이동을 받을 수 있게 한다.
+  useLayoutEffect(() => {
     if (!keyboardEnabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (
@@ -267,7 +275,7 @@ export default function RecordReader({
               <button
                 type="button"
                 className={readerButton}
-                disabled={deleting}
+                disabled={actionsBusy}
                 onClick={() => onEdit(article)}
               >
                 글 수정
@@ -275,11 +283,38 @@ export default function RecordReader({
               <button
                 type="button"
                 className={readerButton}
-                disabled={deleting}
+                disabled={actionsBusy}
                 onClick={() => void deleteArticle()}
               >
                 글 삭제
               </button>
+              {canRefresh && (
+                <>
+                  <button
+                    type="button"
+                    className={`${readerButton} aria-disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink`}
+                    aria-disabled={actionsBusy}
+                    onClick={() => {
+                      if (actionsBusy) return;
+                      setDeleteError(false);
+                      void onRefresh(article.id);
+                    }}
+                  >
+                    원문 다시 가져오기
+                  </button>
+                  <p
+                    role="status"
+                    className="w-full text-sm break-keep text-paper-soft empty:sr-only"
+                  >
+                    {refreshStatus?.phase === "pending" &&
+                      "원문을 다시 가져오는 중이에요."}
+                    {refreshStatus?.phase === "success" &&
+                      "원문을 다시 가져왔어요."}
+                    {refreshStatus?.phase === "failure" &&
+                      `${article.parse_status === "failed" ? "기존 글은 그대로예요." : "기존 본문을 그대로 보여드려요."} ${refreshStatus.message}`}
+                  </p>
+                </>
+              )}
               {deleteError && (
                 <p role="alert">글을 삭제하지 못했어요. 다시 시도해 주세요.</p>
               )}
