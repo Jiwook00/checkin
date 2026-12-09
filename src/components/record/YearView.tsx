@@ -23,7 +23,7 @@ interface YearViewProps {
 }
 
 const pill =
-  "inline-flex min-h-9 items-center rounded-paper-pill px-3.5 pt-[5px] pb-[3px] font-paper-title text-lg";
+  "inline-flex min-h-9 items-center rounded-paper-pill px-2.5 pt-[5px] pb-[3px] font-paper-title text-base font-semibold sm:px-3.5 sm:text-lg";
 
 // /:year — 열두 달을 한눈에 보고 다른 달로 찾아간다. 맥락 칸은 없다.
 export default function YearView({
@@ -76,13 +76,13 @@ export default function YearView({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <Link
           to={recordPath(backMonth)}
-          className="inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 text-sm whitespace-nowrap hover:border-paper-soft"
+          className="inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 text-sm font-semibold whitespace-nowrap hover:border-paper-soft"
         >
           ← {Number(backMonth.slice(5))}월로
         </Link>
         <nav
           aria-label="연도"
-          className="inline-flex gap-0.5 rounded-paper-pill bg-paper-context p-1"
+          className="inline-flex flex-wrap gap-0.5 rounded-paper-pill bg-paper-context p-1"
         >
           {years.map((value) => (
             <Link
@@ -125,7 +125,7 @@ export default function YearView({
               type="button"
               aria-pressed={pressed}
               onClick={() => setWho(id || null)}
-              className={`min-h-8 rounded-paper-pill border px-3 text-sm ${
+              className={`min-h-8 rounded-paper-pill border px-3 text-[13px] font-medium ${
                 pressed
                   ? "border-paper-ink bg-paper-ink text-paper-white"
                   : "border-paper-line bg-paper-white hover:border-paper-soft"

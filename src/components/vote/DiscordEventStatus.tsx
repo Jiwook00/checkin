@@ -25,16 +25,34 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function DiscordEventStatus({ pollId }: { pollId: string }) {
   const [event, setEvent] = useState<PollDiscordEvent | null>(null);
   const [waiting, setWaiting] = useState(true);
-  const [requestError, setRequestError] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<{
+    message: string;
+    canSync: boolean;
+  } | null>(null);
   const alive = useRef(true);
+
+  const readEvent = useCallback(async () => {
+    try {
+      return await getPollDiscordEvent(pollId);
+    } catch {
+      if (alive.current) {
+        setRequestError({
+          message: "디스코드 이벤트를 불러오지 못했어요.",
+          canSync: false,
+        });
+        setWaiting(false);
+      }
+      return undefined;
+    }
+  }, [pollId]);
 
   // synced_at 이 바뀔 때까지 기다린다. 클라이언트와 서버 시계를 비교하지 않으려고 이전 값과만 비교한다
   const waitForSync = useCallback(
     async (prevSyncedAt: string | null) => {
       for (let i = 0; i < POLL_TRIES; i++) {
         await sleep(POLL_INTERVAL_MS);
-        const next = await getPollDiscordEvent(pollId);
-        if (!alive.current) return;
+        const next = await readEvent();
+        if (!alive.current || next === undefined) return;
         if (next && next.discord_event_synced_at !== prevSyncedAt) {
           setEvent(next);
           break;
@@ -42,14 +60,14 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
       }
       if (alive.current) setWaiting(false);
     },
-    [pollId],
+    [readEvent],
   );
 
   useEffect(() => {
     alive.current = true;
     void (async () => {
-      const current = await getPollDiscordEvent(pollId);
-      if (!alive.current) return;
+      const current = await readEvent();
+      if (!alive.current || current === undefined) return;
       setEvent(current);
       // 확정 직후라 아직 한 번도 동기화되지 않았으면 결과를 조금 기다린다
       if (current && !current.discord_event_synced_at) {
@@ -61,14 +79,14 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
     return () => {
       alive.current = false;
     };
-  }, [pollId, waitForSync]);
+  }, [readEvent, waitForSync]);
 
   const handleRetry = async () => {
     setRequestError(null);
     setWaiting(true);
     const { error } = await syncDiscordEvent(pollId);
     if (error) {
-      setRequestError(error);
+      setRequestError({ message: error, canSync: true });
       setWaiting(false);
       return;
     }
@@ -81,9 +99,9 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
   if (waiting) {
     label = "디스코드 이벤트 확인 중...";
   } else if (requestError) {
-    label = requestError;
+    label = requestError.message;
     tone = "text-error";
-    canRetry = true;
+    canRetry = requestError.canSync;
   } else if (event?.discord_event_error) {
     label = errorLabel(event.discord_event_error);
     tone = "text-error";
@@ -98,7 +116,10 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
 
   return (
     <div className="mt-4 pt-4 border-t border-hairline-soft flex items-center justify-between gap-3 text-left">
-      <p className={`text-xs ${tone}`}>
+      <p
+        role={requestError ? "alert" : undefined}
+        className={`text-xs ${tone}`}
+      >
         <span className="text-muted-soft">관리자 · </span>
         {label}
       </p>

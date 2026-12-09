@@ -100,7 +100,9 @@ export default function RecordContextPanel({
         <div className="mt-2.5 grid grid-cols-[10px_minmax(0,1fr)] items-start gap-2.5">
           <i className="mt-1.5 size-2.5 rounded-[3px] bg-(--mc)" />
           <p>
-            <b className="font-paper-title text-[15px] font-normal">{title}</b>
+            <b className="font-paper-title text-[15px] font-semibold">
+              {title}
+            </b>
             {detail.length > 0 && (
               <span className="block text-paper-soft">
                 {detail.join(" · ")}
@@ -115,7 +117,9 @@ export default function RecordContextPanel({
           aria-label="공지"
           className="rounded-paper-card border border-paper-line bg-paper-card px-4 py-3.5"
         >
-          <h2 className="mb-1.5 font-paper-title text-[15px]">공지</h2>
+          <h2 className="mb-1.5 font-paper-title text-[15px] font-bold">
+            공지
+          </h2>
           <p className="whitespace-pre-wrap wrap-anywhere text-[15px] leading-relaxed">
             {announcement.content}
           </p>

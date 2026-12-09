@@ -102,23 +102,23 @@ export default function MonthBanner({
       data-testid="month-banner"
       className="relative grid min-h-[190px] grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[18px] overflow-hidden rounded-paper-banner bg-(--mc) px-[26px] pt-[22px] pb-16 text-(--on) md:h-[176px] md:min-h-0 md:grid-cols-[auto_minmax(0,1fr)_auto] md:pb-[22px]"
     >
-      <p className="font-paper-title text-[80px] leading-[0.82] tracking-[-0.02em] md:text-[104px]">
+      <p className="font-paper-display text-[80px] leading-[0.82] tracking-[-0.02em] md:text-[104px]">
         {monthNumber}
       </p>
       <div className="pt-1.5">
-        <p className="font-paper-title text-[15px] opacity-80">
+        <p className="text-[15px] leading-relaxed opacity-80">
           {ENGLISH_MONTHS[monthNumber - 1]} {month.slice(0, 4)}
         </p>
-        <h1 className="mt-1 font-paper-title text-[21px] leading-tight md:text-[26px]">
+        <h1 className="mt-1 font-paper-title text-[21px] leading-tight font-bold tracking-[-0.02em] md:text-[26px]">
           {getRecordReviewPeriod(month)}을 돌아보는 날
         </h1>
         {vote !== null ? (
-          <p className="mt-1.5 font-paper-title text-sm opacity-80">
+          <p className="mt-1.5 text-sm leading-relaxed opacity-80">
             날짜를 정하는 중이에요
           </p>
         ) : (
           countdown === null && (
-            <p className="mt-1.5 font-paper-title text-sm opacity-80">
+            <p className="mt-1.5 text-sm leading-relaxed opacity-80">
               {writers}명이 썼어요
             </p>
           )
@@ -127,20 +127,20 @@ export default function MonthBanner({
       {allowAdd && (
         <div className="relative z-10 col-span-full mt-2.5 flex items-center gap-2 md:col-span-1 md:mt-0">
           {countdown !== null && (
-            <span className="rounded-paper-pill bg-[color-mix(in_srgb,var(--on)_18%,transparent)] px-3 py-1.5 font-paper-title text-[15px] whitespace-nowrap">
+            <span className="rounded-paper-pill bg-[color-mix(in_srgb,var(--on)_18%,transparent)] px-3 py-1.5 font-paper-title text-[15px] leading-[1.3] font-semibold whitespace-nowrap">
               {countdown === 0 ? "D-DAY" : `D-${countdown}`}
             </span>
           )}
           {vote === "open" || (vote === "none" && isAdmin) ? (
             <Link
               to="/vote"
-              className="grid min-h-[38px] place-items-center rounded-paper-pill border-2 border-(--on) px-4 py-1.5 font-paper-title text-[15px] whitespace-nowrap text-(--on) no-underline"
+              className="grid min-h-[38px] place-items-center rounded-paper-pill border-2 border-(--on) px-4 py-1.5 font-paper-title text-[15px] leading-[1.3] font-semibold whitespace-nowrap text-(--on) no-underline"
             >
               {vote === "open" ? "투표하러 가기" : "투표 만들기"}
             </Link>
           ) : (
             vote === "none" && (
-              <span className="font-paper-title text-sm whitespace-nowrap opacity-85">
+              <span className="text-sm leading-relaxed whitespace-nowrap opacity-85">
                 아직 일정이 없어요
               </span>
             )
@@ -148,7 +148,7 @@ export default function MonthBanner({
           <button
             type="button"
             onClick={onAddClick}
-            className="min-h-[38px] rounded-paper-pill bg-(--on) px-4 py-2 font-paper-title text-[15px] whitespace-nowrap text-(--mc)"
+            className="min-h-[38px] rounded-paper-pill bg-(--on) px-4 py-2 font-paper-title text-[15px] leading-[1.3] font-semibold whitespace-nowrap text-(--mc)"
           >
             + 글 추가
           </button>

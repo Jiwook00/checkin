@@ -160,7 +160,7 @@ export default function VotePage({
     Record<string, MemberInfo>
   >({});
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [creating, setCreating] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -209,7 +209,7 @@ export default function VotePage({
   useEffect(() => {
     async function load() {
       setLoading(true);
-      setLoadError(false);
+      setLoadError(null);
 
       if (!poll) {
         setLoading(false);
@@ -255,7 +255,7 @@ export default function VotePage({
           }
         }
       } catch {
-        setLoadError(true);
+        setLoadError("데이터를 불러오지 못했어요. 새로고침해주세요.");
       } finally {
         setLoading(false);
       }
@@ -275,8 +275,8 @@ export default function VotePage({
   if (loadError) {
     return (
       <div className="py-20 text-center">
-        <p className="text-sm text-red-400">
-          데이터를 불러오지 못했어요. 새로고침해주세요.
+        <p role="alert" className="text-sm text-error">
+          {loadError}
         </p>
       </div>
     );
@@ -464,8 +464,11 @@ export default function VotePage({
       });
     } else {
       dispatch({ type: "MARK_SAVED" });
-      const updated = await getVoteResponses(poll.id, dates);
-      setResponses(updated);
+      try {
+        setResponses(await getVoteResponses(poll.id, dates));
+      } catch {
+        setLoadError("응답은 저장했지만 득표 현황을 불러오지 못했어요.");
+      }
     }
     setSaving(false);
   };

@@ -68,6 +68,7 @@ export default function WritePage({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [loadingArticle, setLoadingArticle] = useState(!!editId);
+  const [loadError, setLoadError] = useState(false);
   const [pendingContent, setPendingContent] = useState<object | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const handleImageFileRef = useRef<((file: File) => Promise<void>) | null>(
@@ -129,8 +130,12 @@ export default function WritePage({
         >,
         { merge: false }
       >()
-      .then(({ data }) => {
-        if (!data) return;
+      .then(({ data, error }) => {
+        setLoadingArticle(false);
+        if (error || !data) {
+          setLoadError(true);
+          return;
+        }
         setTitle(data.title);
         setSession(data.session);
         setEditAvatar(data.avatar);
@@ -140,7 +145,6 @@ export default function WritePage({
         } catch {
           /* no-op */
         }
-        setLoadingArticle(false);
       });
   }, [editId]);
 
@@ -312,14 +316,19 @@ export default function WritePage({
         <button
           type="button"
           onClick={() => void handleSave()}
-          disabled={saving}
+          disabled={saving || loadingArticle || loadError}
           className="rounded-[8px] bg-primary px-4 py-1.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active disabled:opacity-50"
         >
           {saving ? "저장 중..." : editId ? "수정 완료" : "저장"}
         </button>
       </div>
 
-      <div className="mx-auto max-w-2xl px-4 pb-20">
+      {loadError && (
+        <p role="alert" className="px-4 py-20 text-center text-sm text-error">
+          수정할 글을 불러오지 못했어요.
+        </p>
+      )}
+      <div hidden={loadError} className="mx-auto max-w-2xl px-4 pb-20">
         {loadingArticle ? (
           <div className="py-20 text-center text-sm text-muted">
             불러오는 중...
