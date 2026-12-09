@@ -89,8 +89,14 @@ test("F18 멤버에게는 투표 중 일정의 삭제 버튼이 없다", async (
   await loaded;
   // 시드에 열린 투표(2026-12)가 있다
   await page.goto("/vote");
-  await expect(page.getByText("일정 조율")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "12월 모임 날을 고르고 있어요" }),
+  ).toBeVisible();
   await expect(page.getByText("현황 보기")).toBeVisible();
+  // 멤버의 ⋯ 메뉴에는 수정만 있다
+  await page.getByRole("button", { name: "일정 더 보기" }).click();
+  await expect(page.getByRole("menuitem", { name: "수정" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "삭제" })).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "삭제", exact: true }),
   ).toHaveCount(0);
@@ -132,10 +138,14 @@ test("F18 관리자는 투표 중 일정을 지운다", async ({ page, checkScre
     id = ((await created.json()) as { id: string }[])[0]?.id ?? "";
 
     await page.goto("/vote");
-    await expect(page.getByText("일정 조율")).toBeVisible();
-    const open = page.getByRole("button", { name: "삭제", exact: true });
+    await expect(
+      page.getByRole("heading", { name: "2월 모임 날을 고르고 있어요" }),
+    ).toBeVisible();
+    // 삭제는 ⋯ 메뉴에 있다
+    await page.getByRole("button", { name: "일정 더 보기" }).click();
+    const open = page.getByRole("menuitem", { name: "삭제" });
     await expect(open).toBeVisible();
-    await checkScreen("관리자에게 삭제 버튼이 보인다");
+    await checkScreen("관리자에게 삭제 메뉴가 보인다");
     await open.click();
     await page
       .getByText("일정을 삭제할까요?")
