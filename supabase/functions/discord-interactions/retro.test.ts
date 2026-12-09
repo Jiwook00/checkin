@@ -194,18 +194,23 @@ Deno.test(
   },
 );
 
-Deno.test("E23 글이 없는 멤버 이름은 쓰지 않고 구두 발표 안내를 둔다", () => {
-  const { content } = buildRetroMessage({
-    ...base,
-    articles: [article({ nickname: "하나" })],
-  });
-  assertStringIncludes(content, "구두로");
-  assertStringIncludes(content, "하나");
-});
+Deno.test(
+  "E23 글 쓴 사람만 싣고 글 안 쓴 사람 안내(구두 발표 등)는 쓰지 않는다",
+  () => {
+    const { content } = buildRetroMessage({
+      ...base,
+      articles: [article({ nickname: "하나" })],
+    });
+    assertStringIncludes(content, "하나");
+    assertFalse(content.includes("구두"));
+    assertFalse(content.includes("글이 없는 멤버"));
+  },
+);
 
-Deno.test("E23 글이 하나도 없으면 빈 상태와 회차 링크를 게시한다", () => {
+Deno.test("E23 글이 하나도 없으면 빈 상태와 회차 링크만 게시한다", () => {
   const { content } = buildRetroMessage({ ...base, articles: [] });
   assertStringIncludes(content, "아직 올라온 글이 없어요");
+  assertFalse(content.includes("구두"));
   assertStringIncludes(content, `${SITE}/2026/12`);
   assertFalse(/^1\. /m.test(content));
 });

@@ -192,18 +192,11 @@ export function buildRetroMessage(input: RetroMessageInput): RetroMessage {
   }
 
   const entries = groupByMember(input.articles);
+  // 글 쓴 사람만 싣는다. 글 안 쓴 사람은 따로 안내하지 않고 넘어간다
   const tail =
     entries.length === 0
-      ? [
-          "",
-          "아직 올라온 글이 없어요. 구두로 발표해도 좋아요.",
-          `회차 보기: ${sessionUrl}`,
-        ]
-      : [
-          "",
-          "글이 없는 멤버도 구두로 발표할 수 있어요.",
-          `회차 보기: ${sessionUrl}`,
-        ];
+      ? ["", "아직 올라온 글이 없어요.", `회차 보기: ${sessionUrl}`]
+      : ["", `회차 보기: ${sessionUrl}`];
 
   const fixed = [...head, ...tail].join("\n").length;
   let budget = MESSAGE_MAX - fixed - OVERFLOW_RESERVE;
