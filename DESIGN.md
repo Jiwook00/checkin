@@ -39,14 +39,33 @@
 
 ## 모서리 반경
 
-| 토큰                    | 값    | 쓰임                     |
-| ----------------------- | ----- | ------------------------ |
-| `--radius-paper-day`    | 8px   | 달력 날짜                |
-| `--radius-paper-menu`   | 14px  | 아이콘 메뉴 항목과 로고  |
-| `--radius-paper-card`   | 16px  | 회고 카드                |
-| `--radius-paper-reader` | 18px  | 읽기 패널                |
-| `--radius-paper-banner` | 20px  | 달 배너                  |
-| `--radius-paper-pill`   | 999px | 출처 칩과 배너·읽기 버튼 |
+| 토큰                    | 값    | 쓰임                    |
+| ----------------------- | ----- | ----------------------- |
+| `--radius-paper-day`    | 8px   | 달력 날짜               |
+| `--radius-paper-field`  | 12px  | 입력칸(`PaperField`)    |
+| `--radius-paper-menu`   | 14px  | 아이콘 메뉴 항목과 로고 |
+| `--radius-paper-card`   | 16px  | 회고 카드               |
+| `--radius-paper-reader` | 18px  | 읽기 패널               |
+| `--radius-paper-banner` | 20px  | 달 배너                 |
+| `--radius-paper-pill`   | 999px | 출처 칩, 버튼, 스위치   |
+
+## 공통 부품
+
+기록 밖 화면(일정·사진첩·업데이트·프로필·관리)도 `paper-bg` 바탕에 아래 부품을 쓴다. 파일은 [`src/components/paper/`](src/components/paper/)에 있다. 새 버튼·입력·모달을 직접 꾸미지 말고 이 부품을 쓴다.
+
+| 부품          | 쓰는 법                                                                                     | 모양                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `PaperButton` | `variant`: `ink`(기본)·`line`·`onBanner`, `size`: `md`(기본)·`sm`. 나머지는 `<button>` 속성 | 알약. `ink`는 먹색 바탕·흰 글자, `line`은 카드 종이에 선, `onBanner`는 배너 글자색(`--on`) 18%. 비활성은 투명도 40%      |
+| 링크 버튼     | `paperButtonClass(variant, size)`를 `<Link>`·`<a>`의 `className`에                          | `PaperButton`과 같다                                                                                                     |
+| `PaperField`  | `label`·`hint`·`error`와 `as`: `input`(기본)·`textarea`·`select`. 나머지는 그 요소의 속성   | 라벨 14px 600 `paper-soft`, 칸은 카드 종이·`paper-line` 선·반경 12px, 포커스는 먹색 선. 오류는 빨간 선과 아래 한 줄      |
+| `PaperSwitch` | `checked`·`onChange(next)`, 이름은 `label` 또는 보이는 글의 id를 `labelledBy`로             | `role="switch"`, 44×24. 켜짐 먹색, 꺼짐 `paper-line`                                                                     |
+| `PaperDialog` | `open`·`onClose`·`title`·`children`. Esc·바깥 누르기·닫기 버튼이 모두 `onClose`를 부른다    | 네이티브 `<dialog>`. 데스크톱은 가운데 카드(최대 448px, 반경 18px), 폰은 아래에서 올라오는 시트. 닫히면 연 버튼에 포커스 |
+| `PageHeader`  | `title`·`description`·`actions`                                                             | 제목 26px(폰 22px) 700, 설명 `paper-soft`. 버튼은 오른쪽, 좁으면 아래 줄                                                 |
+| `EmptyState`  | `kind`: `loading`·`empty`·`error`, `title`·`description`·`action`                           | 카드 종이 칸 가운데 정렬. 로딩은 `role="status"`와 도는 원, 오류는 `role="alert"`와 빨간 제목                            |
+
+- 버튼은 한 화면에 `ink` 하나를 주 동작으로 두고 나머지는 `line`이다. 달 배너 위에서는 `onBanner`를 쓴다.
+- 기록 밖 화면의 본문 폭은 `max-w-4xl`이다(`Layout`).
+- 오류 빨강은 아직 기본 토큰 `--color-error`를 쓴다.
 
 ## 화면에 적용할 때
 
@@ -57,4 +76,4 @@
 
 ## 기본 토큰
 
-`src/index.css`의 첫 번째 `@theme`에 있는 `--color-primary`, `--color-ink`, `--color-surface-*` 등은 기록 밖의 일정·프로필·로그인·관리자 화면이 쓴다. 아무 화면도 쓰지 않는 토큰은 정리 이슈 [#180](https://github.com/Jiwook00/checkin/issues/180)에서 지웠다(`--color-surface-dark`, `--color-surface-dark-elevated`).
+`src/index.css`의 첫 번째 `@theme`에 있는 `--color-primary`, `--color-ink`, `--color-surface-*` 등은 아직 공통 부품으로 바꾸지 않은 일정·프로필·로그인·관리자 화면의 안쪽이 쓴다. 에픽 #222에서 화면을 하나씩 공통 부품으로 바꾸고 [#237](https://github.com/Jiwook00/checkin/issues/237)에서 정리한다. 아무 화면도 쓰지 않는 토큰은 정리 이슈 [#180](https://github.com/Jiwook00/checkin/issues/180)에서 지웠다(`--color-surface-dark`, `--color-surface-dark-elevated`).
