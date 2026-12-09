@@ -27,4 +27,10 @@ export const COMMAND_DEFINITIONS = [
       },
     ],
   },
+  {
+    name: "회고시작",
+    description: "오늘 온라인 모임의 발표 순서와 글 링크를 채널에 올려요",
+    type: COMMAND_TYPE_CHAT_INPUT,
+    contexts: [CONTEXT_GUILD],
+  },
 ];

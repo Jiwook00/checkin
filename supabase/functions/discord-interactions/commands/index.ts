@@ -4,6 +4,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Interaction } from "../interaction.ts";
 import { handleContribute } from "./contribute.ts";
+import { handleRetroStart } from "./retro-start.ts";
 
 export { COMMAND_DEFINITIONS } from "./definitions.ts";
 
@@ -19,4 +20,5 @@ export type CommandHandler = (
 
 export const COMMANDS: Record<string, CommandHandler> = {
   기여: handleContribute,
+  회고시작: handleRetroStart,
 };

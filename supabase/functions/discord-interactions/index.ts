@@ -4,7 +4,7 @@
 // 서명은 받은 바이트 그대로 검증하고, 통과한 뒤에만 JSON으로 읽는다.
 // 공개키(DISCORD_PUBLIC_KEY)가 없거나 형식이 틀리면 모든 요청을 거절한다.
 // body와 헤더는 로그·응답에 남기지 않는다.
-// PING(type 1)은 바로 답하고, 슬래시 커맨드(type 2)는 data.name 으로 commands/ 의 핸들러에 넘긴다 (#133 /기여).
+// PING(type 1)은 바로 답하고, 슬래시 커맨드(type 2)는 data.name 으로 commands/ 의 핸들러에 넘긴다 (#133 /기여, #217 /회고시작).
 // 모르는 커맨드는 ephemeral 안내로 답한다. 커맨드를 늘리면 등록 스크립트(scripts/discord-register-commands.ts)를 다시 돌린다
 
 import { createClient } from "@supabase/supabase-js";
@@ -12,9 +12,9 @@ import { fail, json } from "../_shared/http.ts";
 import { COMMANDS } from "./commands/index.ts";
 import {
   ephemeral,
+  type Interaction,
   INTERACTION_APPLICATION_COMMAND,
   INTERACTION_PING,
-  type Interaction,
 } from "./interaction.ts";
 import { importPublicKey, verifyDiscordRequest } from "./verify.ts";
 
@@ -39,8 +39,9 @@ Deno.serve(async (req) => {
     rawBody,
     Math.floor(Date.now() / 1000),
   );
-  if (!verified)
+  if (!verified) {
     return fail(401, "UNAUTHENTICATED", "서명이 올바르지 않습니다");
+  }
 
   let interaction: Interaction;
   try {

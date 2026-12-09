@@ -18,6 +18,7 @@ import {
 
 const SUPABASE_URL = "http://supabase.test";
 const GUILD_ID = "guild-1";
+const CHANNEL_ID = "voice-chat-1";
 const USER_ID = "user-1";
 const ROLE_ID = "role-dev";
 const APP_ID = "app-1";
@@ -44,6 +45,7 @@ Deno.env.set(
 Deno.env.set("SUPABASE_URL", SUPABASE_URL);
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-role-test");
 Deno.env.set("DISCORD_GUILD_ID", GUILD_ID);
+Deno.env.set("DISCORD_EVENT_VOICE_CHANNEL_ID", CHANNEL_ID);
 Deno.env.set("DISCORD_DEVELOPER_ROLE_ID", ROLE_ID);
 Deno.env.set("DISCORD_BOT_TOKEN", "bot-token-test");
 Deno.env.set("GITHUB_INVITE_TOKEN", "github-token-test");
@@ -252,8 +254,9 @@ Deno.test(
               ? jsonResponse(404, { message: "Not Found" })
               : jsonResponse(201, { id: 1 });
           }
-          if (url.pathname.endsWith("/invitations"))
+          if (url.pathname.endsWith("/invitations")) {
             return jsonResponse(200, []);
+          }
         }
         if (url.host === "discord.com") {
           if (
@@ -304,5 +307,366 @@ Deno.test(
     assertStringIncludes(message.content, "GitHub 초대를 보냈어요");
     assertStringIncludes(message.content, "역할을 드렸어요");
     assertEquals(message.allowed_mentions, { parse: [] });
+  },
+);
+
+// ---- /회고시작 (#217) E21~E24 ----
+
+const ADMIN_MEMBER = {
+  id: "11111111-1111-4111-8111-111111111111",
+  is_admin: true,
+};
+
+interface RetroWorld {
+  member?: { id: string; is_admin: boolean } | null;
+  email?: string | null;
+  allowed?: boolean;
+  polls?: unknown[];
+  articles?: unknown[];
+  question?: string | null;
+  // 실패 주입
+  failArticles?: boolean;
+  failFollowUp?: boolean;
+}
+
+const TODAY_SEOUL = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+}).format(new Date());
+
+const todayPoll = (over: Record<string, unknown> = {}) => ({
+  id: "poll-1",
+  type: "online",
+  status: "confirmed",
+  session: "2026-12",
+  confirmed_date: TODAY_SEOUL,
+  ...over,
+});
+
+const retroArticle = (over: Record<string, unknown> = {}) => ({
+  id: "art-1",
+  title: "11월 회고",
+  member_id: "m1",
+  presentation_order: null,
+  created_at: "2026-11-20T00:00:00Z",
+  checkin_members: { nickname: "하나" },
+  ...over,
+});
+
+const retroCommand = (over: Record<string, unknown> = {}) => ({
+  ...command("회고시작"),
+  channel_id: CHANNEL_ID,
+  ...over,
+});
+
+function retroRoute(world: RetroWorld) {
+  const w: Required<Omit<RetroWorld, "failArticles" | "failFollowUp">> = {
+    member: ADMIN_MEMBER,
+    email: "admin@example.test",
+    allowed: true,
+    polls: [todayPoll()],
+    articles: [retroArticle()],
+    question: null,
+    ...world,
+  };
+  return (c: RecordedCall) => {
+    const url = new URL(c.url);
+    if (c.url.startsWith(SUPABASE_URL)) {
+      if (url.pathname === "/rest/v1/checkin_members") {
+        return jsonResponse(200, w.member);
+      }
+      if (url.pathname.startsWith("/auth/v1/admin/users/")) {
+        return w.email === null
+          ? jsonResponse(404, { message: "not found" })
+          : jsonResponse(200, { id: w.member?.id, email: w.email });
+      }
+      if (url.pathname === "/rest/v1/checkin_allowed_members") {
+        return jsonResponse(200, w.allowed ? { email: w.email } : null);
+      }
+      if (url.pathname === "/rest/v1/checkin_vote_polls") {
+        return jsonResponse(200, w.polls);
+      }
+      if (url.pathname === "/rest/v1/checkin_retrospectives") {
+        return world.failArticles
+          ? jsonResponse(500, { message: "boom" })
+          : jsonResponse(200, w.articles);
+      }
+      if (url.pathname === "/rest/v1/checkin_session_questions") {
+        return jsonResponse(
+          200,
+          w.question === null ? null : { question: w.question },
+        );
+      }
+      return undefined;
+    }
+    if (url.host === "discord.com") {
+      if (c.method === "PATCH") return jsonResponse(200, { id: "m1" });
+      if (c.method === "POST") {
+        return world.failFollowUp
+          ? jsonResponse(500, { message: "boom" })
+          : jsonResponse(200, { id: "m2" });
+      }
+    }
+    return undefined;
+  };
+}
+
+const originalUrl = `/webhooks/${APP_ID}/${INTERACTION_TOKEN}/messages/@original`;
+const followUpUrl = `/webhooks/${APP_ID}/${INTERACTION_TOKEN}`;
+const patches = (calls: RecordedCall[]) =>
+  calls.filter((c) => c.method === "PATCH");
+const publicPosts = (calls: RecordedCall[]) =>
+  calls.filter((c) => c.method === "POST" && c.url.includes("discord.com"));
+
+/** 실행자에게만 간 안내인지: 공개 후속 메시지 없이 원래 응답만 고쳤다 */
+function assertPrivateGuidance(
+  calls: RecordedCall[],
+  unexpected: RecordedCall[],
+  includes: string,
+) {
+  assertEquals(unexpected, []);
+  assertEquals(publicPosts(calls), []);
+  const edits = patches(calls);
+  assertEquals(edits.length, 1);
+  assertStringIncludes(edits[0].url, originalUrl);
+  assertStringIncludes(JSON.parse(edits[0].body).content, includes);
+}
+
+Deno.test(
+  "E21 /회고시작 정의: 옵션 없는 길드 명령이고 /기여도 그대로 있다",
+  async () => {
+    const { COMMAND_DEFINITIONS } = await import("./commands/definitions.ts");
+    const retro = COMMAND_DEFINITIONS.find((d) => d.name === "회고시작");
+    assert(retro, "회고시작 정의가 없다");
+    assertEquals("options" in retro ? retro.options : undefined, undefined);
+    assertEquals(retro.contexts, [0]);
+    assert(COMMAND_DEFINITIONS.some((d) => d.name === "기여"));
+  },
+);
+
+Deno.test(
+  "E21 다른 서버·DM·다른 채널·설정 누락이면 DB도 보지 않고 본인에게만 안내",
+  async () => {
+    const cases: [string, Record<string, unknown>][] = [
+      ["다른 서버", { guild_id: "other-guild" }],
+      ["DM", { guild_id: undefined }],
+      ["다른 채널", { channel_id: "other-channel" }],
+      ["채널 없음", { channel_id: undefined }],
+    ];
+    for (const [label, over] of cases) {
+      const { res, body, calls } = await call(
+        await signed(retroCommand(over)),
+        retroRoute({}),
+      );
+      assertEquals(res.status, 200, label);
+      assertEquals(body.type, 4, label);
+      assertEquals(body.data.flags, 64, label);
+      assertEquals(calls.length, 0, label);
+    }
+
+    const saved = Deno.env.get("DISCORD_EVENT_VOICE_CHANNEL_ID")!;
+    Deno.env.delete("DISCORD_EVENT_VOICE_CHANNEL_ID");
+    try {
+      const { body, calls } = await call(
+        await signed(retroCommand()),
+        retroRoute({}),
+      );
+      assertEquals(body.type, 4);
+      assertEquals(body.data.flags, 64);
+      assertEquals(calls.length, 0);
+    } finally {
+      Deno.env.set("DISCORD_EVENT_VOICE_CHANNEL_ID", saved);
+    }
+  },
+);
+
+Deno.test(
+  "E21 미연결·일반 멤버·화이트리스트에서 빠진 관리자·이메일 조회 실패는 본인에게만 안내하고 회고 정보를 조회하지 않는다",
+  async () => {
+    const worlds: [string, RetroWorld, string][] = [
+      ["미연결", { member: null }, "연결되지 않았어요"],
+      [
+        "일반 멤버",
+        {
+          member: {
+            id: "22222222-2222-4222-8222-222222222222",
+            is_admin: false,
+          },
+        },
+        "관리자만",
+      ],
+      ["화이트리스트 밖 관리자", { allowed: false }, "관리자만"],
+      ["이메일 조회 실패", { email: null }, "확인할 수 없어요"],
+    ];
+    for (const [label, world, includes] of worlds) {
+      const { res, body, calls, unexpected } = await call(
+        await signed(retroCommand()),
+        retroRoute(world),
+      );
+      assertEquals(body, { type: 5, data: { flags: 64 } }, label);
+      assertEquals(res.status, 200, label);
+      assertPrivateGuidance(calls, unexpected, includes);
+      assertFalse(
+        calls.some(
+          (c) =>
+            c.url.includes("checkin_retrospectives") ||
+            c.url.includes("checkin_vote_polls") ||
+            c.url.includes("checkin_session_questions"),
+        ),
+        `${label}: 회고 정보를 조회했다`,
+      );
+    }
+  },
+);
+
+Deno.test(
+  "E22 오늘 확정된 온라인 모임이 아니면 공개 메시지 없이 본인에게만 안내",
+  async () => {
+    const worlds: [string, RetroWorld, string][] = [
+      ["후보 없음", { polls: [] }, "오늘"],
+      ["오프라인", { polls: [todayPoll({ type: "offline" })] }, "온라인"],
+      [
+        "중복 확정",
+        { polls: [todayPoll(), todayPoll({ id: "poll-2" })] },
+        "둘 이상",
+      ],
+      ["잘못된 회차", { polls: [todayPoll({ session: "2026-13" })] }, "회차"],
+      [
+        "다른 날짜",
+        { polls: [todayPoll({ confirmed_date: "2000-01-01" })] },
+        "오늘",
+      ],
+    ];
+    for (const [label, world, includes] of worlds) {
+      const { calls, unexpected } = await call(
+        await signed(retroCommand()),
+        retroRoute(world),
+      );
+      assertPrivateGuidance(calls, unexpected, includes);
+      assertFalse(
+        calls.some((c) => c.url.includes("checkin_retrospectives")),
+        `${label}: 글을 조회했다`,
+      );
+    }
+  },
+);
+
+Deno.test(
+  "E22·E23 한 달 전 회차의 글만 조회하고 그 회차의 승인된 질문만 본다",
+  async () => {
+    const { calls } = await call(
+      await signed(retroCommand()),
+      retroRoute({
+        polls: [todayPoll({ session: "2027-01", confirmed_date: TODAY_SEOUL })],
+      }),
+    );
+    const articlesCall = calls.find((c) =>
+      c.url.includes("/rest/v1/checkin_retrospectives"),
+    );
+    assert(articlesCall);
+    assertStringIncludes(articlesCall.url, "session=eq.2026-12");
+    const questionCall = calls.find((c) =>
+      c.url.includes("/rest/v1/checkin_session_questions"),
+    );
+    assert(questionCall);
+    assertStringIncludes(questionCall.url, "session=eq.2026-12");
+    assertStringIncludes(questionCall.url, "status=eq.approved");
+  },
+);
+
+Deno.test(
+  "E23·E24 성공: 비공개로 접수 → 원래 응답 갱신 → 공개 후속 메시지 순서",
+  async () => {
+    const { res, body, calls, unexpected } = await call(
+      await signed(retroCommand()),
+      retroRoute({
+        articles: [
+          retroArticle({ id: "a1", title: "첫 글", presentation_order: 2 }),
+          retroArticle({
+            id: "a2",
+            title: "둘째",
+            member_id: "m2",
+            presentation_order: 1,
+            checkin_members: { nickname: "두리" },
+          }),
+        ],
+        question: "요즘 자주 여는 앱은?",
+      }),
+    );
+    assertEquals(res.status, 200);
+    assertEquals(body, { type: 5, data: { flags: 64 } });
+    assertEquals(unexpected, []);
+    assertFalse(JSON.stringify(body).includes(INTERACTION_TOKEN));
+
+    const discord = calls.filter((c) => c.url.includes("discord.com"));
+    assertEquals(
+      discord.map((c) => c.method),
+      ["PATCH", "POST"],
+    );
+    assertStringIncludes(discord[0].url, originalUrl);
+    assertStringIncludes(discord[1].url, followUpUrl);
+    assertFalse(discord[1].url.includes("messages/@original"));
+
+    const message = JSON.parse(discord[1].body);
+    // 공개: ephemeral 플래그가 없다(64 비트). 링크 미리보기는 끈다(4)
+    assertEquals(message.flags & 64, 0);
+    assertEquals(message.flags & 4, 4);
+    assertEquals(message.allowed_mentions, { parse: [] });
+    assertStringIncludes(message.content, "하나");
+    assertStringIncludes(message.content, "/articles/a1");
+    assertStringIncludes(message.content, "두리");
+    assertStringIncludes(message.content, "요즘 자주 여는 앱은?");
+    assert(
+      message.content.indexOf("/articles/a1") <
+        message.content.indexOf("/articles/a2"),
+    );
+  },
+);
+
+Deno.test(
+  "E24 성공 메시지와 조회는 글 본문·이메일·토큰을 쓰지 않는다",
+  async () => {
+    const { calls } = await call(await signed(retroCommand()), retroRoute({}));
+    const articlesCall = calls.find((c) =>
+      c.url.includes("/rest/v1/checkin_retrospectives"),
+    )!;
+    const select = new URL(articlesCall.url).searchParams.get("select") ?? "";
+    for (const column of ["content_markdown", "content_html", "email"]) {
+      assertFalse(select.includes(column), `${column} 을 조회했다`);
+    }
+    const post = publicPosts(calls)[0];
+    assert(post);
+    for (const secret of [
+      INTERACTION_TOKEN,
+      "admin@example.test",
+      "bot-token",
+    ]) {
+      assertFalse(post.body.includes(secret), `${secret} 노출`);
+    }
+    // 공개 게시는 후속 메시지 URL 하나뿐이고, 채널 id 로 직접 쓰지 않는다
+    assertFalse(calls.some((c) => c.url.includes(`/channels/${CHANNEL_ID}`)));
+  },
+);
+
+Deno.test("E24 조회가 실패하면 공개 메시지 없이 본인에게만 안내", async () => {
+  const { calls, unexpected } = await call(
+    await signed(retroCommand()),
+    retroRoute({ failArticles: true }),
+  );
+  assertPrivateGuidance(calls, unexpected, "다시 시도");
+});
+
+Deno.test(
+  "E24 공개 후속 메시지를 못 올리면 원래 응답에서 실행자에게만 알린다",
+  async () => {
+    const { calls, unexpected } = await call(
+      await signed(retroCommand()),
+      retroRoute({ failFollowUp: true }),
+    );
+    assertEquals(unexpected, []);
+    const edits = patches(calls);
+    assertEquals(edits.length, 2);
+    const last = JSON.parse(edits[1].body).content;
+    assertStringIncludes(last, "올리지 못했어요");
+    assertStringIncludes(edits[1].url, originalUrl);
   },
 );
