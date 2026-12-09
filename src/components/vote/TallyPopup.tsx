@@ -1,20 +1,83 @@
-import type { TallyItem } from "../../types";
-import MemberAvatar from "../MemberAvatar";
+import type { AvatarConfig, TallyItem } from "../../types";
+import { getArticleAvatar } from "../../lib/avatar";
+import EmotionBlob from "../EmotionBlob";
+import PaperButton from "../paper/PaperButton";
+import PaperDialog from "../paper/PaperDialog";
 
 export type ClosePhase = "tally" | "date-modal";
 
 interface TallyPopupProps {
-  closePhase: ClosePhase;
+  // null이면 닫혀 있다. 다이얼로그는 늘 달려 있어서 닫히면 연 버튼으로 포커스가 돌아간다
+  closePhase: ClosePhase | null;
   onSetClosePhase: (phase: ClosePhase | null) => void;
   voteTally: TallyItem[];
   totalMembers: number;
   respondedCount: number;
   cannotAttendCount: number;
   monthKO: string;
+  // 투표한 사람의 얼굴. 없는 사람은 기본 얼굴이다
+  faces: Record<string, AvatarConfig>;
+  // 이미 확정된 투표는 현황만 보여 주고 마감하기가 없다
+  readOnly?: boolean;
   confirmedDate: { date: string; time: string } | null;
   onSelectConfirmedDate: (v: { date: string; time: string } | null) => void;
   confirming: boolean;
   onConfirm: () => void;
+}
+
+// 투표 달의 색(--mc, --on)은 일정 화면 바깥 div가 정해 두고 다이얼로그도 DOM 자손이라 물려받는다
+const ROW =
+  "flex w-full items-center gap-3 rounded-paper-field border-2 px-3 py-2.5 text-left";
+
+function DayBadge({ item, selected }: { item: TallyItem; selected: boolean }) {
+  return (
+    <div
+      className={`flex w-10 shrink-0 flex-col items-center leading-none ${
+        selected ? "text-paper-white" : "text-(--mc)"
+      }`}
+    >
+      <span className="font-paper-display text-[28px]">{item.day}</span>
+      <span
+        className={`mt-1 text-[11px] font-semibold ${
+          selected ? "text-paper-white/70" : "text-paper-soft"
+        }`}
+      >
+        {item.dayName}
+      </span>
+    </div>
+  );
+}
+
+function Faces({
+  item,
+  faces,
+}: {
+  item: TallyItem;
+  faces: Record<string, AvatarConfig>;
+}) {
+  return (
+    <div className="flex">
+      {item.voters.slice(0, 5).map((voter) => (
+        <span
+          key={voter.memberId}
+          title={voter.name}
+          className="-ml-1.5 block first:ml-0"
+        >
+          <EmotionBlob
+            avatar={faces[voter.memberId] ?? getArticleAvatar(null)}
+            size={28}
+            outline
+            className="block size-7"
+          />
+        </span>
+      ))}
+      {item.voters.length > 5 && (
+        <span className="-ml-1.5 grid size-7 place-items-center rounded-full bg-paper-context text-[11px] font-semibold text-paper-soft ring-2 ring-paper-card">
+          +{item.voters.length - 5}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export default function TallyPopup({
@@ -25,272 +88,183 @@ export default function TallyPopup({
   respondedCount,
   cannotAttendCount,
   monthKO,
+  faces,
+  readOnly = false,
   confirmedDate,
   onSelectConfirmedDate,
   confirming,
   onConfirm,
 }: TallyPopupProps) {
-  if (closePhase === "tally") {
-    return (
-      <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-        <div
-          role="dialog"
-          aria-labelledby="vote-tally-heading"
-          className="bg-canvas rounded-[12px] w-full max-w-md shadow-2xl overflow-hidden"
-        >
-          <div className="px-6 py-5 border-b border-hairline-soft flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-muted uppercase tracking-widest mb-1">
-                {monthKO}
-              </p>
-              <h2
-                id="vote-tally-heading"
-                className="text-lg font-black text-ink"
-              >
-                득표 현황
-              </h2>
-              <p className="text-xs text-muted mt-1">
-                {respondedCount}/{totalMembers}명 응답 완료
-                {cannotAttendCount > 0 && (
-                  <span className="ml-2 text-muted">
-                    (불참 {cannotAttendCount}명)
-                  </span>
-                )}
-              </p>
-            </div>
-            <button
-              onClick={() => onSetClosePhase(null)}
-              className="text-muted hover:text-body text-xl font-light transition-colors"
-            >
-              ✕
-            </button>
-          </div>
+  const picking = closePhase === "date-modal";
+  const empty = (
+    <p className="py-4 text-center text-sm text-paper-soft">
+      아직 투표 데이터가 없어요
+    </p>
+  );
 
-          <div className="p-4 max-h-80 overflow-y-auto">
-            <div className="space-y-2">
-              {voteTally.length > 0 ? (
-                voteTally.map((item, idx) => {
-                  const isTop = item.count === voteTally[0]?.count;
-                  return (
-                    <div
-                      key={`${item.date}-${item.time}`}
-                      className={`flex items-center gap-3 p-3 rounded-xl border ${
-                        isTop
-                          ? "border-emerald-200 bg-emerald-50"
-                          : "border-hairline bg-canvas"
-                      }`}
-                    >
-                      <div className="w-10 h-10 rounded-lg flex flex-col items-center justify-center flex-shrink-0 bg-canvas border border-hairline-soft">
-                        <span className="text-sm font-black text-ink">
-                          {item.day}
-                        </span>
-                        <span className="text-[10px] text-muted">
-                          {item.dayName}
-                        </span>
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold text-ink">
-                          {item.month}월 {item.day}일 ({item.dayName}){" "}
-                          {item.time}
-                        </p>
-                        {isTop && idx === 0 && (
-                          <p className="text-xs text-emerald-600 font-semibold mt-0.5">
-                            최다 득표
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex-shrink-0 flex flex-col items-end gap-1">
-                        <p className="text-sm font-black text-ink">
-                          {item.voters.length}
-                          <span className="text-xs font-normal text-muted">
-                            /{totalMembers}명
-                          </span>
-                        </p>
-                        {/* 스택 아바타 (최대 5개 + +N 오버플로우) */}
-                        <div className="flex">
-                          {item.voters.slice(0, 5).map((v, i) => (
-                            <div
-                              key={v.memberId}
-                              style={{ marginLeft: i === 0 ? 0 : -8 }}
-                            >
-                              <MemberAvatar
-                                memberId={v.memberId}
-                                name={v.name}
-                                avatarUrl={v.avatarUrl}
-                                size={24}
-                                ringClass="ring-2 ring-white"
-                              />
-                            </div>
-                          ))}
-                          {item.voters.length > 5 && (
-                            <div
-                              style={{ marginLeft: -8 }}
-                              className="w-6 h-6 bg-surface-card rounded-full flex items-center justify-center text-muted text-[9px] font-bold ring-2 ring-white"
-                            >
-                              +{item.voters.length - 5}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="text-sm text-muted text-center py-4">
-                  아직 투표 데이터가 없어요
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="p-4 border-t border-hairline-soft flex gap-2">
-            <button
-              onClick={() => onSetClosePhase(null)}
-              className="flex-1 py-2.5 border border-hairline rounded-[8px] text-sm text-body hover:border-muted transition-colors"
-            >
-              닫기
-            </button>
-            <button
-              onClick={() => onSetClosePhase("date-modal")}
-              className="flex-1 py-2.5 bg-primary text-on-primary rounded-[8px] text-sm font-semibold hover:bg-primary-active transition-colors"
-            >
-              마감하기
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // closePhase === "date-modal"
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-      <div className="bg-canvas rounded-[12px] w-full max-w-md shadow-2xl overflow-hidden">
-        <div className="px-6 py-5 border-b border-hairline-soft">
-          <p className="text-xs font-semibold text-muted uppercase tracking-widest mb-1">
-            마감하기
-          </p>
-          <h2 className="text-lg font-black text-ink">
-            확정 날짜를 선택하세요
-          </h2>
-          <p className="text-xs text-muted mt-1">
-            득표 수를 참고해 최종 날짜를 골라주세요
-          </p>
-        </div>
+    <PaperDialog
+      open={closePhase !== null}
+      onClose={() => {
+        onSetClosePhase(null);
+        onSelectConfirmedDate(null);
+      }}
+      title={picking ? "확정 날짜를 선택하세요" : "득표 현황"}
+    >
+      <p className="mb-4 text-[13px] leading-relaxed text-paper-soft">
+        {picking ? (
+          "득표 수를 참고해 최종 날짜를 골라주세요"
+        ) : (
+          <>
+            {monthKO} · {respondedCount}/{totalMembers}명 응답 완료
+            {cannotAttendCount > 0 && ` (불참 ${cannotAttendCount}명)`}
+          </>
+        )}
+      </p>
 
-        <div className="p-4 max-h-80 overflow-y-auto">
-          <div className="space-y-2">
-            {voteTally.length > 0 ? (
-              voteTally.map((item) => {
-                const isTop = item.count === voteTally[0]?.count;
-                const isSelected =
+      <div className="max-h-80 space-y-2 overflow-y-auto">
+        {voteTally.length === 0
+          ? empty
+          : voteTally.map((item, idx) => {
+              const isTop = item.count === voteTally[0]?.count;
+              const key = `${item.date}-${item.time}`;
+              const label = (
+                <p className="font-paper-title text-[15px] font-semibold">
+                  {item.month}월 {item.day}일 ({item.dayName}) {item.time}
+                </p>
+              );
+              if (picking) {
+                const selected =
                   confirmedDate?.date === item.date &&
                   confirmedDate?.time === item.time;
                 return (
                   <button
-                    key={`${item.date}-${item.time}`}
+                    key={key}
+                    type="button"
+                    aria-pressed={selected}
                     onClick={() =>
                       onSelectConfirmedDate({
                         date: item.date,
                         time: item.time,
                       })
                     }
-                    className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
-                      isSelected
-                        ? "border-primary bg-primary text-on-primary"
-                        : isTop
-                          ? "border-emerald-200 bg-emerald-50 hover:border-emerald-400"
-                          : "border-hairline bg-canvas hover:border-muted"
+                    className={`${ROW} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${
+                      selected
+                        ? "border-paper-ink bg-paper-ink text-paper-white"
+                        : `bg-paper-card hover:border-paper-ink ${
+                            isTop ? "border-(--mc)" : "border-paper-line"
+                          }`
                     }`}
                   >
-                    <div className="w-10 h-10 rounded-lg flex flex-col items-center justify-center flex-shrink-0 bg-white/20">
-                      <span
-                        className={`text-sm font-black ${isSelected ? "text-on-primary" : "text-ink"}`}
-                      >
-                        {item.day}
-                      </span>
-                      <span
-                        className={`text-[10px] ${isSelected ? "text-on-primary/60" : "text-muted"}`}
-                      >
-                        {item.dayName}
-                      </span>
-                    </div>
-                    <div className="flex-1">
-                      <p
-                        className={`text-sm font-semibold ${isSelected ? "text-on-primary" : "text-ink"}`}
-                      >
-                        {item.month}월 {item.day}일 ({item.dayName}) {item.time}
-                      </p>
-                      {isTop && !isSelected && (
-                        <p className="text-xs text-emerald-600 font-semibold mt-0.5">
+                    <DayBadge item={item} selected={selected} />
+                    <div className="min-w-0 flex-1">
+                      {label}
+                      {isTop && !selected && (
+                        <p className="mt-0.5 text-xs font-semibold text-(--mc)">
                           최다 득표
                         </p>
                       )}
                     </div>
-                    <div className="flex-shrink-0 text-right">
-                      <p
-                        className={`text-sm font-black ${isSelected ? "text-on-primary" : "text-ink"}`}
+                    <p className="shrink-0 font-paper-title text-sm font-bold tabular-nums">
+                      {item.count}
+                      <span
+                        className={`text-xs font-normal ${selected ? "text-paper-white/70" : "text-paper-soft"}`}
                       >
-                        {item.count}
-                        <span
-                          className={`text-xs font-normal ${isSelected ? "text-on-primary/60" : "text-muted"}`}
-                        >
-                          /{totalMembers}명
-                        </span>
-                      </p>
-                      <div className="flex gap-0.5 justify-end mt-1">
-                        {Array.from({ length: totalMembers }, (_, i) => (
-                          <div
-                            key={i}
-                            className={`w-2 h-2 rounded-sm ${
-                              i < item.count
-                                ? isSelected
-                                  ? "bg-on-primary"
-                                  : isTop
-                                    ? "bg-emerald-500"
-                                    : "bg-muted"
-                                : isSelected
-                                  ? "bg-on-primary/20"
-                                  : "bg-hairline"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
+                        /{totalMembers}명
+                      </span>
+                    </p>
                   </button>
                 );
-              })
-            ) : (
-              <p className="text-sm text-muted text-center py-4">
-                아직 투표 데이터가 없어요
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="p-4 border-t border-hairline-soft flex gap-2">
-          <button
-            onClick={() => {
-              onSetClosePhase("tally");
-              onSelectConfirmedDate(null);
-            }}
-            className="flex-1 py-2.5 border border-hairline rounded-[8px] text-sm text-body hover:border-muted transition-colors"
-          >
-            ← 돌아가기
-          </button>
-          <button
-            disabled={!confirmedDate || confirming}
-            onClick={onConfirm}
-            className="flex-1 py-2.5 bg-primary text-on-primary rounded-[8px] text-sm font-semibold hover:bg-primary-active transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {confirming
-              ? "확정 중..."
-              : confirmedDate
-                ? "이 날짜로 확정"
-                : "날짜를 선택하세요"}
-          </button>
-        </div>
+              }
+              return (
+                <div
+                  key={key}
+                  data-testid="tally-row"
+                  className={`${ROW} ${
+                    isTop
+                      ? "border-(--mc) bg-paper-card"
+                      : "border-paper-line bg-paper-card"
+                  }`}
+                >
+                  <DayBadge item={item} selected={false} />
+                  <div className="min-w-0 flex-1">
+                    {label}
+                    {isTop && idx === 0 && (
+                      <p className="mt-0.5 text-xs font-semibold text-(--mc)">
+                        최다 득표
+                      </p>
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-context"
+                    >
+                      <div
+                        className="h-full rounded-full bg-(--mc)"
+                        style={{
+                          width: `${totalMembers > 0 ? Math.min(100, (item.count / totalMembers) * 100) : 0}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <p className="font-paper-title text-sm font-bold tabular-nums">
+                      {item.voters.length}
+                      <span className="text-xs font-normal text-paper-soft">
+                        /{totalMembers}명
+                      </span>
+                    </p>
+                    <Faces item={item} faces={faces} />
+                  </div>
+                </div>
+              );
+            })}
       </div>
-    </div>
+
+      <div className="mt-5 flex gap-2">
+        {picking ? (
+          <>
+            <PaperButton
+              variant="line"
+              className="flex-1"
+              onClick={() => {
+                onSetClosePhase("tally");
+                onSelectConfirmedDate(null);
+              }}
+            >
+              ← 돌아가기
+            </PaperButton>
+            <PaperButton
+              className="flex-1"
+              disabled={!confirmedDate || confirming}
+              onClick={onConfirm}
+            >
+              {confirming
+                ? "확정 중..."
+                : confirmedDate
+                  ? "이 날짜로 확정"
+                  : "날짜를 선택하세요"}
+            </PaperButton>
+          </>
+        ) : (
+          <>
+            <PaperButton
+              variant="line"
+              className="flex-1"
+              onClick={() => onSetClosePhase(null)}
+            >
+              닫기
+            </PaperButton>
+            {!readOnly && (
+              <PaperButton
+                className="flex-1"
+                onClick={() => onSetClosePhase("date-modal")}
+              >
+                마감하기
+              </PaperButton>
+            )}
+          </>
+        )}
+      </div>
+    </PaperDialog>
   );
 }

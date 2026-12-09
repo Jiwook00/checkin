@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PollDiscordEvent } from "../../types";
 import { getPollDiscordEvent, syncDiscordEvent } from "../../lib/vote";
+import PaperButton from "../paper/PaperButton";
 
 // 동기화 결과를 기다리는 횟수와 간격. 디스코드 호출은 보통 1~2초 안에 끝난다
 const POLL_TRIES = 5;
@@ -94,7 +95,7 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
   };
 
   let label: string;
-  let tone = "text-muted";
+  let tone = "text-paper-soft";
   let canRetry = false;
   if (waiting) {
     label = "디스코드 이벤트 확인 중...";
@@ -115,21 +116,22 @@ export default function DiscordEventStatus({ pollId }: { pollId: string }) {
   }
 
   return (
-    <div className="mt-4 pt-4 border-t border-hairline-soft flex items-center justify-between gap-3 text-left">
+    <div className="mt-5 flex items-center justify-between gap-3 border-t border-paper-line pt-4 text-left">
       <p
         role={requestError ? "alert" : undefined}
-        className={`text-xs ${tone}`}
+        className={`text-[13px] leading-relaxed ${tone}`}
       >
-        <span className="text-muted-soft">관리자 · </span>
+        <span className="text-paper-faint">관리자 · </span>
         {label}
       </p>
       {canRetry && (
-        <button
+        <PaperButton
+          variant="line"
+          size="sm"
           onClick={() => void handleRetry()}
-          className="flex-shrink-0 text-xs text-body border border-hairline rounded-full px-3 py-1 hover:border-muted hover:text-ink transition-colors"
         >
           {event?.discord_event_error || requestError ? "다시 시도" : "만들기"}
-        </button>
+        </PaperButton>
       )}
     </div>
   );

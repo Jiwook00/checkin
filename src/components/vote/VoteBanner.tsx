@@ -17,11 +17,15 @@ interface VoteBannerProps {
   status: VotePoll["status"];
   // "12월 3일(목)" 모양. 없으면 마감 문구를 보이지 않는다
   deadline: string | null;
+  // 확정된 투표의 일시. date는 "12월 9일 (수)" 모양이고 날짜를 못 읽으면 null이다
+  confirmed?: { date: string | null; time: string | null };
+  // 투표 중에는 응답한 사람 수, 확정된 뒤에는 그 시간에 올 수 있는 사람 수
   responded: number;
   total: number;
   faces: VoteBannerFace[];
-  // 투표 중에만 넘긴다. 넘기지 않으면 현황 보기와 ⋯ 메뉴가 없다
+  // 넘기지 않으면 현황 보기가 없다
   onTally?: () => void;
+  // 투표 중에만 넘긴다. 넘기지 않으면 ⋯ 메뉴가 없다
   onEdit?: () => void;
   // 관리자에게만 넘긴다
   onDelete?: () => void;
@@ -114,6 +118,7 @@ export default function VoteBanner({
   month,
   status,
   deadline,
+  confirmed: confirmedAt,
   responded,
   total,
   faces,
@@ -143,7 +148,18 @@ export default function VoteBanner({
           {`${retroYear}년 ${retroMonth}월 회고`}
         </p>
         <h1 className="mt-1 font-paper-title text-[21px] leading-tight font-bold tracking-[-0.02em] md:text-[26px]">
-          {`${month}월 모임 날을 ${confirmed ? "정했어요" : "고르고 있어요"}`}
+          {confirmed ? (
+            <>
+              <span>{confirmedAt?.date ?? "날짜 미정"}</span>{" "}
+              <span className="whitespace-nowrap">
+                {confirmedAt?.date && confirmedAt.time
+                  ? `${confirmedAt.time} · 확정`
+                  : "· 확정"}
+              </span>
+            </>
+          ) : (
+            `${month}월 모임 날을 고르고 있어요`
+          )}
         </h1>
         {deadline && !confirmed && (
           <p className="mt-1.5 text-sm leading-relaxed opacity-80">
@@ -153,7 +169,7 @@ export default function VoteBanner({
       </div>
       <div className="relative z-10 col-span-full mt-2.5 flex flex-wrap items-center gap-2 md:col-span-1 md:mt-0">
         <span className="rounded-paper-pill bg-[color-mix(in_srgb,var(--on)_18%,transparent)] px-3 py-2 font-paper-title text-[15px] leading-[1.3] font-semibold whitespace-nowrap tabular-nums">
-          {`${responded}/${total}명 투표`}
+          {`${responded}/${total}명 ${confirmed ? "참여" : "투표"}`}
         </span>
         {onTally && (
           <PaperButton variant="onBanner" onClick={onTally}>
