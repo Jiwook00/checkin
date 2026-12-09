@@ -3,47 +3,10 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@theme {
+/* 앱 전체의 색·글꼴·반경. 감정 색은 SVG와 색상 선택기에서도 참조하므로 항상 출력한다. */
+@theme static {
   --font-sans: "Pretendard Variable", system-ui, sans-serif;
 
-  /* 일정·프로필·로그인·관리자 화면이 쓰는 기본 토큰 */
-  /* Brand & Action */
-  --color-primary: #111111;
-  --color-primary-active: #242424;
-  --color-primary-disabled: #e5e7eb;
-  --color-ink: #111111;
-  --color-body: #374151;
-  --color-muted: #6b7280;
-  --color-muted-soft: #898989;
-
-  /* Surface */
-  --color-hairline: #e5e7eb;
-  --color-hairline-soft: #f3f4f6;
-  --color-canvas: #ffffff;
-  --color-surface-soft: #f8f9fa;
-  --color-surface-card: #f5f5f5;
-  --color-surface-strong: #e5e7eb;
-
-  /* On-surface */
-  --color-on-primary: #ffffff;
-  --color-on-dark: #ffffff;
-  --color-on-dark-soft: #a1a1aa;
-
-  /* Semantic */
-  --color-brand-accent: #3b82f6;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-
-  /* Badge pastels */
-  --color-badge-orange: #fb923c;
-  --color-badge-pink: #ec4899;
-  --color-badge-violet: #8b5cf6;
-  --color-badge-emerald: #34d399;
-}
-
-/* 기록 화면. 감정 색은 SVG와 색상 선택기에서도 참조하므로 항상 출력한다. */
-@theme static {
   --color-paper-bg: #f5f0e6;
   --color-paper-context: #ede6d8;
   --color-paper-menu: #e3dac8;
@@ -53,6 +16,11 @@
   --color-paper-faint: #a99f90;
   --color-paper-line: #ddd3c2;
   --color-paper-white: #ffffff;
+
+  /* 의미 색: 오류·경고·성공 표시 */
+  --color-error: #ef4444;
+  --color-warning: #f59e0b;
+  --color-success: #10b981;
 
   --color-month-1: #2f4f7a;
   --color-month-2: #b5536b;

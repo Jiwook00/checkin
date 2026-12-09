@@ -39,7 +39,7 @@ export default function RecordCardGrid({
         <button
           type="button"
           onClick={onAddClick}
-          className="min-h-[120px] rounded-paper-card border-2 border-dashed border-[color-mix(in_srgb,var(--mc)_45%,transparent)] px-[18px] py-4 text-left text-[14.5px] text-paper-soft hover:bg-black/[0.03]"
+          className="min-h-[120px] rounded-paper-card border-2 border-dashed border-[color-mix(in_srgb,var(--mc)_45%,transparent)] px-[18px] py-4 text-left text-[14.5px] text-paper-soft hover:bg-paper-ink/[0.03]"
         >
           <b className="mb-1 block font-paper-title text-[19px] font-semibold text-(--mc)">
             + 내 회고 올리기

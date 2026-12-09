@@ -9,12 +9,13 @@ import type {
 import { usesHourGrid } from "../types";
 import { clockTime, parseCalendarDate } from "./calendar-date";
 
+// 사진이 없는 멤버의 얼굴 바탕. 달 색과 짝인 글자색(`month-N-ink`)을 함께 쓴다
 const AVATAR_COLORS = [
-  "bg-badge-orange",
-  "bg-badge-violet",
-  "bg-badge-pink",
-  "bg-badge-emerald",
-  "bg-brand-accent",
+  "bg-month-2 text-month-2-ink",
+  "bg-month-3 text-month-3-ink",
+  "bg-month-6 text-month-6-ink",
+  "bg-month-8 text-month-8-ink",
+  "bg-month-9 text-month-9-ink",
 ] as const;
 
 export function memberColorClass(memberId: string): string {

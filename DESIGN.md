@@ -1,8 +1,8 @@
-# CHECKIN 기록 디자인
+# CHECKIN 디자인
 
-기록 화면은 종이 바탕 위에 모임 달의 배너와 글마다 고른 감정 색을 놓는다. 연도에서 달로, 달에서 글로 이동할 때 같은 색으로 달과 글을 알아볼 수 있게 한다.
+모든 화면은 종이 바탕 위에 모임 달의 배너와 글마다 고른 감정 색을 놓는다. 연도에서 달로, 달에서 글로 이동할 때 같은 색으로 달과 글을 알아볼 수 있게 한다.
 
-토큰 값은 [`src/index.css`](src/index.css)의 `@theme static`에 있다. `npm run dev:local`로 Vite를 시작한 뒤 [`/design-preview.html`](design-preview.html)에서 색과 글꼴을 확인한다.
+토큰 값은 [`src/index.css`](src/index.css)의 `@theme static` 한 곳에 있다. 옛 기본 토큰(`primary`·`ink`·`surface-*`·`canvas` 등)은 에픽 [#222](https://github.com/Jiwook00/checkin/issues/222)에서 모두 지웠다. 색은 이 문서의 토큰으로만 쓰고, 옛 토큰 클래스와 Tailwind 기본 팔레트 색(`red-500`·`text-white`·`bg-black/5` 등)은 `npm run check:tokens`가 막는다(`npm run check`·CI가 돈다). `npm run dev:local`로 Vite를 시작한 뒤 [`/design-preview.html`](design-preview.html)에서 색과 글꼴을 확인한다.
 
 ## 종이와 글자
 
@@ -18,11 +18,22 @@
 | `--color-paper-line`    | `#ddd3c2` | 메뉴 줄·맥락 칸 경계와 구분선              |
 | `--color-paper-white`   | `#ffffff` | 달 배너와 선택 메뉴의 밝은 글자            |
 
+## 의미 색
+
+| 토큰              | 값        | 쓰임                                                       |
+| ----------------- | --------- | ---------------------------------------------------------- |
+| `--color-error`   | `#ef4444` | 오류 글자·선(`PaperNotice`·`PaperField`·`EmptyState`·삭제) |
+| `--color-warning` | `#f59e0b` | 경고 칩(`Chip`)에 카드 종이를 섞어 쓴다                    |
+| `--color-success` | `#10b981` | 성공 글자(디스코드 이벤트 동기화 결과)                     |
+
+오류·경고·성공 말고 다른 용도로 쓰지 않는다. 흰색·검정이 필요하면 `--color-paper-white`와 `--color-paper-ink`를 쓰고, 반투명은 `bg-paper-ink/5`처럼 쓴다.
+
 ## 달과 감정
 
 - `--color-month-1`부터 `--color-month-12`까지 모임 달에 대응한다. 각 달의 배너, 달력 모임 날, 연도 보기의 달 표시에서 같은 색을 쓴다.
 - 글자색은 같은 번호의 `--color-month-N-ink`를 함께 쓴다. 7월은 `--color-paper-ink`이고, 나머지 달은 `--color-paper-white`다.
 - `--color-emo-*`는 글의 감정 얼굴, 카드 바탕에 섞는 색, 연도 보기의 감정 점에 쓴다. 색상 선택기와 얼굴 SVG도 같은 토큰을 참조한다.
+- 사진이 없는 멤버의 얼굴 바탕은 멤버 id로 정한 `--color-month-2·3·6·8·9`이고 글자색은 짝인 `--color-month-N-ink`다(`memberColorClass`).
 - 카드 기본 바탕은 감정 색 15%를 카드 종이에 섞는다. 호버가 가능한 화면에서 마우스를 올리면 24%를 섞고, 읽고 있는 카드와 키보드 포커스는 먹색으로 표시한다.
 
 ## 글꼴
@@ -69,7 +80,7 @@
 - 사진첩 라이트박스는 `PaperDialog`의 `fullscreen`으로 열고, 먹색 전체 화면 위의 조작 버튼은 `onBanner`를 쓴다.
 - 회고 본문의 글꼴·크기·줄 간격은 `paperReadingClass`(`src/components/paper/reading.ts`) 한 곳에 있다. 읽기 화면과 글 쓰기 에디터가 같은 클래스를 써서 글이 쓰는 모양 그대로 읽힌다. 에디터 전용 규칙(할 일 목록·빈 문단 안내)만 `.tiptap`(`index.css`)에 둔다.
 - 글 쓰기 화면은 `paper-card` 종이 패널 안에 머리말("M월 모임에 올리는 N월 회고", 모임 달 색 점), 회차 `PaperField`, 공통 질문 `QuestionBubble`, 위에 붙는 알약 툴바를 둔다.
-- 오류 빨강은 아직 기본 토큰 `--color-error`를 쓴다.
+- 오류 빨강은 의미 색 `--color-error`를 쓴다.
 
 ## 화면에 적용할 때
 
@@ -80,11 +91,7 @@
 - **리마인더**(`/admin/reminders`)는 ①②③ 단계를 알약 버튼 줄로 보이고 현재 단계만 `ink`(`aria-current="step"`), 나머지는 `line`이다. 단계 안은 `paper-card` 종이 카드이고 상태·규칙 채점 표시는 종이 토큰 칩(`Chip`)이다. 검토 카드의 이름 옆 얼굴은 그 멤버의 가장 최근 글 얼굴이고, 글이 없으면 회색 얼굴이다.
 - **댓글·반응**은 읽기 패널 안에서 본문과 같은 좌우 여백을 쓴다. 반응 칩은 `paper-white` 알약에 `paper-line` 선이고 내가 누른 칩은 먹색 선이다. 입력칸은 `PaperField`, 보내기는 `PaperButton`(`ink`, `sm`)이다. 반응 고르기 창(`emoji-picker-react`)은 색 변수(`--epr-*`)를 종이 토큰으로 덮는다. 이모지 피커 안쪽 글자 크기는 라이브러리 값이다.
 - **업데이트**는 릴리스마다 `paper-card` 종이 카드(버전·날짜·본문)이고, 본문 링크는 먹색 밑줄이다. 불러오는 중·실패·빈 상태는 `EmptyState`다.
-- **관리**(`/admin`)는 `PageHeader` "관리" 아래 `paper-card` 종이 카드 두 개(리마인더·공지, 데스크톱 2열·폰 1열)이고 카드 전체가 링크다. 하위 화면은 위에 "관리" 되돌아가기 링크를 둔다. 공지 화면은 `PaperField` 입력 카드 옆(폰은 아래)에 `paper-context` 바탕 "맥락 칸 미리보기"를 두고 기록 맥락 칸과 같은 부품(`AnnouncementCard`)으로 공지 카드를 그린다. 불러오는 중·실패는 `EmptyState`다. 리마인더 화면의 안쪽은 아직 기본 토큰이다.
+- **관리**(`/admin`)는 `PageHeader` "관리" 아래 `paper-card` 종이 카드 두 개(리마인더·공지, 데스크톱 2열·폰 1열)이고 카드 전체가 링크다. 하위 화면은 위에 "관리" 되돌아가기 링크를 둔다. 공지 화면은 `PaperField` 입력 카드 옆(폰은 아래)에 `paper-context` 바탕 "맥락 칸 미리보기"를 두고 기록 맥락 칸과 같은 부품(`AnnouncementCard`)으로 공지 카드를 그린다. 불러오는 중·실패는 `EmptyState`다.
 - **확정된 일정**은 같은 배너가 "M월 D일 (요일) HH:MM · 확정"을 쓰고 그 시간을 고른 사람의 얼굴을 세운다(초록 확정 칩 없음). 배너 아래 종이 카드(`VoteResult`)에 올 수 있는 사람(못 오는 사람은 흐리게)과 다음 회차·수정·삭제, 관리자에게는 디스코드 이벤트 한 줄을 둔다. "현황 보기"(`TallyPopup`)는 `PaperDialog`이고 득표 많은 순으로 줄마다 날짜·시간·인원 막대·얼굴을 보인다. 최다 득표 줄은 그달 색 테두리다. 마감하기는 투표 중에만 있다.
 - **투표 만들기·수정·삭제**(`PollAdmin`, 관리자)는 모두 `PaperDialog`다. 만들기는 한 창 안에서 1단계(온라인·오프라인 고르기)와 2단계(`PaperField` 입력, 범위·특정 날짜 전환, 주 버튼 "투표 열기")를 바꾸고, 투표가 없을 때의 빈 화면(`EmptyState`)과 확정 뒤 "다음 회차 일정 만들기"가 같은 창을 연다. 수정 창은 열릴 때마다 일정의 현재 값에서 시작하고, 삭제 확인 창은 취소(`ink`)가 주 동작이고 삭제는 `line`에 `--color-error` 글자다. 날짜 선택 칸에도 요일 빨강·파랑을 쓰지 않는다.
 - **읽기**는 카드 종이 바탕 위에 Pretendard Variable 제목과 본문을 놓는다. 원문 링크와 읽기 안내에도 같은 글꼴을 쓴다.
-
-## 기본 토큰
-
-`src/index.css`의 첫 번째 `@theme`에 있는 `--color-primary`, `--color-ink`, `--color-surface-*` 등은 아직 공통 부품으로 바꾸지 않은 일정·로그인·관리자 화면의 안쪽이 쓴다. 에픽 #222에서 화면을 하나씩 공통 부품으로 바꾸고 [#237](https://github.com/Jiwook00/checkin/issues/237)에서 정리한다. 아무 화면도 쓰지 않는 토큰은 정리 이슈 [#180](https://github.com/Jiwook00/checkin/issues/180)에서 지웠다(`--color-surface-dark`, `--color-surface-dark-elevated`).

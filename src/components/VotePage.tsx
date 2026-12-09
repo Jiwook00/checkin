@@ -291,7 +291,7 @@ export default function VotePage({
   if (loading) {
     return (
       <div className="py-20 text-center">
-        <p className="text-muted">불러오는 중...</p>
+        <p className="text-paper-soft">불러오는 중...</p>
       </div>
     );
   }
