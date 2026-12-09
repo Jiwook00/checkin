@@ -1,4 +1,5 @@
 import { Link, Outlet } from "react-router-dom";
+import PageHeader from "../paper/PageHeader";
 
 const adminItems = [
   {
@@ -16,28 +17,30 @@ const adminItems = [
 export function AdminHome() {
   return (
     <main>
-      <h1 className="mb-6 text-xl font-semibold text-ink">관리</h1>
-      <ul className="max-w-xl divide-y divide-hairline rounded-xl border border-hairline bg-canvas">
+      <PageHeader title="관리" />
+      <ul className="grid gap-4 md:grid-cols-2">
         {adminItems.map(({ path, label, description }) => (
           <li key={path}>
             <Link
               to={path}
               aria-label={label}
               aria-describedby={`admin-description-${path}`}
-              className="flex items-center justify-between gap-3 rounded-lg px-4 py-3.5 hover:bg-surface-card focus-visible:outline-primary"
+              className="flex h-full items-center justify-between gap-3 rounded-paper-card bg-paper-card p-5 no-underline transition-colors hover:bg-paper-context focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink md:p-6"
             >
               <span>
-                <span className="block font-semibold text-ink">{label}</span>
+                <span className="block font-paper-title text-lg font-bold text-paper-ink">
+                  {label}
+                </span>
                 <span
                   id={`admin-description-${path}`}
-                  className="mt-1 block text-sm text-muted"
+                  className="mt-1 block text-sm leading-relaxed text-paper-soft"
                 >
                   {description}
                 </span>
               </span>
               <svg
                 viewBox="0 0 24 24"
-                className="size-5 shrink-0 fill-none stroke-muted stroke-2"
+                className="size-5 shrink-0 fill-none stroke-paper-soft stroke-2"
                 aria-hidden="true"
               >
                 <path d="m9 6 6 6-6 6" />
@@ -56,7 +59,7 @@ export function AdminSection() {
       <Link
         to="/admin"
         aria-label="관리로 돌아가기"
-        className="mb-4 inline-flex min-h-10 items-center gap-1 rounded-md px-1 text-sm text-muted hover:text-ink focus-visible:outline-primary"
+        className="mb-3 inline-flex min-h-10 items-center gap-1 rounded-paper-pill px-1 text-sm text-paper-soft no-underline hover:text-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink"
       >
         <svg
           viewBox="0 0 24 24"

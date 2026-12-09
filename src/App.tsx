@@ -613,6 +613,7 @@ export default function App() {
               element={
                 <AdminAnnouncementsPage
                   announcement={announcement}
+                  authorName={authState.member.nickname}
                   onRetry={() => {
                     setAnnouncement(undefined);
                     void fetchAnnouncement();
