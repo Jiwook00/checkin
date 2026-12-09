@@ -36,7 +36,7 @@ export default function Layout({
 
   return (
     <div
-      className={`flex flex-col md:flex-row ${record ? "min-h-dvh bg-paper-bg" : "h-dvh overflow-hidden bg-surface-card"}`}
+      className={`flex flex-col md:flex-row ${record ? "min-h-dvh bg-paper-bg" : "h-dvh overflow-hidden bg-paper-bg"}`}
     >
       <IconRail {...navigation} member={member} />
       <MobileTopBar {...navigation} hidden={reading} />

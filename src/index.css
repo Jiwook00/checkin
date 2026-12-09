@@ -114,6 +114,7 @@
   --font-paper-display: "Jua", var(--font-sans);
 
   --radius-paper-day: 8px;
+  --radius-paper-field: 12px;
   --radius-paper-menu: 14px;
   --radius-paper-card: 16px;
   --radius-paper-reader: 18px;
@@ -124,6 +125,13 @@
 @layer base {
   html {
     word-break: keep-all;
+  }
+}
+
+/* PaperDialog: 폰에서 아래에서 올라오는 시트 */
+@keyframes paper-sheet-up {
+  from {
+    transform: translateY(100%);
   }
 }
 
