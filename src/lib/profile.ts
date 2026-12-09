@@ -1,0 +1,106 @@
+import type { AvatarColor, Retrospective, VotePoll } from "../types";
+import {
+  FIRST_MEETING_MONTH,
+  getRecordCurrentMonth,
+  getRecordMeeting,
+  getRecordToday,
+  groupRecordArticles,
+  shiftRecordMonth,
+} from "./record";
+
+// 프로필 화면(#231)이 쓰는 값. 화면 없이 계산만 한다.
+type ProfileArticle = Pick<
+  Retrospective,
+  | "id"
+  | "member_id"
+  | "session"
+  | "created_at"
+  | "presentation_order"
+  | "avatar"
+>;
+type ProfilePoll = Pick<
+  VotePoll,
+  "year" | "month" | "status" | "confirmed_date"
+>;
+
+export interface ProfileMoodCell {
+  articleId: string;
+  // 얼굴을 저장하지 않은 글은 색이 없다
+  color: AvatarColor | null;
+}
+
+export interface ProfileMoodRow {
+  year: number;
+  // 1월~12월 모임 달. 글이 없는 달은 null
+  cells: (ProfileMoodCell | null)[];
+}
+
+function mine(
+  memberId: string,
+  articles: readonly ProfileArticle[],
+): ProfileArticle[] {
+  return articles.filter((article) => article.member_id === memberId);
+}
+
+// V30: 연속 참여. 끝난 가장 최근 모임 달부터 거꾸로, 그 멤버의 글이 있는 달이 끊기지 않고 이어진 수.
+// 다가오는 모임 달은 그달 글이 있을 때만 세고 없어도 끊지 않는다.
+// 아무도 글을 쓰지 않은 달(모임이 없던 달)은 건너뛰고 끊김으로 세지 않는다.
+export function getProfileStreak(
+  memberId: string,
+  articles: readonly ProfileArticle[],
+  polls: readonly ProfilePoll[],
+  now: Date,
+): number {
+  const everyone = groupRecordArticles(articles);
+  const own = groupRecordArticles(mine(memberId, articles));
+  const today = getRecordToday(now);
+  let streak = 0;
+  for (
+    let month = shiftRecordMonth(getRecordCurrentMonth(now), 1);
+    month >= FIRST_MEETING_MONTH;
+    month = shiftRecordMonth(month, -1)
+  ) {
+    const { date } = getRecordMeeting(month, polls);
+    const upcoming = date !== null && date >= today;
+    if (own.has(month)) streak += 1;
+    else if (!upcoming && everyone.has(month)) break;
+  }
+  return streak;
+}
+
+// V31: 감정 줄. 첫 글의 해부터 올해까지(더 뒤의 모임 달 글이 있으면 그 해까지) 가까운 해가 먼저이고,
+// 해마다 열두 칸이다. 한 달에 글이 여럿이면 카드 순서의 앞 글을 쓴다.
+export function getProfileMoodRows(
+  memberId: string,
+  articles: readonly ProfileArticle[],
+  now: Date,
+): ProfileMoodRow[] {
+  const groups = groupRecordArticles(mine(memberId, articles));
+  if (groups.size === 0) return [];
+  const years = [...groups.keys()].map((month) => Number(month.slice(0, 4)));
+  const first = Math.min(...years);
+  const last = Math.max(
+    ...years,
+    Number(getRecordCurrentMonth(now).slice(0, 4)),
+  );
+  return Array.from({ length: last - first + 1 }, (_, index) => {
+    const year = last - index;
+    const cells = Array.from({ length: 12 }, (_, i) => {
+      const month = `${String(year).padStart(4, "0")}-${String(i + 1).padStart(2, "0")}`;
+      const article = groups.get(month)?.[0];
+      return article
+        ? { articleId: article.id, color: article.avatar?.color ?? null }
+        : null;
+    });
+    return { year, cells };
+  });
+}
+
+// V32: 그 멤버의 가장 이른 글의 모임 달. 글이 없으면 null.
+export function getProfileFirstMonth(
+  memberId: string,
+  articles: readonly ProfileArticle[],
+): string | null {
+  const months = [...groupRecordArticles(mine(memberId, articles)).keys()];
+  return months.sort()[0] ?? null;
+}
