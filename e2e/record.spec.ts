@@ -65,6 +65,36 @@ test("F4 카드·이전·다음·닫기와 직접 방문은 글 주소를 따른
   await expect(cards.first()).toContainText("10월 회고: 이직 준비 한 달");
 });
 
+test("F4 읽기 화면에 포커스가 오면 즉시 Esc로 목록에 돌아간다", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    function closeWhenFocused(event: FocusEvent) {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.ariaLabel !== "회고 읽기")
+        return;
+      document.removeEventListener("focusin", closeWhenFocused);
+      document.documentElement.dataset.readerFocused = "true";
+      target.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+    document.addEventListener("focusin", closeWhenFocused);
+  });
+
+  await page.getByTestId("record-card").first().getByRole("heading").click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-reader-focused",
+    "true",
+  );
+  await expect(page).toHaveURL(december);
+  await expect(page.getByTestId("record-card")).toHaveCount(2);
+});
+
 test("F5 실패한 글은 미리보기 안내와 원문 카드를 보여 주고 댓글을 받는다", async ({
   page,
   checkScreen,

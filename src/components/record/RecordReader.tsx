@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -143,7 +143,8 @@ export default function RecordReader({
     window.scrollTo(0, 0);
   }, []);
 
-  useEffect(() => {
+  // 읽기 화면에 포커스를 옮기기 전에 키보드 이동을 받을 수 있게 한다.
+  useLayoutEffect(() => {
     if (!keyboardEnabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (

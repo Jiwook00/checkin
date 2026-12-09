@@ -239,6 +239,7 @@ export interface AddArticleResult {
   articleId: string;
   // 파싱이 실패해 링크만 저장된 경우 서버가 알려준 원인 코드
   parseError: string | null;
+  imageSaveFailed?: boolean;
 }
 
 export const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"] as const;

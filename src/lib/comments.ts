@@ -10,7 +10,7 @@ export async function fetchComments(
     .eq("retrospective_id", retrospectiveId)
     .order("created_at", { ascending: true })
     .overrideTypes<Comment[], { merge: false }>();
-  if (error || !data) return [];
+  if (error) throw new Error(error.message);
   return data;
 }
 
@@ -31,6 +31,8 @@ export async function deleteComment(id: string): Promise<void> {
   const { error } = await supabase
     .from("checkin_comments")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .select("id")
+    .single();
   if (error) throw new Error(error.message);
 }

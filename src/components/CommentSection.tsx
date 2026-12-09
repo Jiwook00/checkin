@@ -66,14 +66,38 @@ export default function CommentSection({
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [commentsError, setCommentsError] = useState(false);
+  const [reactionsError, setReactionsError] = useState(false);
+  const [changeError, setChangeError] = useState<{
+    target: string;
+    message: string;
+  } | null>(null);
+
+  const loadReactions = async (forComments: Comment[]) => {
+    try {
+      setReactions(
+        await fetchReactions([
+          retrospectiveId,
+          ...forComments.map((c) => c.id),
+        ]),
+      );
+      setReactionsError(false);
+    } catch {
+      setReactionsError(true);
+    }
+  };
 
   const load = async () => {
-    const cs = await fetchComments(retrospectiveId);
-    setComments(cs);
-    onCommentCountChange?.(cs.length);
-    setReactions(
-      await fetchReactions([retrospectiveId, ...cs.map((c) => c.id)]),
-    );
+    let currentComments = comments;
+    try {
+      currentComments = await fetchComments(retrospectiveId);
+      setComments(currentComments);
+      setCommentsError(false);
+      onCommentCountChange?.(currentComments.length);
+    } catch {
+      setCommentsError(true);
+    }
+    await loadReactions(currentComments);
   };
 
   useEffect(() => {
@@ -110,28 +134,48 @@ export default function CommentSection({
         r.emoji === emoji &&
         r.member_id === currentMemberId,
     );
-    await toggleReaction(targetType, targetId, emoji, currentMemberId, mine);
-    setReactions(
-      await fetchReactions([retrospectiveId, ...comments.map((c) => c.id)]),
-    );
+    setChangeError(null);
+    try {
+      await toggleReaction(targetType, targetId, emoji, currentMemberId, mine);
+      await loadReactions(comments);
+    } catch {
+      setChangeError({
+        target: targetId,
+        message: "반응을 변경하지 못했어요. 다시 시도해 주세요.",
+      });
+    }
   };
 
   const handleSubmit = async () => {
     const body = draft.trim();
     if (!body || submitting) return;
     setSubmitting(true);
+    setChangeError(null);
     try {
       await addComment(retrospectiveId, currentMemberId, body);
       setDraft("");
       await load();
+    } catch {
+      setChangeError({
+        target: "form",
+        message: "댓글을 남기지 못했어요. 다시 시도해 주세요.",
+      });
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    await deleteComment(id);
-    await load();
+    setChangeError(null);
+    try {
+      await deleteComment(id);
+      await load();
+    } catch {
+      setChangeError({
+        target: id,
+        message: "댓글을 삭제하지 못했어요. 다시 시도해 주세요.",
+      });
+    }
   };
 
   const postGroups = useMemo(
@@ -145,26 +189,52 @@ export default function CommentSection({
     [reactions, retrospectiveId, currentMemberId],
   );
 
+  const renderChangeError = (target: string) =>
+    changeError?.target === target && (
+      <p role="alert" className="mt-2 text-sm text-error">
+        {changeError.message}
+      </p>
+    );
+
   return (
     <section id="comments" className="mx-auto max-w-3xl px-6 pb-20">
       {/* 글 반응 */}
       <div className="border-t border-hairline pt-6">
-        <ReactionBar
-          groups={postGroups}
-          onToggle={(e) =>
-            void handleToggle("retrospective", retrospectiveId, e)
-          }
-        />
+        {reactionsError ? (
+          <p role="alert" className="text-sm text-error">
+            반응을 불러오지 못했어요.
+          </p>
+        ) : (
+          <ReactionBar
+            groups={postGroups}
+            onToggle={(e) =>
+              void handleToggle("retrospective", retrospectiveId, e)
+            }
+          />
+        )}
+        {renderChangeError(retrospectiveId)}
       </div>
 
       {/* 댓글 */}
       <div className="mt-10">
         <h2 className="mb-5 text-sm font-bold text-ink">
-          댓글 <span className="font-medium text-muted">{comments.length}</span>
+          댓글{" "}
+          {!commentsError && (
+            <span className="font-medium text-muted">{comments.length}</span>
+          )}
         </h2>
 
+        {commentsError && (
+          <p role="alert" className="mb-2 text-sm text-error">
+            댓글을 불러오지 못했어요.
+          </p>
+        )}
         {comments.length === 0 ? (
-          <p className="mb-2 text-sm text-muted-soft">첫 댓글을 남겨보세요.</p>
+          !commentsError && (
+            <p className="mb-2 text-sm text-muted-soft">
+              첫 댓글을 남겨보세요.
+            </p>
+          )
         ) : (
           <ul className="space-y-6">
             {comments.map((c) => {
@@ -207,11 +277,14 @@ export default function CommentSection({
                     <p className="mb-2 whitespace-pre-wrap text-sm text-body">
                       {c.body}
                     </p>
-                    <ReactionBar
-                      size="sm"
-                      groups={groups}
-                      onToggle={(e) => void handleToggle("comment", c.id, e)}
-                    />
+                    {!reactionsError && (
+                      <ReactionBar
+                        size="sm"
+                        groups={groups}
+                        onToggle={(e) => void handleToggle("comment", c.id, e)}
+                      />
+                    )}
+                    {renderChangeError(c.id)}
                   </div>
                 </li>
               );
@@ -228,6 +301,7 @@ export default function CommentSection({
             rows={2}
             className="w-full resize-none text-sm text-ink outline-none placeholder:text-muted-soft"
           />
+          {renderChangeError("form")}
           <div className="flex justify-end">
             <button
               type="button"

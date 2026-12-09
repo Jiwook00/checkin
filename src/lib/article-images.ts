@@ -18,7 +18,7 @@ interface NewArticle {
 export async function saveUploadedImages(
   article: NewArticle,
   urlMap: Map<string, string>,
-): Promise<void> {
+): Promise<boolean> {
   let content_html = article.content_html ?? "";
   let content_markdown = article.content_markdown ?? "";
   for (const [original, uploaded] of urlMap) {
@@ -40,7 +40,9 @@ export async function saveUploadedImages(
       updated_at: new Date().toISOString(),
     })
     .eq("id", article.id);
-  await (article.updated_at === null
+  const { error } = await (article.updated_at === null
     ? update.is("updated_at", null)
     : update.eq("updated_at", article.updated_at));
+  // 동시 갱신으로 조건에 맞는 행이 없으면 새 본문을 그대로 둔다.
+  return !error;
 }
