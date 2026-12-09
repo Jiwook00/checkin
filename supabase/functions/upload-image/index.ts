@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { storeImage } from "../_shared/image-upload.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -6,69 +7,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-/**
- * SSRF 방지: http/https 스킴만 허용하고, 사설 IP 대역 차단
- */
-function validateImageUrl(
-  raw: string,
-): { ok: true; url: URL } | { ok: false; reason: string } {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return { ok: false, reason: "유효하지 않은 URL입니다" };
-  }
-
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    return { ok: false, reason: "http 또는 https URL만 허용됩니다" };
-  }
-
-  const hostname = url.hostname.toLowerCase();
-
-  // localhost / loopback
-  if (
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "::1"
-  ) {
-    return { ok: false, reason: "허용되지 않는 URL입니다" };
-  }
-
-  // IPv4 사설 대역 (10.x, 172.16-31.x, 192.168.x, 169.254.x)
-  const ipv4 = hostname.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (ipv4) {
-    const [, a, b] = ipv4.map(Number);
-    if (
-      a === 10 ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 169 && b === 254) ||
-      a === 0
-    ) {
-      return { ok: false, reason: "허용되지 않는 URL입니다" };
-    }
-  }
-
-  return { ok: true, url };
-}
-
-const CONTENT_TYPE_TO_EXT: Record<string, string> = {
-  "image/jpeg": ".jpg",
-  "image/jpg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/gif": ".gif",
-  "image/svg+xml": ".svg",
-  "image/avif": ".avif",
-};
-
-async function sha256Hex(input: string): Promise<string> {
-  const encoded = new TextEncoder().encode(input);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -126,51 +64,23 @@ Deno.serve(async (req) => {
       );
     }
 
-    const urlValidation = validateImageUrl(image_url);
-    if (!urlValidation.ok) {
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+    const stored = await storeImage(supabaseAdmin, user.id, image_url);
+    if (!stored.ok) {
       return new Response(
-        JSON.stringify({ success: false, error: urlValidation.reason }),
+        JSON.stringify({ success: false, error: stored.error }),
         {
-          status: 400,
+          status: stored.status,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         },
       );
     }
 
-    // 이미지 다운로드
-    const response = await fetch(urlValidation.url.toString());
-    if (!response.ok) {
-      throw new Error(`이미지 fetch 실패: ${response.status}`);
-    }
-
-    const contentType =
-      response.headers.get("Content-Type")?.split(";")[0].trim() ?? "";
-    const ext = CONTENT_TYPE_TO_EXT[contentType] ?? ".jpg";
-    const arrayBuffer = await response.arrayBuffer();
-
-    // Storage 업로드
-    const hash = await sha256Hex(image_url);
-    const timestamp = Date.now();
-    const path = `images/${user.id}/${timestamp}-${hash}${ext}`;
-
-    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
-    const { error: uploadError } = await supabaseAdmin.storage
-      .from("checkin-images")
-      .upload(path, arrayBuffer, { contentType, upsert: true });
-
-    if (uploadError) {
-      throw new Error(`스토리지 업로드 실패: ${uploadError.message}`);
-    }
-
-    const { data } = supabaseAdmin.storage
-      .from("checkin-images")
-      .getPublicUrl(path);
-
     return new Response(
       JSON.stringify({
         success: true,
         original_url: image_url,
-        storage_url: data.publicUrl,
+        storage_url: stored.storage_url,
       }),
       {
         status: 200,

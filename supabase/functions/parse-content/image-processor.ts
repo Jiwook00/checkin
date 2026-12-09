@@ -29,6 +29,27 @@ export function extractUrls(html: string, markdown: string): string[] {
   return Array.from(urls);
 }
 
+/** 원본 이미지 주소를 Storage 주소로 바꾼다. HTML 은 src="…", Markdown 은 ](…) 위치만 바꾼다 */
+export function replaceImageUrls(
+  html: string,
+  markdown: string,
+  urlMap: Map<string, string>,
+): { content_html: string; content_markdown: string } {
+  let content_html = html;
+  let content_markdown = markdown;
+  for (const [original, uploaded] of urlMap) {
+    content_html = content_html.replaceAll(
+      `src="${original}"`,
+      `src="${uploaded}"`,
+    );
+    content_markdown = content_markdown.replaceAll(
+      `](${original})`,
+      `](${uploaded})`,
+    );
+  }
+  return { content_html, content_markdown };
+}
+
 async function sha256Hex(input: string): Promise<string> {
   const encoded = new TextEncoder().encode(input);
   const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);

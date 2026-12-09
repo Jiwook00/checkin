@@ -7,6 +7,7 @@ import { recordAttempt } from "./attempts.ts";
 import { ParseError } from "./errors.ts";
 import { DEGRADED_BELOW } from "./quality.ts";
 import { extractUrls } from "./image-processor.ts";
+import { refreshArticle } from "./refresh.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -80,7 +81,19 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { title, source_url, session } = await req.json();
+    const body = await req.json();
+
+    // 링크로 등록한 글의 본문 갱신: 글 ID만 받고 나머지는 DB 값을 쓴다 (#216)
+    if (body && typeof body === "object" && "article_id" in body) {
+      return await refreshArticle({
+        asUser: supabaseWithAuth,
+        admin: supabaseAdmin,
+        userId: user.id,
+        articleId: body.article_id,
+      });
+    }
+
+    const { title, source_url, session } = body;
 
     // 입력 검증
     if (!source_url || !session) {
