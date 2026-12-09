@@ -21,6 +21,8 @@ import type {
 } from "./types";
 import EditArticleModal from "./components/EditArticleModal";
 import { getActivePoll } from "./lib/vote";
+import EmptyState from "./components/paper/EmptyState";
+import PaperNotice from "./components/paper/PaperNotice";
 import { fetchSessionQuestions } from "./lib/session-questions";
 import { parseErrorMessage } from "./lib/parse-errors";
 import { detectSourceType } from "./lib/source-type";
@@ -447,8 +449,8 @@ export default function App() {
 
   if (authState.status === "loading") {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-paper-bg">
-        <p className="text-sm text-paper-soft">로딩 중...</p>
+      <div className="flex min-h-dvh items-center justify-center bg-paper-bg px-4">
+        <EmptyState kind="loading" title="불러오는 중이에요" />
       </div>
     );
   }
@@ -515,22 +517,15 @@ export default function App() {
       noPadding={pathname === "/photos"}
     >
       {authState.error && (
-        <p
-          role="alert"
-          className="fixed inset-x-4 top-4 z-50 mx-auto w-fit rounded-[8px] bg-paper-card px-4 py-3 text-sm text-error shadow-lg"
-        >
-          {authState.error}
-        </p>
+        <div className="fixed inset-x-4 top-4 z-50 mx-auto w-fit max-w-full">
+          <PaperNotice tone="error" title={authState.error} />
+        </div>
       )}
       {warnings.map((message) =>
         message ? (
-          <p
-            key={message}
-            role="alert"
-            className="px-4 py-3 text-sm text-error"
-          >
-            {message}
-          </p>
+          <div key={message} className="px-4 py-3">
+            <PaperNotice tone="error" title={message} />
+          </div>
         ) : null,
       )}
       <Routes>
@@ -539,11 +534,9 @@ export default function App() {
           path="/articles/:id"
           element={
             articlesError ? (
-              <p role="alert" className="text-sm text-error">
-                {articleLoadMessage}
-              </p>
+              <EmptyState kind="error" title={articleLoadMessage} />
             ) : (
-              <p className="text-paper-soft">불러오는 중...</p>
+              <EmptyState kind="loading" title="불러오는 중이에요" />
             )
           }
         />
@@ -551,16 +544,9 @@ export default function App() {
           path="/vote"
           element={
             pollError ? (
-              <p role="alert" className="py-20 text-center text-sm text-error">
-                일정을 불러오지 못했어요.
-              </p>
+              <EmptyState kind="error" title="일정을 불러오지 못했어요." />
             ) : activePoll === undefined ? (
-              <p
-                role="status"
-                className="py-20 text-center text-sm text-paper-soft"
-              >
-                불러오는 중...
-              </p>
+              <EmptyState kind="loading" title="불러오는 중이에요" />
             ) : (
               <VotePage
                 memberId={authState.member.id}
@@ -597,9 +583,7 @@ export default function App() {
               path="reminders"
               element={
                 articlesError ? (
-                  <p role="alert" className="text-sm text-error">
-                    {articleLoadMessage}
-                  </p>
+                  <EmptyState kind="error" title={articleLoadMessage} />
                 ) : (
                   <AdminRemindersPage
                     memberId={authState.member.id}

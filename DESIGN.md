@@ -75,6 +75,7 @@
 | `PaperNotice` | `tone`: `info`(기본)·`error`, `title`, 이유·다음 행동은 `children`                          | 안내 칸, 반경 12px. `info`는 `paper-context`(`status`), `error`는 빨간 선·제목(`alert`)                                  |
 | `EmptyState`  | `kind`: `loading`·`empty`·`error`, `title`·`description`·`action`                           | 카드 종이 칸 가운데 정렬. 로딩은 `role="status"`와 도는 원, 오류는 `role="alert"`와 빨간 제목                            |
 
+- 불러오는 중·오류·빈 상태는 글자만 두지 않고 `EmptyState`로 쓴다(`/articles/:id`·`/vote`·로그인 확인 중 포함). 상단 오류 토스트(`authState.error`)와 조회 경고 배너는 `PaperNotice` `tone="error"`이고, 토스트는 화면 위에 고정해 띄우되 별도 그림자·반경(`shadow-lg`, 8px)을 만들지 않는다.
 - 버튼은 한 화면에 `ink` 하나를 주 동작으로 두고 나머지는 `line`이다. 달 배너 위에서는 `onBanner`를 쓴다.
 - 기록 밖 화면의 본문 폭은 `max-w-4xl`이다(`Layout`). 사진첩의 사진 벽은 본문 폭을 모두 쓴다.
 - 사진첩 라이트박스는 `PaperDialog`의 `fullscreen`으로 열고, 먹색 전체 화면 위의 조작 버튼은 `onBanner`를 쓴다.
