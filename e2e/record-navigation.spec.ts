@@ -114,7 +114,7 @@ test("F9 같은 메뉴에서 기존 탭과 프로필을 열고 로그아웃한�
   }
   const rail = mobile ? null : await menu.boundingBox();
   const tabs = [
-    { label: "일정", path: "/vote", text: "일정 조율" },
+    { label: "일정", path: "/vote", text: "12월 모임 날을 고르고 있어요" },
     { label: "사진첩", path: "/photos", text: "아직 사진이 없어요." },
     { label: "업데이트", path: "/updates", text: "업데이트" },
     { label: "관리", path: "/admin", text: "관리" },
@@ -147,7 +147,7 @@ test("F9 같은 메뉴에서 기존 탭과 프로필을 열고 로그아웃한�
   await expect(page).toHaveURL("/profile");
   await expect(page.getByRole("heading", { name: "관리자" })).toBeVisible();
   await (mobile ? openMenu : account).click();
-  // 프로필 화면의 설정 카드에도 로그아웃이 있어서 메뉴 안의 것으로 좁힌다 (F23)
+  // 프로필 화면의 설정 카드에도 로그아웃이 있어서 메뉴 안의 것으로 좁힌다 (F24)
   const logoutMenu = mobile
     ? page.getByRole("dialog", { name: "탭 메뉴" })
     : menu;

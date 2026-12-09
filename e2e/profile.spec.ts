@@ -34,7 +34,7 @@ async function linkDiscord(page: Page) {
 const stat = (page: Page, label: string) =>
   page.getByTestId("profile-stat").filter({ hasText: label });
 
-test("F23 프로필에 내 기록이 보이고, 감정 줄·알림·로그아웃이 동작한다", async ({
+test("F24 프로필에 내 기록이 보이고, 감정 줄·알림·로그아웃이 동작한다", async ({
   page,
   checkScreen,
 }) => {
