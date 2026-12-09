@@ -6,7 +6,8 @@ import {
   groupReactions,
   toggleReaction,
 } from "../lib/reactions";
-import { memberColorClass } from "../lib/vote";
+import PaperButton from "./paper/PaperButton";
+import PaperField from "./paper/PaperField";
 import ReactionBar from "./ReactionBar";
 
 interface CommentSectionProps {
@@ -28,15 +29,7 @@ function formatRelative(iso: string): string {
   });
 }
 
-function Avatar({
-  url,
-  name,
-  memberId,
-}: {
-  url: string | null;
-  name: string;
-  memberId: string;
-}) {
+function Avatar({ url, name }: { url: string | null; name: string }) {
   if (url) {
     return (
       <img
@@ -47,11 +40,7 @@ function Avatar({
     );
   }
   return (
-    <span
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white ${memberColorClass(
-        memberId,
-      )}`}
-    >
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paper-line font-paper-title text-[13px] font-bold text-paper-ink">
       {name.slice(0, 1)}
     </span>
   );
@@ -115,7 +104,8 @@ export default function CommentSection({
     requestAnimationFrame(() => {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       el.style.transition = "background-color 0.6s ease";
-      el.style.backgroundColor = "rgba(217, 106, 80, 0.12)";
+      el.style.backgroundColor =
+        "color-mix(in srgb, var(--color-paper-ink) 8%, transparent)";
       window.setTimeout(() => {
         el.style.backgroundColor = "";
       }, 1800);
@@ -197,9 +187,9 @@ export default function CommentSection({
     );
 
   return (
-    <section id="comments" className="mx-auto max-w-3xl px-6 pb-20">
+    <section id="comments" className="px-5 pb-12 md:px-6">
       {/* 글 반응 */}
-      <div className="border-t border-hairline pt-6">
+      <div className="max-w-[38em] border-t border-paper-line pt-6">
         {reactionsError ? (
           <p role="alert" className="text-sm text-error">
             반응을 불러오지 못했어요.
@@ -216,11 +206,13 @@ export default function CommentSection({
       </div>
 
       {/* 댓글 */}
-      <div className="mt-10">
-        <h2 className="mb-5 text-sm font-bold text-ink">
+      <div className="mt-10 max-w-[38em]">
+        <h2 className="mb-5 font-paper-title text-base font-bold text-paper-ink">
           댓글{" "}
           {!commentsError && (
-            <span className="font-medium text-muted">{comments.length}</span>
+            <span className="font-medium text-paper-soft">
+              {comments.length}
+            </span>
           )}
         </h2>
 
@@ -231,7 +223,7 @@ export default function CommentSection({
         )}
         {comments.length === 0 ? (
           !commentsError && (
-            <p className="mb-2 text-sm text-muted-soft">
+            <p className="mb-2 text-sm text-paper-soft">
               첫 댓글을 남겨보세요.
             </p>
           )
@@ -249,32 +241,31 @@ export default function CommentSection({
                 <li
                   key={c.id}
                   id={`comment-${c.id}`}
-                  className="group flex scroll-mt-24 gap-3 rounded-lg"
+                  className="group flex scroll-mt-24 gap-3 rounded-paper-day"
                 >
                   <Avatar
                     url={c.checkin_members?.avatar_url ?? null}
                     name={name}
-                    memberId={c.member_id}
                   />
                   <div className="flex-1">
                     <div className="mb-0.5 flex items-baseline gap-2">
-                      <span className="text-[13.5px] font-bold text-ink">
+                      <span className="font-paper-title text-sm font-semibold text-paper-ink">
                         {name}
                       </span>
-                      <span className="text-xs text-muted-soft">
+                      <span className="text-xs text-paper-soft">
                         {formatRelative(c.created_at)}
                       </span>
                       {c.member_id === currentMemberId && (
                         <button
                           type="button"
                           onClick={() => void handleDelete(c.id)}
-                          className="ml-auto text-xs text-muted-soft opacity-0 transition hover:text-error group-hover:opacity-100"
+                          className="ml-auto text-xs text-paper-soft opacity-0 transition hover:text-error focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-paper-ink group-hover:opacity-100 pointer-coarse:opacity-100"
                         >
                           삭제
                         </button>
                       )}
                     </div>
-                    <p className="mb-2 whitespace-pre-wrap text-sm text-body">
+                    <p className="mb-2 text-[15px] leading-relaxed wrap-anywhere whitespace-pre-wrap text-paper-ink">
                       {c.body}
                     </p>
                     {!reactionsError && (
@@ -293,24 +284,27 @@ export default function CommentSection({
         )}
 
         {/* 작성창 */}
-        <div className="mt-6 rounded-[8px] border border-hairline bg-canvas p-3 transition-colors focus-within:border-ink">
-          <textarea
+        <div className="mt-6">
+          <PaperField
+            as="textarea"
+            label="댓글 쓰기"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="한마디 남기…"
             rows={2}
-            className="w-full resize-none text-sm text-ink outline-none placeholder:text-muted-soft"
+            error={
+              changeError?.target === "form" ? changeError.message : undefined
+            }
+            className="resize-none"
           />
-          {renderChangeError("form")}
-          <div className="flex justify-end">
-            <button
-              type="button"
+          <div className="mt-2 flex justify-end">
+            <PaperButton
+              size="sm"
               onClick={() => void handleSubmit()}
               disabled={!draft.trim() || submitting}
-              className="h-8 rounded-[8px] bg-primary px-4 text-[13px] font-semibold text-on-primary transition-colors hover:bg-primary-active disabled:bg-primary-disabled disabled:text-muted"
             >
               남기기
-            </button>
+            </PaperButton>
           </div>
         </div>
       </div>

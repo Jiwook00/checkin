@@ -49,10 +49,10 @@ export default function ReactionBar({
           type="button"
           onClick={() => onToggle(g.emoji)}
           title={g.memberNames.join(", ")}
-          className={`inline-flex items-center gap-1.5 rounded-full border leading-none transition-colors ${chipH} ${
+          className={`inline-flex items-center gap-1.5 rounded-paper-pill border font-paper-title leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${chipH} ${
             g.mine
-              ? "border-ink bg-surface-card font-semibold text-ink"
-              : "border-hairline bg-surface-soft text-body hover:bg-surface-card"
+              ? "border-paper-ink bg-paper-white font-semibold text-paper-ink"
+              : "border-paper-line bg-paper-white text-paper-soft hover:border-paper-soft"
           }`}
         >
           <span>{g.emoji}</span>
@@ -64,7 +64,7 @@ export default function ReactionBar({
         type="button"
         onClick={() => setPickerOpen((v) => !v)}
         aria-label="반응 추가"
-        className={`inline-flex items-center justify-center rounded-full border border-hairline bg-canvas leading-none text-muted transition-colors hover:border-muted hover:text-ink ${chipH}`}
+        className={`inline-flex items-center justify-center rounded-paper-pill border border-paper-line bg-paper-white leading-none text-paper-soft transition-colors hover:border-paper-ink hover:text-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${chipH}`}
       >
         ＋
       </button>
@@ -72,8 +72,8 @@ export default function ReactionBar({
       {pickerOpen && (
         <div className="absolute left-0 top-full z-20 mt-2 flex w-[300px] flex-col gap-2">
           {/* 자주 쓰는 (원탭) */}
-          <div className="rounded-[12px] border border-hairline bg-canvas p-2 shadow-lg">
-            <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-soft">
+          <div className="rounded-paper-field border border-paper-line bg-paper-white p-2 shadow-lg">
+            <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-paper-soft">
               자주 쓰는
             </p>
             <div className="flex gap-1">
@@ -82,7 +82,7 @@ export default function ReactionBar({
                   key={e}
                   type="button"
                   onClick={() => pick(e)}
-                  className="h-9 flex-1 rounded-[8px] bg-surface-soft text-xl transition-colors hover:bg-surface-card"
+                  className="h-9 flex-1 rounded-paper-day bg-paper-bg text-xl transition-colors hover:bg-paper-context focus-visible:outline-2 focus-visible:outline-paper-ink"
                 >
                   {e}
                 </button>
@@ -93,7 +93,7 @@ export default function ReactionBar({
           {/* 전체 이모지 (검색) */}
           <Suspense
             fallback={
-              <div className="rounded-[12px] border border-hairline bg-canvas p-4 text-xs text-muted-soft shadow-lg">
+              <div className="rounded-paper-field border border-paper-line bg-paper-white p-4 text-xs text-paper-soft shadow-lg">
                 불러오는 중…
               </div>
             }

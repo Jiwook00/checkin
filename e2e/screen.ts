@@ -7,6 +7,26 @@ export async function goToDecember(page: Page) {
   await page.getByRole("button", { name: "다음 달" }).click();
   await expect(page).toHaveURL("/2026/12");
 }
+// 업데이트 화면은 GitHub 릴리스 API를 부른다. CI 러너 주소는 호출 한도(403)에 걸릴 수 있어 가짜 응답을 준다
+export async function mockReleases(page: Page) {
+  await page.route(
+    "https://api.github.com/repos/Jiwook00/checkin/releases",
+    (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: 1,
+            tag_name: "v1.0.0",
+            name: "v1.0.0",
+            body: "### Features\n\n* 첫 릴리스",
+            published_at: "2026-11-01T00:00:00Z",
+            html_url: "https://github.com/Jiwook00/checkin/releases/tag/v1.0.0",
+          },
+        ],
+      }),
+  );
+}
+
 export const test = base.extend<{
   checkScreen: (name: string, fullPage?: boolean) => Promise<void>;
 }>({
