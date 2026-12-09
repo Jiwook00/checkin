@@ -182,7 +182,7 @@ describe("투표 달력", () => {
         allWeekdayVotes={counts}
         allHourGridVotes={{}}
         maxVoteCount={max}
-        onToggleDate={NOOP}
+        onPickDate={NOOP}
       />,
     );
   }

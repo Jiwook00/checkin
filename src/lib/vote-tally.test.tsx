@@ -109,7 +109,7 @@ function calendarCounts(
       allWeekdayVotes={computeWeekdayVotes(responses, dates, poll.type)}
       allHourGridVotes={computeHourGridVotes(responses, dates, poll.type)}
       maxVoteCount={0}
-      onToggleDate={() => {}}
+      onPickDate={() => {}}
     />,
   );
 
