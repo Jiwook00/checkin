@@ -26,6 +26,8 @@ export interface Interaction {
   /** 후속 메시지를 고칠 수 있는 15분짜리 열쇠. 로그·DB·응답에 남기지 않는다 */
   token?: string;
   guild_id?: string;
+  /** 명령을 실행한 채널. 음성 채널의 텍스트 채팅이면 그 음성 채널의 id 다 */
+  channel_id?: string;
   member?: { user?: { id?: string }; roles?: string[] };
   data?: { name?: string; options?: CommandOption[] };
 }
