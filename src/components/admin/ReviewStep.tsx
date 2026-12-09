@@ -1,6 +1,9 @@
 import { useState } from "react";
 import type { AdminMember, ReviewInput } from "../../lib/reminder-drafts";
-import type { ReminderDraft } from "../../types";
+import { getArticleAvatar } from "../../lib/avatar";
+import type { AvatarConfig, ReminderDraft } from "../../types";
+import EmptyState from "../paper/EmptyState";
+import PaperButton from "../paper/PaperButton";
 import DraftCard from "./DraftCard";
 import type { GenerateProgress } from "./GenerateStep";
 
@@ -21,6 +24,8 @@ interface ReviewStepProps {
   writtenIds: Set<string>;
   draftByMember: Map<string, ReminderDraft>;
   progress: Record<string, GenerateProgress>;
+  // 멤버별 가장 최근 글 얼굴. 글이 없는 멤버는 회색 얼굴이다
+  faces: Map<string, AvatarConfig>;
   onGenerate: (memberIds: string[]) => void;
   onReview: (
     draft: ReminderDraft,
@@ -35,6 +40,7 @@ export default function ReviewStep({
   writtenIds,
   draftByMember,
   progress,
+  faces,
   onGenerate,
   onReview,
   onSend,
@@ -50,31 +56,27 @@ export default function ReviewStep({
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
-          <button
+          <PaperButton
             key={f}
-            type="button"
+            size="sm"
+            variant={filter === f ? "ink" : "line"}
+            aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              filter === f
-                ? "bg-primary text-on-primary"
-                : "border border-hairline bg-canvas text-muted hover:text-ink"
-            }`}
           >
             {f}
-          </button>
+          </PaperButton>
         ))}
       </div>
       {shown.length === 0 && (
-        <p className="py-10 text-center text-sm text-muted">
-          이 조건에 맞는 멤버가 없어요.
-        </p>
+        <EmptyState kind="empty" title="이 조건에 맞는 멤버가 없어요." />
       )}
       {shown.map((m) => (
         <DraftCard
           key={m.id}
           nickname={m.nickname}
+          avatar={faces.get(m.id) ?? getArticleAvatar(null)}
           draft={draftByMember.get(m.id)}
           written={writtenIds.has(m.id)}
           generating={progress[m.id]?.state === "running"}

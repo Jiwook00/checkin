@@ -8,11 +8,17 @@ import {
   type AdminMember,
   type ReviewInput,
 } from "../../lib/reminder-drafts";
+import { latestFaceByMember } from "../../lib/reminder-faces";
 import type {
   ReminderDraft,
   Retrospective,
   SessionQuestions,
 } from "../../types";
+import EmptyState from "../paper/EmptyState";
+import PageHeader from "../paper/PageHeader";
+import PaperField from "../paper/PaperField";
+import PaperNotice from "../paper/PaperNotice";
+import { paperButtonClass } from "../paper/paper-button";
 import GenerateStep, { type GenerateProgress } from "./GenerateStep";
 import QuestionStep from "./QuestionStep";
 import ReviewStep from "./ReviewStep";
@@ -142,6 +148,7 @@ export default function AdminRemindersPage({
       ),
     [articles, session],
   );
+  const faces = useMemo(() => latestFaceByMember(articles), [articles]);
   const draftByMember = useMemo(
     () => new Map(state.drafts.map((d) => [d.member_id, d])),
     [state.drafts],
@@ -196,42 +203,44 @@ export default function AdminRemindersPage({
   };
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-ink">리마인더</h1>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          회고 회차
-          <select
-            value={session}
-            disabled={busy}
-            onChange={(e) => setSession(e.target.value)}
-            className="rounded-[8px] border border-hairline bg-canvas px-2.5 py-1.5 text-sm text-ink focus:border-ink focus:outline-none disabled:text-muted-soft"
-          >
-            {sessions.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+    <section>
+      <PageHeader
+        title="리마인더"
+        actions={
+          <div className="w-36">
+            <PaperField
+              as="select"
+              label="회고 회차"
+              value={session}
+              disabled={busy}
+              onChange={(e) => setSession(e.target.value)}
+            >
+              {sessions.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </PaperField>
+          </div>
+        }
+      />
 
-      <div className="mb-6 flex gap-1 rounded-[8px] border border-hairline bg-canvas p-1">
-        {TABS.map((label, i) => (
-          <button
-            key={label}
-            type="button"
-            onClick={() => setTab(i)}
-            className={`flex-1 rounded-[8px] px-3 py-2 text-sm font-semibold transition-colors ${
-              tab === i
-                ? "bg-primary text-on-primary"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <nav aria-label="리마인더 단계" className="mb-5">
+        <ol className="flex gap-2">
+          {TABS.map((label, i) => (
+            <li key={label} className="min-w-0 flex-1 md:flex-none">
+              <button
+                type="button"
+                aria-current={tab === i ? "step" : undefined}
+                onClick={() => setTab(i)}
+                className={`${paperButtonClass(tab === i ? "ink" : "line", "sm")} w-full md:px-5`}
+              >
+                {label}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       {tab === 0 && (
         <QuestionStep
@@ -242,18 +251,24 @@ export default function AdminRemindersPage({
         />
       )}
 
-      {members === "error" && (
-        <p role="alert" className="mb-4 text-sm text-error">
-          리마인더 멤버를 불러오지 못했어요.
-        </p>
-      )}
-      {draftsFailed && (
-        <p role="alert" className="mb-4 text-sm text-error">
-          리마인더 초안을 불러오지 못했어요.
-        </p>
+      {(members === "error" || draftsFailed) && (
+        <div className="mb-4 space-y-3">
+          {members === "error" && (
+            <PaperNotice
+              tone="error"
+              title="리마인더 멤버를 불러오지 못했어요."
+            />
+          )}
+          {draftsFailed && (
+            <PaperNotice
+              tone="error"
+              title="리마인더 초안을 불러오지 못했어요."
+            />
+          )}
+        </div>
       )}
       {tab !== 0 && !loadedMembers && members !== "error" && !draftsFailed && (
-        <p className="py-10 text-center text-sm text-muted">불러오는 중...</p>
+        <EmptyState kind="loading" title="불러오는 중..." />
       )}
 
       {tab === 1 && loadedMembers && (
@@ -275,11 +290,12 @@ export default function AdminRemindersPage({
           writtenIds={writtenIds}
           draftByMember={draftByMember}
           progress={state.progress}
+          faces={faces}
           onGenerate={(ids) => void generate(ids)}
           onReview={handleReview}
           onSend={handleSend}
         />
       )}
-    </div>
+    </section>
   );
 }
