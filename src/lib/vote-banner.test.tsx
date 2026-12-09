@@ -1,4 +1,4 @@
-// F21 일정 달 배너와 투표 달력 (docs/acceptance.md, #225)
+// F23 일정 달 배너와 투표 달력 (docs/acceptance.md, #225)
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import VoteBanner from "../components/vote/VoteBanner";
@@ -9,13 +9,13 @@ import { voteFaces } from "./vote-faces";
 import { voteLevel } from "./vote-tally";
 
 describe("득표 단계", () => {
-  it("F21 득표가 없으면 0, 최다 득표면 4다", () => {
+  it("F23 득표가 없으면 0, 최다 득표면 4다", () => {
     expect(voteLevel(0, 5)).toBe(0);
     expect(voteLevel(5, 5)).toBe(4);
     expect(voteLevel(1, 1)).toBe(4);
   });
 
-  it("F21 한 표라도 있으면 1 이상이고 득표가 많을수록 단계가 커진다", () => {
+  it("F23 한 표라도 있으면 1 이상이고 득표가 많을수록 단계가 커진다", () => {
     expect(voteLevel(1, 8)).toBe(1);
     expect(voteLevel(2, 8)).toBe(1);
     expect(voteLevel(3, 8)).toBe(2);
@@ -27,7 +27,7 @@ describe("득표 단계", () => {
     expect(levels).toEqual([...levels].sort((a, b) => a - b));
   });
 
-  it("F21 최다 득표를 모르면(0) 표가 있는 칸을 가장 진하게 한다", () => {
+  it("F23 최다 득표를 모르면(0) 표가 있는 칸을 가장 진하게 한다", () => {
     expect(voteLevel(2, 0)).toBe(4);
     expect(voteLevel(0, 0)).toBe(0);
   });
@@ -65,19 +65,19 @@ describe("배너 얼굴", () => {
     article("a3", "junho", "2026-11-02T00:00:00Z", null),
   ];
 
-  it("F21 투표한 사람마다 가장 최근 글의 얼굴을 쓴다", () => {
+  it("F23 투표한 사람마다 가장 최근 글의 얼굴을 쓴다", () => {
     const faces = voteFaces(["minji", "junho"], articles);
     expect(faces.map((face) => face.memberId)).toEqual(["minji", "junho"]);
     expect(faces[0]?.avatar.color).toBe("pink");
   });
 
-  it("F21 글이 없거나 얼굴을 고르지 않았으면 기본 얼굴(회색)이다", () => {
+  it("F23 글이 없거나 얼굴을 고르지 않았으면 기본 얼굴(회색)이다", () => {
     const faces = voteFaces(["junho", "서연"], articles);
     expect(faces[0]?.avatar.color).toBe("gray");
     expect(faces[1]?.avatar.color).toBe("gray");
   });
 
-  it("F21 같은 사람은 한 번만 세운다", () => {
+  it("F23 같은 사람은 한 번만 세운다", () => {
     expect(voteFaces(["minji", "minji"], articles)).toHaveLength(1);
   });
 });
@@ -107,7 +107,7 @@ function renderBanner(
 }
 
 describe("일정 배너", () => {
-  it("F21 투표 달의 색과 문구, 마감 날짜, 응답 수/멤버 수가 보인다", () => {
+  it("F23 투표 달의 색과 문구, 마감 날짜, 응답 수/멤버 수가 보인다", () => {
     const html = renderBanner();
     expect(html).toContain("--color-month-12)");
     expect(html).toContain("--color-month-12-ink)");
@@ -118,13 +118,13 @@ describe("일정 배너", () => {
     expect(html.match(/data-testid="vote-face"/g)).toHaveLength(2);
   });
 
-  it("F21 1월 모임은 12월 회고이고 1월 색을 쓴다", () => {
+  it("F23 1월 모임은 12월 회고이고 1월 색을 쓴다", () => {
     const html = renderBanner({ year: 2027, month: 1 });
     expect(html).toContain("2026년 12월 회고");
     expect(html).toContain("--color-month-1)");
   });
 
-  it("F21 관리자에게만 삭제가 있고 수정과 함께 ⋯ 메뉴에 둔다", () => {
+  it("F23 관리자에게만 삭제가 있고 수정과 함께 ⋯ 메뉴에 둔다", () => {
     const member = renderBanner();
     expect(member).toContain('aria-label="일정 더 보기"');
     expect(member).not.toContain("삭제");
@@ -132,7 +132,7 @@ describe("일정 배너", () => {
     expect(admin).toContain('aria-label="일정 더 보기"');
   });
 
-  it("F21 마감 날짜가 없으면 마감 문구가 없다", () => {
+  it("F23 마감 날짜가 없으면 마감 문구가 없다", () => {
     expect(renderBanner({ deadline: null })).not.toContain("까지");
   });
 });
@@ -187,18 +187,18 @@ describe("투표 달력", () => {
     );
   }
 
-  it("F21 칸마다 득표 단계를 data-level로 단다", () => {
+  it("F23 칸마다 득표 단계를 data-level로 단다", () => {
     const html = render({ [THU.date]: 1, [FRI.date]: 4 }, 4);
     expect(html).toMatch(/data-date="2026-03-05"[^>]*data-level="1"/);
     expect(html).toMatch(/data-date="2026-03-06"[^>]*data-level="4"/);
   });
 
-  it("F21 표가 없는 후보 칸은 단계 0이다", () => {
+  it("F23 표가 없는 후보 칸은 단계 0이다", () => {
     const html = render({ [FRI.date]: 4 }, 4);
     expect(html).toMatch(/data-date="2026-03-05"[^>]*data-level="0"/);
   });
 
-  it("F21 내가 고른 칸을 표시하고 요일에 빨강·파랑을 쓰지 않는다", () => {
+  it("F23 내가 고른 칸을 표시하고 요일에 빨강·파랑을 쓰지 않는다", () => {
     const html = render({ [FRI.date]: 4 }, 4);
     expect(html).toMatch(/data-date="2026-03-06"[^>]*data-mine="true"/);
     expect(html).not.toMatch(/text-red-|text-blue-/);

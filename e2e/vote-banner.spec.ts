@@ -1,6 +1,6 @@
 import { expect, test } from "./screen";
 
-test("F21 열린 투표의 배너는 투표 달의 색이고 달력 칸은 득표 단계로 진해진다", async ({
+test("F23 열린 투표의 배너는 투표 달의 색이고 달력 칸은 득표 단계로 진해진다", async ({
   page,
   checkScreen,
 }) => {

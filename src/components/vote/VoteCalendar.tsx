@@ -10,7 +10,7 @@ interface VoteCalendarProps {
   activeDate: string | null;
   allWeekdayVotes: Record<string, number>;
   allHourGridVotes: Record<string, number>;
-  // 모든 칸 중 가장 많은 득표. 칸 색의 단계(F21)를 나누는 기준이다
+  // 모든 칸 중 가장 많은 득표. 칸 색의 단계(F23)를 나누는 기준이다
   maxVoteCount: number;
   onToggleDate: (date: string) => void;
 }

@@ -126,7 +126,7 @@ export function computeVoteTally(
 
 export type VoteLevel = 0 | 1 | 2 | 3 | 4;
 
-// 달력 칸 색의 단계(F21). 표가 없으면 0, 최다 득표(max)면 4, 그 사이는 득표 비율로 1~4에 나눈다
+// 달력 칸 색의 단계(F23). 표가 없으면 0, 최다 득표(max)면 4, 그 사이는 득표 비율로 1~4에 나눈다
 export function voteLevel(count: number, max: number): VoteLevel {
   if (count <= 0) return 0;
   if (max <= 0 || count >= max) return 4;
