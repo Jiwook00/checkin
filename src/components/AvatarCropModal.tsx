@@ -1,3 +1,4 @@
+import PaperButton from "./paper/PaperButton";
 import {
   useCallback,
   useEffect,
@@ -17,6 +18,9 @@ const MAX_DISP_W = 320;
 const MAX_DISP_H = 440;
 const MIN_CROP_PX = 60;
 const HANDLE = 32; // touch target size per corner
+const SHADE = "color-mix(in srgb, var(--color-paper-ink) 60%, transparent)";
+const GRID_LINE =
+  "color-mix(in srgb, var(--color-paper-white) 30%, transparent)";
 
 type Corner = "tl" | "tr" | "bl" | "br";
 
@@ -40,7 +44,7 @@ function CornerBracket({ corner }: { corner: Corner }) {
           [isBottom ? "bottom" : "top"]: 0,
           width: len,
           height: thick,
-          background: "white",
+          background: "var(--color-paper-white)",
           borderRadius: 2,
         }}
       />
@@ -51,7 +55,7 @@ function CornerBracket({ corner }: { corner: Corner }) {
           [isBottom ? "bottom" : "top"]: 0,
           width: thick,
           height: len,
-          background: "white",
+          background: "var(--color-paper-white)",
           borderRadius: 2,
         }}
       />
@@ -224,18 +228,12 @@ export default function AvatarCropModal({
   const corners: Corner[] = ["tl", "tr", "bl", "br"];
 
   return (
-    <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4">
-      <div className="bg-black rounded-2xl overflow-hidden w-full max-w-sm">
-        <div className="px-5 pt-5 pb-3 text-center">
-          <h2 className="text-base font-semibold text-white">
-            프로필 사진 편집
-          </h2>
-          <p className="text-xs text-on-dark-soft mt-1">
-            모서리를 드래그해서 크기 조절, 안쪽을 드래그해서 위치 이동
-          </p>
-        </div>
-
-        <div className="flex justify-center py-4 px-4">
+    <div>
+      <p className="text-sm text-paper-soft">
+        모서리를 드래그해서 크기를 바꾸고, 안쪽을 드래그해서 위치를 옮겨요.
+      </p>
+      <div>
+        <div className="flex justify-center py-4">
           <div
             className="relative select-none"
             style={{
@@ -271,7 +269,7 @@ export default function AvatarCropModal({
                   left: 0,
                   right: 0,
                   height: y,
-                  background: "rgba(0,0,0,0.6)",
+                  background: SHADE,
                 }}
               />
               <div
@@ -281,7 +279,7 @@ export default function AvatarCropModal({
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  background: "rgba(0,0,0,0.6)",
+                  background: SHADE,
                 }}
               />
               <div
@@ -291,7 +289,7 @@ export default function AvatarCropModal({
                   left: 0,
                   width: x,
                   height: size,
-                  background: "rgba(0,0,0,0.6)",
+                  background: SHADE,
                 }}
               />
               <div
@@ -301,7 +299,7 @@ export default function AvatarCropModal({
                   left: x + size,
                   right: 0,
                   height: size,
-                  background: "rgba(0,0,0,0.6)",
+                  background: SHADE,
                 }}
               />
             </div>
@@ -316,7 +314,7 @@ export default function AvatarCropModal({
                 height: size,
                 cursor: "move",
                 boxSizing: "border-box",
-                border: "1px solid rgba(255,255,255,0.8)",
+                border: "1px solid var(--color-paper-white)",
               }}
               onMouseDown={(e) => {
                 e.preventDefault();
@@ -338,7 +336,7 @@ export default function AvatarCropModal({
                     left: 0,
                     right: 0,
                     height: 1,
-                    background: "rgba(255,255,255,0.3)",
+                    background: GRID_LINE,
                     pointerEvents: "none",
                   }}
                 />
@@ -352,7 +350,7 @@ export default function AvatarCropModal({
                     top: 0,
                     bottom: 0,
                     width: 1,
-                    background: "rgba(255,255,255,0.3)",
+                    background: GRID_LINE,
                     pointerEvents: "none",
                   }}
                 />
@@ -408,20 +406,11 @@ export default function AvatarCropModal({
           </div>
         </div>
 
-        {/* Action buttons — iOS 스타일 */}
-        <div className="px-5 pb-5 flex justify-between items-center">
-          <button
-            className="text-sm font-medium text-on-dark-soft px-4 py-2 hover:text-on-dark transition-colors"
-            onClick={onCancel}
-          >
+        <div className="flex justify-end gap-2">
+          <PaperButton variant="line" onClick={onCancel}>
             취소
-          </button>
-          <button
-            className="text-sm font-semibold text-yellow-400 px-4 py-2 hover:text-yellow-300 transition-colors"
-            onClick={handleConfirm}
-          >
-            완료
-          </button>
+          </PaperButton>
+          <PaperButton onClick={handleConfirm}>완료</PaperButton>
         </div>
       </div>
     </div>

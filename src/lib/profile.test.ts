@@ -4,6 +4,7 @@ import {
   getProfileFirstMonth,
   getProfileMoodRows,
   getProfileStreak,
+  getProfileTotals,
 } from "./profile";
 
 const NOW = new Date("2026-12-10T03:00:00Z");
@@ -225,5 +226,49 @@ describe("프로필: 첫 모임 달", () => {
       getProfileFirstMonth(KIM, [article("l", LEE, "2024-01")]),
     ).toBeNull();
     expect(getProfileFirstMonth(KIM, [])).toBeNull();
+  });
+});
+
+describe("프로필: 숫자", () => {
+  const articles = [
+    article("a", KIM, "2026-10"),
+    article("b", KIM, "2026-11"),
+    article("c", LEE, "2026-11"),
+  ];
+  const signal = (id: string, reaction_count: number, comment_count: number) =>
+    [
+      id,
+      {
+        retrospective_id: id,
+        reaction_count,
+        comment_count,
+        reaction_emojis: [],
+      },
+    ] as const;
+
+  it("V33 그 멤버의 글 수와, 그 글들이 받은 반응·댓글 수를 더한다", () => {
+    const engagement = Object.fromEntries([
+      signal("a", 2, 1),
+      signal("b", 0, 3),
+      signal("c", 9, 9),
+    ]);
+    expect(getProfileTotals(KIM, articles, engagement)).toEqual({
+      articles: 2,
+      reactions: 2,
+      comments: 4,
+    });
+  });
+
+  it("V33 참여 신호가 없는 글은 0으로 센다. 글이 없으면 모두 0이다", () => {
+    expect(getProfileTotals(KIM, articles, {})).toEqual({
+      articles: 2,
+      reactions: 0,
+      comments: 0,
+    });
+    expect(getProfileTotals("none", articles, {})).toEqual({
+      articles: 0,
+      reactions: 0,
+      comments: 0,
+    });
   });
 });
