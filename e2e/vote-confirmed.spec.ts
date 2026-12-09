@@ -1,6 +1,6 @@
 import { expect, test } from "./screen";
 
-test("F27 확정된 투표의 배너는 확정 일시와 그 시간을 고른 얼굴을 보이고, 현황 창은 득표 순으로 Esc에 닫힌다", async ({
+test("F28 확정된 투표의 배너는 확정 일시와 그 시간을 고른 얼굴을 보이고, 현황 창은 득표 순으로 Esc에 닫힌다", async ({
   page,
   checkScreen,
 }) => {

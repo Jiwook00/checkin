@@ -11,16 +11,21 @@ import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import type { AvatarConfig, Retrospective, SessionQuestions } from "../types";
 import { DEFAULT_AVATAR } from "../lib/avatar";
+import {
+  getCurrentSession,
+  getWriteHeading,
+  getWriteSessionOptions,
+} from "../lib/write-session";
 import EmotionPicker from "./EmotionPicker";
 import FaceField from "./FaceField";
 import EmotionBlob from "./EmotionBlob";
-import SessionQuestionCard from "./SessionQuestionCard";
-
-function getCurrentSession(): string {
-  const now = new Date();
-  const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
+import PageHeader from "./paper/PageHeader";
+import PaperButton from "./paper/PaperButton";
+import PaperDialog from "./paper/PaperDialog";
+import PaperField from "./paper/PaperField";
+import { paperReadingClass } from "./paper/reading";
+import type { CssVars } from "./record/cssVars";
+import QuestionBubble from "./record/QuestionBubble";
 
 interface WritePageProps {
   memberId: string;
@@ -47,8 +52,15 @@ function ToolbarButton({
       type="button"
       title={title}
       disabled={disabled}
+      aria-pressed={active}
+      // 눌러도 에디터의 커서와 선택이 그대로 남도록 포커스를 가져가지 않는다
+      onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className={`tiptap-toolbar-btn${active ? " is-active" : ""}`}
+      className={`min-h-9 rounded-paper-pill px-3 font-paper-title text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-paper-ink disabled:cursor-not-allowed disabled:opacity-40 md:min-h-8 ${
+        active
+          ? "bg-paper-ink text-paper-white"
+          : "text-paper-soft hover:bg-paper-context hover:text-paper-ink"
+      }`}
     >
       {children}
     </button>
@@ -64,7 +76,10 @@ export default function WritePage({
   const navigate = useNavigate();
   const { id: editId } = useParams<{ id?: string }>();
   const [title, setTitle] = useState("");
-  const [session, setSession] = useState(defaultSession ?? getCurrentSession());
+  const currentSession = defaultSession ?? getCurrentSession(new Date());
+  const [session, setSession] = useState(currentSession);
+  // 수정 중인 글의 회차. 목록 밖이어도 선택지에 남긴다
+  const [editSession, setEditSession] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [loadingArticle, setLoadingArticle] = useState(!!editId);
@@ -95,7 +110,7 @@ export default function WritePage({
     ],
     editorProps: {
       attributes: {
-        class: "tiptap focus:outline-none min-h-[400px]",
+        class: "tiptap min-h-[360px] focus:outline-none",
       },
       handlePaste(_view, event) {
         const items = Array.from(event.clipboardData?.items ?? []);
@@ -138,6 +153,7 @@ export default function WritePage({
         }
         setTitle(data.title);
         setSession(data.session);
+        setEditSession(data.session);
         setEditAvatar(data.avatar);
         try {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- 기존 편집기 문서는 Tiptap의 기존 파서로 전달한다.
@@ -267,185 +283,234 @@ export default function WritePage({
     e.target.value = "";
   };
 
+  const sessionOptions = getWriteSessionOptions(currentSession, editSession);
+  const heading = getWriteHeading(session);
+  const monthStyle: CssVars | undefined = heading.meetingMonth
+    ? { "--mc": `var(--color-month-${heading.meetingMonth})` }
+    : undefined;
+  const question = sessionQuestions[session.trim()];
+
+  // 새 글은 저장된 뒤 얼굴을 고르는 중이다. 닫으면 얼굴 없이 기록으로 돌아간다
+  const skipAvatar = () => {
+    onSave();
+    void navigate("/");
+  };
+
   return (
-    <div className="h-full overflow-y-auto bg-canvas">
-      {/* 감정 아바타 선택 오버레이 */}
-      {avatarPhase && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-[12px] bg-canvas p-6 shadow-xl">
-            <h2 className="mb-1 text-lg font-bold text-ink">
-              이번 달 나의 감정은?
-            </h2>
-            <p className="mb-4 text-xs text-muted">
-              글에 표시될 캐릭터를 자유롭게 꾸며보세요
-            </p>
-            {/* 미리보기 고정 */}
-            <div className="flex justify-center pb-4 border-b border-hairline">
-              <EmotionBlob avatar={avatar} size={72} />
-            </div>
-            <div className="max-h-[320px] overflow-y-auto">
-              <EmotionPicker value={avatar} onChange={setAvatar} />
-            </div>
-            {error && (
-              <p className="mt-3 rounded-[8px] bg-error/10 px-3 py-2 text-sm text-error">
-                {error}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => void handleConfirmAvatar()}
-              disabled={savingAvatar}
-              className="mt-5 w-full rounded-[8px] bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active disabled:opacity-50"
-            >
-              {savingAvatar ? "저장 중..." : "완료"}
-            </button>
-          </div>
-        </div>
-      )}
-      {/* 상단 바 */}
-      <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-hairline bg-canvas px-4 py-3">
-        <button
-          type="button"
-          onClick={() => void navigate("/")}
-          className="text-sm text-muted transition-colors hover:text-body"
-        >
-          ← 뒤로
-        </button>
-        <div className="flex-1" />
-        {error && <span className="text-xs text-error">{error}</span>}
-        <button
-          type="button"
-          onClick={() => void handleSave()}
-          disabled={saving || loadingArticle || loadError}
-          className="rounded-[8px] bg-primary px-4 py-1.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-active disabled:opacity-50"
-        >
-          {saving ? "저장 중..." : editId ? "수정 완료" : "저장"}
-        </button>
-      </div>
-
-      {loadError && (
-        <p role="alert" className="px-4 py-20 text-center text-sm text-error">
-          수정할 글을 불러오지 못했어요.
+    <div className="h-full overflow-y-auto bg-paper-bg">
+      <PaperDialog
+        open={avatarPhase}
+        onClose={skipAvatar}
+        title="이번 달 나의 감정은?"
+      >
+        <p className="mb-4 text-sm text-paper-soft">
+          글에 표시될 캐릭터를 자유롭게 꾸며보세요
         </p>
-      )}
-      <div hidden={loadError} className="mx-auto max-w-2xl px-4 pb-20">
-        {loadingArticle ? (
-          <div className="py-20 text-center text-sm text-muted">
-            불러오는 중...
-          </div>
-        ) : null}
-        {/* 제목 */}
-        <input
-          type="text"
-          placeholder="제목을 입력하세요"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="mt-8 w-full border-none bg-transparent text-2xl font-bold text-ink placeholder:text-muted focus:outline-none"
-        />
+        {/* 미리보기 고정 */}
+        <div className="flex justify-center border-b border-paper-line pb-4">
+          <EmotionBlob avatar={avatar} size={72} />
+        </div>
+        <div className="max-h-[300px] overflow-y-auto">
+          <EmotionPicker value={avatar} onChange={setAvatar} />
+        </div>
+        {error && (
+          <p
+            role="alert"
+            className="mt-3 rounded-paper-day bg-error/10 px-3 py-2 text-sm text-error"
+          >
+            {error}
+          </p>
+        )}
+        <PaperButton
+          onClick={() => void handleConfirmAvatar()}
+          disabled={savingAvatar}
+          className="mt-5 w-full"
+        >
+          {savingAvatar ? "저장 중..." : "완료"}
+        </PaperButton>
+      </PaperDialog>
 
-        {/* 회차 */}
-        <div className="mt-2 flex items-center gap-2">
-          <span className="text-xs text-muted">회차</span>
+      <div className="mx-auto max-w-[820px] px-4 pb-24 md:px-6">
+        {/* 상단 바 */}
+        <div className="sticky top-0 z-20 -mx-4 flex items-center gap-2 bg-paper-bg px-4 py-3 md:-mx-6 md:px-6">
+          <PaperButton
+            variant="line"
+            size="sm"
+            onClick={() => void navigate("/")}
+          >
+            ← 뒤로
+          </PaperButton>
+          <div className="flex-1" />
+          {error && !avatarPhase && (
+            <span role="alert" className="text-[13px] text-error">
+              {error}
+            </span>
+          )}
+          <PaperButton
+            onClick={() => void handleSave()}
+            disabled={saving || loadingArticle || loadError}
+          >
+            {saving ? "저장 중..." : editId ? "수정 완료" : "저장"}
+          </PaperButton>
+        </div>
+
+        {loadError && (
+          <p role="alert" className="px-4 py-20 text-center text-sm text-error">
+            수정할 글을 불러오지 못했어요.
+          </p>
+        )}
+        <section
+          aria-label="회고 쓰기"
+          hidden={loadError}
+          style={monthStyle}
+          className="rounded-paper-reader bg-paper-card px-5 py-6 md:px-8 md:py-8"
+        >
+          <PageHeader
+            title={
+              <>
+                {heading.meetingMonth && (
+                  <span
+                    aria-hidden="true"
+                    className="mr-2.5 inline-block size-3 rounded-full bg-(--mc) align-middle"
+                  />
+                )}
+                {heading.text}
+              </>
+            }
+            description="저장하면 그 모임 달의 기록에 카드로 올라가요"
+          />
+          {loadingArticle ? (
+            <div className="py-10 text-center text-sm text-paper-soft">
+              불러오는 중...
+            </div>
+          ) : null}
+          {/* 제목 */}
           <input
             type="text"
-            value={session}
-            onChange={(e) => setSession(e.target.value)}
-            className="w-24 rounded border border-hairline bg-surface-card px-2 py-0.5 text-xs text-body focus:border-ink focus:outline-none"
+            aria-label="제목"
+            placeholder="제목을 입력하세요"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full border-none bg-transparent font-paper-title text-[28px] leading-[1.3] font-bold tracking-[-0.02em] text-paper-ink placeholder:text-paper-faint focus:outline-none"
           />
-        </div>
-        {editId && !loadingArticle && (
-          <div className="mt-4">
-            <FaceField value={editAvatar} onChange={setEditAvatar} />
+
+          {/* 회차 */}
+          <div className="mt-4 w-full sm:w-56">
+            <PaperField
+              as="select"
+              label="회차"
+              value={session}
+              onChange={(e) => setSession(e.target.value)}
+            >
+              {sessionOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </PaperField>
           </div>
-        )}
-        <SessionQuestionCard
-          question={sessionQuestions[session.trim()]}
-          place="form"
-        />
+          {editId && !loadingArticle && (
+            <div className="mt-4">
+              <FaceField value={editAvatar} onChange={setEditAvatar} />
+            </div>
+          )}
+          {question && (
+            <div className="mt-5 mb-1">
+              <QuestionBubble question={question} />
+              <p className="mt-3.5 text-[13px] text-paper-soft">
+                회고와 함께, 또는 이 질문에 한 줄만 남겨도 괜찮아요
+              </p>
+            </div>
+          )}
 
-        {/* 툴바 */}
-        <div className="mt-6 flex flex-wrap items-center gap-1 rounded-[8px] border border-hairline bg-surface-card px-2 py-1.5">
-          <ToolbarButton
-            active={editor?.isActive("bold")}
-            onClick={() => editor?.chain().focus().toggleBold().run()}
-            title="굵게 (Ctrl+B)"
+          {/* 툴바 */}
+          <div
+            role="toolbar"
+            aria-label="글 서식"
+            className="sticky top-16 z-10 mt-6 flex flex-wrap items-center gap-0.5 rounded-paper-card border border-paper-line bg-paper-white p-1 shadow-[0_6px_14px_-10px_rgba(36,31,26,0.35)] md:rounded-paper-pill"
           >
-            <strong>B</strong>
-          </ToolbarButton>
-          <ToolbarButton
-            active={editor?.isActive("italic")}
-            onClick={() => editor?.chain().focus().toggleItalic().run()}
-            title="기울임 (Ctrl+I)"
-          >
-            <em>I</em>
-          </ToolbarButton>
-          <ToolbarButton
-            active={editor?.isActive("underline")}
-            onClick={() => editor?.chain().focus().toggleUnderline().run()}
-            title="밑줄 (Ctrl+U)"
-          >
-            <span className="underline">U</span>
-          </ToolbarButton>
+            <ToolbarButton
+              active={editor?.isActive("bold")}
+              onClick={() => editor?.chain().focus().toggleBold().run()}
+              title="굵게 (Ctrl+B)"
+            >
+              <strong>B</strong>
+            </ToolbarButton>
+            <ToolbarButton
+              active={editor?.isActive("italic")}
+              onClick={() => editor?.chain().focus().toggleItalic().run()}
+              title="기울임 (Ctrl+I)"
+            >
+              <em>I</em>
+            </ToolbarButton>
+            <ToolbarButton
+              active={editor?.isActive("underline")}
+              onClick={() => editor?.chain().focus().toggleUnderline().run()}
+              title="밑줄 (Ctrl+U)"
+            >
+              <span className="underline">U</span>
+            </ToolbarButton>
 
-          <span className="mx-1 h-4 w-px bg-hairline" />
+            <span aria-hidden="true" className="mx-1 h-4 w-px bg-paper-line" />
 
-          <ToolbarButton
-            active={editor?.isActive("heading", { level: 1 })}
-            onClick={() =>
-              editor?.chain().focus().toggleHeading({ level: 1 }).run()
-            }
-            title="제목 1"
-          >
-            H1
-          </ToolbarButton>
-          <ToolbarButton
-            active={editor?.isActive("heading", { level: 2 })}
-            onClick={() =>
-              editor?.chain().focus().toggleHeading({ level: 2 }).run()
-            }
-            title="제목 2"
-          >
-            H2
-          </ToolbarButton>
+            <ToolbarButton
+              active={editor?.isActive("heading", { level: 1 })}
+              onClick={() =>
+                editor?.chain().focus().toggleHeading({ level: 1 }).run()
+              }
+              title="제목 1"
+            >
+              H1
+            </ToolbarButton>
+            <ToolbarButton
+              active={editor?.isActive("heading", { level: 2 })}
+              onClick={() =>
+                editor?.chain().focus().toggleHeading({ level: 2 }).run()
+              }
+              title="제목 2"
+            >
+              H2
+            </ToolbarButton>
 
-          <span className="mx-1 h-4 w-px bg-hairline" />
+            <span aria-hidden="true" className="mx-1 h-4 w-px bg-paper-line" />
 
-          <ToolbarButton
-            active={editor?.isActive("bulletList")}
-            onClick={() => editor?.chain().focus().toggleBulletList().run()}
-            title="글머리 기호"
-          >
-            • 목록
-          </ToolbarButton>
-          <ToolbarButton
-            active={editor?.isActive("orderedList")}
-            onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-            title="번호 목록"
-          >
-            1. 목록
-          </ToolbarButton>
+            <ToolbarButton
+              active={editor?.isActive("bulletList")}
+              onClick={() => editor?.chain().focus().toggleBulletList().run()}
+              title="글머리 기호"
+            >
+              • 목록
+            </ToolbarButton>
+            <ToolbarButton
+              active={editor?.isActive("orderedList")}
+              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+              title="번호 목록"
+            >
+              1. 목록
+            </ToolbarButton>
 
-          <span className="mx-1 h-4 w-px bg-hairline" />
+            <span aria-hidden="true" className="mx-1 h-4 w-px bg-paper-line" />
 
-          <ToolbarButton
-            active={editor?.isActive("link")}
-            onClick={handleSetLink}
-            title="링크"
-          >
-            링크
-          </ToolbarButton>
-          <ToolbarButton
-            onClick={() => imageInputRef.current?.click()}
-            title="이미지 업로드"
-          >
-            이미지
-          </ToolbarButton>
-        </div>
+            <ToolbarButton
+              active={editor?.isActive("link")}
+              onClick={handleSetLink}
+              title="링크"
+            >
+              링크
+            </ToolbarButton>
+            <ToolbarButton
+              onClick={() => imageInputRef.current?.click()}
+              title="이미지 업로드"
+            >
+              이미지
+            </ToolbarButton>
+          </div>
 
-        {/* 에디터 */}
-        <div className="tiptap-editor-wrapper mt-4">
-          <EditorContent editor={editor} />
-        </div>
+          {/* 에디터: 읽기 화면 본문과 같은 글꼴·크기·줄 간격 */}
+          <div className={`mt-6 ${paperReadingClass}`}>
+            <EditorContent editor={editor} />
+          </div>
+        </section>
       </div>
 
       {/* 숨겨진 파일 입력 */}
