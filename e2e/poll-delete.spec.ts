@@ -64,7 +64,7 @@ test("F3 관리자가 확정 일정을 삭제하면 새로고침해도 없다", 
     await expect(confirmed).toHaveCount(0);
     await page.reload();
     await expect(
-      page.getByRole("button", { name: /일정 만들기/ }),
+      page.getByRole("button", { name: "투표 만들기" }),
     ).toBeVisible();
     await expect(confirmed).toHaveCount(0);
     await checkScreen("삭제 후 새로고침");
@@ -148,16 +148,15 @@ test("F18 관리자는 투표 중 일정을 지운다", async ({ page, checkScre
     await checkScreen("관리자에게 삭제 메뉴가 보인다");
     await open.click();
     await page
-      .getByText("일정을 삭제할까요?")
-      .locator("xpath=../..")
+      .getByRole("dialog", { name: "일정을 삭제할까요?" })
       .getByRole("button", { name: "삭제", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: /일정 만들기/ }),
+      page.getByRole("button", { name: "투표 만들기" }),
     ).toBeVisible();
     await page.reload();
     await expect(
-      page.getByRole("button", { name: /일정 만들기/ }),
+      page.getByRole("button", { name: "투표 만들기" }),
     ).toBeVisible();
     await expect(page.getByText("현황 보기")).toHaveCount(0);
     await checkScreen("삭제 후 새로고침");
