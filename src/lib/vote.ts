@@ -27,22 +27,24 @@ export function memberColorClass(memberId: string): string {
 
 export async function getActivePoll(): Promise<VotePoll | null> {
   // open poll 우선, 없으면 가장 최근 confirmed
-  const { data: openPoll } = await supabase
+  const { data: openPoll, error: openError } = await supabase
     .from("checkin_vote_polls")
     .select<"*", VotePoll>("*")
     .eq("status", "open")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (openError) throw new Error(openError.message);
   if (openPoll) return openPoll;
 
-  const { data: confirmedPoll } = await supabase
+  const { data: confirmedPoll, error: confirmedError } = await supabase
     .from("checkin_vote_polls")
     .select<"*", VotePoll>("*")
     .eq("status", "confirmed")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (confirmedError) throw new Error(confirmedError.message);
   return confirmedPoll;
 }
 
@@ -59,21 +61,22 @@ export type ConfirmedPoll = Pick<
 >;
 
 export async function getConfirmedPolls(): Promise<ConfirmedPoll[]> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("checkin_vote_polls")
     .select(
       "year, month, status, type, location, confirmed_date, confirmed_time",
     )
     .eq("status", "confirmed")
     .overrideTypes<ConfirmedPoll[], { merge: false }>();
-  return data ?? [];
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 // 기록 화면의 "날짜를 정하는 중" 안내에 쓰는, 아직 확정되지 않은(열린·마감) 일정
 export async function getPendingPolls(): Promise<
   Pick<VotePoll, "year" | "month" | "status">[]
 > {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("checkin_vote_polls")
     .select("year, month, status")
     .in("status", ["open", "closed"])
@@ -81,7 +84,8 @@ export async function getPendingPolls(): Promise<
       Pick<VotePoll, "year" | "month" | "status">[],
       { merge: false }
     >();
-  return data ?? [];
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 type StoredVoteResponse = Omit<VoteResponse, "selected_dates"> & {
@@ -92,12 +96,13 @@ export async function getVoteResponses(
   pollId: string,
   dates: DateInfo[],
 ): Promise<VoteResponse[]> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("checkin_vote_responses")
     .select("*")
     .eq("poll_id", pollId)
     .overrideTypes<StoredVoteResponse[], { merge: false }>();
-  return (data ?? []).map((response) => ({
+  if (error) throw new Error(error.message);
+  return data.map((response) => ({
     ...response,
     selected_dates: response.selected_dates.flatMap(({ date, hours }) => {
       // 예전 응답은 '일'만 저장했다. 당시 선택 화면에서 먼저 매칭한 후보를 사용한다.
@@ -121,9 +126,10 @@ export async function getVoteResponses(
 }
 
 export async function getTotalMemberCount(): Promise<number> {
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from("checkin_members")
     .select("*", { count: "exact", head: true });
+  if (error) throw new Error(error.message);
   return count ?? 0;
 }
 
@@ -133,15 +139,16 @@ export interface MemberInfo {
 }
 
 export async function getMemberInfo(): Promise<Record<string, MemberInfo>> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("checkin_members")
     .select("id, nickname, avatar_url")
     .overrideTypes<
       { id: string; nickname: string; avatar_url: string | null }[],
       { merge: false }
     >();
+  if (error) throw new Error(error.message);
   const map: Record<string, MemberInfo> = {};
-  for (const m of data ?? []) {
+  for (const m of data) {
     map[m.id] = {
       nickname: m.nickname,
       avatarUrl: m.avatar_url ?? null,
@@ -211,13 +218,14 @@ export async function confirmPoll(
 export async function getPollDiscordEvent(
   pollId: string,
 ): Promise<PollDiscordEvent | null> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("checkin_vote_polls")
     .select("discord_event_id, discord_event_error, discord_event_synced_at")
     .eq("id", pollId)
     .maybeSingle()
     .overrideTypes<PollDiscordEvent, { merge: false }>();
-  return data ?? null;
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 /** 관리자 "다시 시도". 요청을 넣기만 하고 결과는 getPollDiscordEvent 로 다시 읽는다 */

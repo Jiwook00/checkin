@@ -8,6 +8,6 @@ export async function fetchSessionQuestions(): Promise<SessionQuestions> {
     .select("session, question")
     .eq("status", "approved")
     .overrideTypes<{ session: string; question: string }[], { merge: false }>();
-  if (error || !data) return {};
+  if (error) throw new Error(error.message);
   return Object.fromEntries(data.map((r) => [r.session, r.question]));
 }
