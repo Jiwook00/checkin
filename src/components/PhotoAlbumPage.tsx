@@ -9,18 +9,21 @@ interface Photo {
 export default function PhotoAlbumPage() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState<Photo | null>(null);
 
   useEffect(() => {
     async function loadPhotos() {
-      const { data } = await supabase.storage
+      const { data, error } = await supabase.storage
         .from("checkin-images")
         .list("images/photo-album", {
           limit: 500,
           sortBy: { column: "created_at", order: "desc" },
         });
 
-      if (data) {
+      if (error) {
+        setLoadError(true);
+      } else {
         const items = data
           .filter((f) => f.name !== ".emptyFolderPlaceholder")
           .map((f) => ({
@@ -53,10 +56,16 @@ export default function PhotoAlbumPage() {
     );
   }
 
-  if (photos.length === 0) {
+  if (loadError || photos.length === 0) {
     return (
       <div className="py-20 text-center">
-        <p className="text-muted text-sm">아직 사진이 없어요.</p>
+        {loadError ? (
+          <p role="alert" className="text-sm text-error">
+            사진을 불러오지 못했어요.
+          </p>
+        ) : (
+          <p className="text-muted text-sm">아직 사진이 없어요.</p>
+        )}
       </div>
     );
   }

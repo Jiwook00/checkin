@@ -49,26 +49,28 @@ async function invoke<T>(
 }
 
 export async function fetchMembers(): Promise<AdminMember[]> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("checkin_members")
     .select("id, nickname")
     .order("nickname")
     .overrideTypes<AdminMember[], { merge: false }>();
-  return data ?? [];
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 // 같은 멤버·회차의 초안은 생성할 때마다 쌓인다. 화면에는 멤버별로 가장 최근 것만 보여 준다
 export async function fetchLatestDrafts(
   session: string,
 ): Promise<ReminderDraft[]> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("checkin_reminder_drafts")
     .select("*")
     .eq("session", session)
     .order("created_at", { ascending: false })
     .overrideTypes<ReminderDraft[], { merge: false }>();
+  if (error) throw new Error(error.message);
   const latest = new Map<string, ReminderDraft>();
-  for (const draft of data ?? []) {
+  for (const draft of data) {
     if (!latest.has(draft.member_id)) latest.set(draft.member_id, draft);
   }
   return [...latest.values()];

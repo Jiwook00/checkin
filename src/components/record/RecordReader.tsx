@@ -24,7 +24,7 @@ interface RecordReaderProps {
 }
 
 const readerButton =
-  "inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 text-sm whitespace-nowrap hover:border-paper-soft disabled:opacity-40";
+  "inline-flex min-h-9 items-center rounded-paper-pill border border-paper-line bg-paper-white px-3 text-sm leading-[1.3] font-semibold whitespace-nowrap hover:border-paper-soft disabled:opacity-40";
 
 function getNickname(article: Retrospective) {
   return article.checkin_members?.nickname ?? "알 수 없음";
@@ -52,9 +52,9 @@ function OriginalLink({
       rel="noopener noreferrer"
       className={
         prominent
-          ? "inline-flex min-h-9 shrink-0 items-center rounded-paper-pill bg-paper-ink px-3 font-paper-title text-sm text-paper-white"
+          ? "inline-flex min-h-9 shrink-0 items-center rounded-paper-pill bg-paper-ink px-3 font-paper-title text-sm font-semibold text-paper-white"
           : variant === "text"
-            ? "inline-flex min-h-9 items-center text-[14.5px] text-paper-soft underline decoration-paper-faint underline-offset-[3px] hover:text-paper-ink"
+            ? "inline-flex min-h-9 items-center text-[14.5px] font-semibold text-paper-soft underline decoration-paper-faint underline-offset-[3px] hover:text-paper-ink"
             : readerButton
       }
     >
@@ -69,7 +69,9 @@ function ReaderContent({ article }: { article: Retrospective }) {
     return (
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-paper-card border border-paper-line bg-paper-white p-4">
         <div>
-          <p className="font-paper-title text-lg">본문을 가져오지 못했어요.</p>
+          <p className="font-paper-title text-lg font-semibold">
+            본문을 가져오지 못했어요.
+          </p>
           <p className="text-sm text-paper-soft">
             반응과 댓글은 여기 남길 수 있어요.
           </p>
@@ -87,7 +89,7 @@ function ReaderContent({ article }: { article: Retrospective }) {
           {url && <OriginalLink url={url} />}
         </div>
       )}
-      <div className="prose max-w-none font-paper-reading text-[17px] leading-[1.95] wrap-anywhere text-paper-ink prose-headings:text-paper-ink prose-a:text-paper-ink prose-pre:whitespace-pre-wrap prose-table:break-all prose-img:rounded-lg">
+      <div className="prose max-w-[38em] font-paper-reading text-base leading-[1.85] wrap-anywhere text-paper-ink md:text-[17px] prose-headings:leading-[1.4] prose-headings:font-bold prose-headings:text-paper-ink prose-h2:text-[1.3em] prose-h3:text-[1.15em] prose-p:my-[1em] prose-a:text-paper-ink prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:[quotes:none] prose-strong:font-bold prose-code:font-normal prose-pre:whitespace-pre-wrap prose-img:rounded-lg">
         {article.content_type === "written" && article.content_html ? (
           <div dangerouslySetInnerHTML={{ __html: article.content_html }} />
         ) : article.content_markdown ? (
@@ -195,10 +197,10 @@ export default function RecordReader({
               className="shrink-0"
             />
             <span className="min-w-0">
-              <span className="block font-paper-title text-[15px] leading-snug wrap-anywhere">
+              <span className="block font-paper-title text-[15px] leading-[1.3] font-semibold wrap-anywhere">
                 {item.title}
               </span>
-              <span className="block text-[13px] text-paper-soft">
+              <span className="block text-[13px] font-medium text-paper-soft">
                 {getNickname(item)}
               </span>
             </span>
@@ -246,14 +248,14 @@ export default function RecordReader({
         </div>
 
         <div className="px-5 pt-4 pb-6 md:px-6">
-          <h1 className="mb-0 font-paper-title text-[28px] leading-snug wrap-anywhere">
+          <h1 className="mb-0 font-paper-title text-[28px] leading-[1.3] font-bold tracking-[-0.02em] wrap-anywhere">
             {article.title}
           </h1>
           <p
             data-testid="reader-byline"
             className="mb-6 flex min-h-9 flex-wrap items-center"
           >
-            <span className="font-paper-title text-base wrap-anywhere text-paper-ink">
+            <span className="font-paper-title text-base leading-[1.3] font-semibold wrap-anywhere text-paper-ink">
               {getNickname(article)}
             </span>
             {article.source_url &&

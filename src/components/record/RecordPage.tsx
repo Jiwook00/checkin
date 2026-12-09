@@ -44,6 +44,7 @@ interface RecordPageProps {
   isAdmin: boolean;
   articles: Retrospective[];
   loading: boolean;
+  articlesError: string | null;
   sessionQuestions: SessionQuestions;
   engagement: Record<string, RetrospectiveEngagement>;
   onAddClick: () => void;
@@ -76,6 +77,7 @@ export default function RecordPage({
   isAdmin,
   articles,
   loading,
+  articlesError,
   sessionQuestions,
   engagement,
   onAddClick,
@@ -91,6 +93,7 @@ export default function RecordPage({
   const [now] = useState(() => new Date());
   const currentMonth = getRecordCurrentMonth(now);
   const [polls, setPolls] = useState<ConfirmedPoll[] | null>(null);
+  const [pollsError, setPollsError] = useState(false);
   const [pendingPolls, setPendingPolls] = useState<RecordPendingPoll[]>([]);
   // 처음 열리는 달은 날짜가 확정된 모임을 따른다 (#190). 투표를 불러오기 전에는 쓰지 않는다
   const openMonth = polls ? getRecordOpenMonth(now, polls) : currentMonth;
@@ -114,10 +117,19 @@ export default function RecordPage({
         setPendingPolls(pending);
         setPolls(confirmed);
       },
+      () => setPollsError(true),
     );
   }, []);
 
   const groups = useMemo(() => groupRecordArticles(articles), [articles]);
+
+  if (articlesError || pollsError) {
+    return (
+      <p role="alert" className="px-4 py-20 text-center text-sm text-error">
+        {articlesError ?? "모임 일정을 불러오지 못했어요."}
+      </p>
+    );
+  }
 
   if (loading || polls === null) {
     return (

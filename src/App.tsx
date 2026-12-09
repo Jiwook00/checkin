@@ -119,8 +119,12 @@ export default function App() {
     Record<string, ArticleRefreshStatus | undefined>
   >({});
   const [loading, setLoading] = useState(true);
+  const [articlesError, setArticlesError] = useState(false);
+  const [engagementError, setEngagementError] = useState(false);
+  const [pollError, setPollError] = useState(false);
+  const [questionsError, setQuestionsError] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [activePoll, setActivePoll] = useState<VotePoll | null>(null);
+  const [activePoll, setActivePoll] = useState<VotePoll | null>();
   const [announcement, setAnnouncement] = useState<
     Announcement | null | "error"
   >();
@@ -142,18 +146,18 @@ export default function App() {
       .select("*, checkin_members!member_id(nickname, avatar_url)")
       .order("created_at", { ascending: false });
 
-    if (!error && data) {
-      setArticles(data);
-    }
+    setArticlesError(Boolean(error));
+    if (data) setArticles(data);
     setLoading(false);
   };
 
   // 글별 참여 신호(반응·댓글 수) 집계 — 목록 카드/상세 상단용
   const fetchEngagement = async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("checkin_retrospective_engagement")
       .select("*")
       .overrideTypes<RetrospectiveEngagement[], { merge: false }>();
+    setEngagementError(Boolean(error));
     if (data) {
       const map: Record<string, RetrospectiveEngagement> = {};
       for (const row of data) {
@@ -187,9 +191,21 @@ export default function App() {
   useEffect(() => {
     if (!memberId) return;
     void fetchArticles();
-    void getActivePoll().then(setActivePoll);
+    void getActivePoll().then(
+      (poll) => {
+        setActivePoll(poll);
+        setPollError(false);
+      },
+      () => setPollError(true),
+    );
     void fetchAnnouncement();
-    void fetchSessionQuestions().then(setSessionQuestions);
+    void fetchSessionQuestions().then(
+      (questions) => {
+        setSessionQuestions(questions);
+        setQuestionsError(false);
+      },
+      () => setQuestionsError(true),
+    );
   }, [memberId]);
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
@@ -455,7 +471,7 @@ export default function App() {
     );
   }
 
-  if (legacyArticle && !loading) {
+  if (legacyArticle && !loading && !articlesError) {
     const article = articles.find(({ id }) => id === legacyArticle.params.id);
     const month = article && getMeetingMonth(article.session);
     return (
@@ -470,6 +486,18 @@ export default function App() {
     );
   }
 
+  const isReminders = pathname === "/admin/reminders";
+  const articleLoadMessage = "글 목록을 불러오지 못했어요.";
+  const warnings = [
+    isRecord && announcement === "error" && "공지를 불러오지 못했어요.",
+    isRecordList &&
+      engagementError &&
+      "글의 반응과 댓글 수를 불러오지 못했어요.",
+    (isRecord || isWriting || isReminders) &&
+      questionsError &&
+      "공통 질문을 불러오지 못했어요.",
+  ];
+
   return (
     <Layout
       member={authState.member}
@@ -479,27 +507,65 @@ export default function App() {
       fullBleed={isWriting}
       noPadding={pathname === "/photos"}
     >
+      {authState.error && (
+        <p
+          role="alert"
+          className="fixed inset-x-4 top-4 z-50 mx-auto w-fit rounded-[8px] bg-canvas px-4 py-3 text-sm text-error shadow-lg"
+        >
+          {authState.error}
+        </p>
+      )}
+      {warnings.map((message) =>
+        message ? (
+          <p
+            key={message}
+            role="alert"
+            className="px-4 py-3 text-sm text-error"
+          >
+            {message}
+          </p>
+        ) : null,
+      )}
       <Routes>
         <Route path="/archive" element={<Navigate to="/" replace />} />
         <Route
           path="/articles/:id"
-          element={<p className="text-muted">불러오는 중...</p>}
+          element={
+            articlesError ? (
+              <p role="alert" className="text-sm text-error">
+                {articleLoadMessage}
+              </p>
+            ) : (
+              <p className="text-muted">불러오는 중...</p>
+            )
+          }
         />
         <Route
           path="/vote"
           element={
-            <VotePage
-              memberId={authState.member.id}
-              poll={activePoll}
-              onPollChange={setActivePoll}
-              isAdmin={authState.member.is_admin}
-            />
+            pollError ? (
+              <p role="alert" className="py-20 text-center text-sm text-error">
+                일정을 불러오지 못했어요.
+              </p>
+            ) : activePoll === undefined ? (
+              <p role="status" className="py-20 text-center text-sm text-muted">
+                불러오는 중...
+              </p>
+            ) : (
+              <VotePage
+                memberId={authState.member.id}
+                poll={activePoll}
+                onPollChange={setActivePoll}
+                isAdmin={authState.member.is_admin}
+              />
+            )
           }
         />
         <Route
           path="/write/:id?"
           element={
             <WritePage
+              key={pathname}
               memberId={authState.member.id}
               defaultSession={defaultSession}
               sessionQuestions={sessionQuestions}
@@ -519,13 +585,19 @@ export default function App() {
             <Route
               path="reminders"
               element={
-                <AdminRemindersPage
-                  memberId={authState.member.id}
-                  articles={articles}
-                  sessionQuestions={sessionQuestions}
-                  defaultSession={bannerSession}
-                  onQuestionApproved={handleQuestionApproved}
-                />
+                articlesError ? (
+                  <p role="alert" className="text-sm text-error">
+                    {articleLoadMessage}
+                  </p>
+                ) : (
+                  <AdminRemindersPage
+                    memberId={authState.member.id}
+                    articles={articles}
+                    sessionQuestions={sessionQuestions}
+                    defaultSession={bannerSession}
+                    onQuestionApproved={handleQuestionApproved}
+                  />
+                )
               }
             />
             <Route
@@ -569,6 +641,7 @@ export default function App() {
                 isAdmin={authState.member.is_admin}
                 articles={articles}
                 loading={loading}
+                articlesError={articlesError ? articleLoadMessage : null}
                 sessionQuestions={sessionQuestions}
                 engagement={engagement}
                 onAddClick={() => setShowAddModal(true)}
