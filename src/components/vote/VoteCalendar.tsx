@@ -1,37 +1,41 @@
 import type { DateInfo, VotePoll } from "../../types";
 import { DAY_NAMES, usesHourGrid } from "../../types";
+import { buildCalendarRows } from "../../lib/vote-dates";
 
 interface VoteCalendarProps {
   poll: VotePoll;
   dates: DateInfo[];
-  calendarRows: (number | null)[][];
-  selectedDates: Set<number>;
-  activeDate: number | null;
-  allWeekdayVotes: Record<number, number>;
-  allHourGridVotes: Record<number, number>;
+  selectedDates: Set<string>;
+  activeDate: string | null;
+  allWeekdayVotes: Record<string, number>;
+  allHourGridVotes: Record<string, number>;
   maxVoteCount: number;
-  dateLabel: string;
-  monthKO: string;
-  onToggleDate: (date: number) => void;
+  onToggleDate: (date: string) => void;
 }
 
-export default function VoteCalendar({
+function VoteCalendarMonth({
+  month,
   poll,
   dates,
-  calendarRows,
   selectedDates,
   activeDate,
   allWeekdayVotes,
   allHourGridVotes,
   maxVoteCount,
-  dateLabel,
-  monthKO,
   onToggleDate,
-}: VoteCalendarProps) {
+}: VoteCalendarProps & { month: string }) {
+  const first = dates[0];
+  const last = dates.at(-1);
+  if (!first || !last) return null;
+  const dateLabel = poll.dates?.length
+    ? `${dates.map((info) => info.day).join(", ")}일`
+    : `${first.day}일 ~ ${last.day}일`;
   return (
-    <div className="bg-canvas rounded-[12px] border border-hairline p-5">
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-sm font-bold text-ink">{monthKO}</span>
+    <div className="mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-1 mb-4">
+        <span className="text-sm font-bold text-ink">
+          {month.slice(0, 4)}년 {first.month}월
+        </span>
         <span className="text-xs text-muted bg-surface-card rounded-full px-2 py-0.5">
           {dateLabel}
         </span>
@@ -50,29 +54,27 @@ export default function VoteCalendar({
       </div>
 
       {/* 날짜 그리드 */}
-      {calendarRows.map((row, ri) => (
+      {buildCalendarRows(month).map((row, ri) => (
         <div key={ri} className="grid grid-cols-7">
           {row.map((day, di) => {
             if (!day) return <div key={di} className="aspect-square" />;
-            const dateInfo = dates.find((d) => d.date === day);
-            const inRange = !!dateInfo;
-            const clickable = inRange;
-            const isMarked = selectedDates.has(day);
-            const isActive = activeDate === day;
+            const date = `${month}-${String(day).padStart(2, "0")}`;
+            const dateInfo = dates.find((d) => d.date === date);
+            const isMarked = selectedDates.has(date);
+            const isActive = activeDate === date;
             const isSun = di === 0;
             const isSat = di === 6;
             const isWeekend = dateInfo?.isWeekend ?? false;
-            const hourGrid = inRange && usesHourGrid(isWeekend, poll.type);
-            const weekdayCount =
-              inRange && !hourGrid ? (allWeekdayVotes[day] ?? 0) : 0;
-            const hourGridCount = hourGrid ? (allHourGridVotes[day] ?? 0) : 0;
+            const hourGrid = usesHourGrid(isWeekend, poll.type);
+            const weekdayCount = !hourGrid ? (allWeekdayVotes[date] ?? 0) : 0;
+            const hourGridCount = hourGrid ? (allHourGridVotes[date] ?? 0) : 0;
             const isTopVote = weekdayCount === maxVoteCount && weekdayCount > 0;
 
-            if (!inRange || !clickable) {
+            if (!dateInfo) {
               return (
                 <div
                   key={di}
-                  className={`aspect-square flex items-center justify-center text-xs ${!inRange ? (isSun ? "text-red-200" : isSat ? "text-blue-200" : "text-hairline") : isSun ? "text-red-300" : isSat ? "text-blue-300" : "text-muted-soft"}`}
+                  className={`aspect-square flex items-center justify-center text-xs ${isSun ? "text-red-200" : isSat ? "text-blue-200" : "text-hairline"}`}
                 >
                   {day}
                 </div>
@@ -82,15 +84,16 @@ export default function VoteCalendar({
             return (
               <button
                 key={di}
-                onClick={() => onToggleDate(day)}
+                data-date={date}
+                onClick={() => onToggleDate(date)}
                 className={`aspect-square flex flex-col items-center justify-center text-xs rounded-lg transition-all relative
-                  ${isMarked ? "bg-primary text-on-primary" : isActive ? "ring-2 ring-hairline text-ink font-semibold" : isTopVote ? "bg-emerald-50 ring-1 ring-emerald-200 text-ink" : "hover:bg-surface-card text-body font-medium"}
-                  ${isWeekend && !isMarked && !isActive && isSun ? "text-red-500" : ""}
-                  ${isWeekend && !isMarked && !isActive && isSat ? "text-blue-500" : ""}
-                `}
+            ${isMarked ? "bg-primary text-on-primary" : isActive ? "ring-2 ring-hairline text-ink font-semibold" : isTopVote ? "bg-emerald-50 ring-1 ring-emerald-200 text-ink" : "hover:bg-surface-card text-body font-medium"}
+            ${isWeekend && !isMarked && !isActive && isSun ? "text-red-500" : ""}
+            ${isWeekend && !isMarked && !isActive && isSat ? "text-blue-500" : ""}
+          `}
               >
                 <span>{day}</span>
-                {inRange && !hourGrid && weekdayCount > 0 && (
+                {!hourGrid && weekdayCount > 0 && (
                   <span
                     className={`text-[9px] leading-none mt-0.5 font-bold ${isMarked ? "text-on-primary/60" : isTopVote ? "text-emerald-600" : "text-muted"}`}
                   >
@@ -115,6 +118,26 @@ export default function VoteCalendar({
             );
           })}
         </div>
+      ))}
+    </div>
+  );
+}
+
+export default function VoteCalendar(props: VoteCalendarProps) {
+  const { dates, maxVoteCount, allWeekdayVotes, allHourGridVotes } = props;
+  const months = [...new Set(dates.map((info) => info.date.slice(0, 7)))];
+  return (
+    <div className="bg-canvas rounded-[12px] border border-hairline p-5">
+      {months.length === 0 && (
+        <p className="text-sm text-muted">선택할 날짜가 없어요.</p>
+      )}
+      {months.map((month) => (
+        <VoteCalendarMonth
+          key={month}
+          {...props}
+          month={month}
+          dates={dates.filter((info) => info.date.startsWith(month))}
+        />
       ))}
 
       {/* 범례 */}

@@ -1,12 +1,12 @@
-import type { DateInfo, TallyItem, VotePoll } from "../../types";
+import type { TallyItem, VotePoll } from "../../types";
 import type { MemberInfo } from "../../lib/vote";
+import { clockTime } from "../../lib/calendar-date";
+import { voteDateInfo } from "../../lib/vote-dates";
 import MemberAvatar from "../MemberAvatar";
 import DiscordEventStatus from "./DiscordEventStatus";
 
 interface VoteResultProps {
   poll: VotePoll;
-  confirmedDay: number | null;
-  confirmedDateInfo: DateInfo | undefined;
   confirmedTallyItem: TallyItem | undefined;
   memberNicknames: Record<string, MemberInfo>;
   isAdmin: boolean;
@@ -17,8 +17,6 @@ interface VoteResultProps {
 
 export default function VoteResult({
   poll,
-  confirmedDay,
-  confirmedDateInfo,
   confirmedTallyItem,
   memberNicknames,
   isAdmin,
@@ -26,6 +24,12 @@ export default function VoteResult({
   onEdit,
   onDelete,
 }: VoteResultProps) {
+  const date = voteDateInfo(poll.confirmed_date);
+  const time =
+    clockTime(poll.confirmed_time) ??
+    confirmedTallyItem?.time ??
+    clockTime(poll.time_weekday) ??
+    clockTime(poll.time_start);
   return (
     <div className="text-center">
       <div className="bg-canvas rounded-[12px] border border-emerald-200 p-8 max-w-sm md:max-w-md mx-auto">
@@ -34,12 +38,13 @@ export default function VoteResult({
           일정 확정
         </p>
         <p className="text-2xl font-black text-ink mb-1">
-          {poll.month}월 {confirmedDay}일 ({confirmedDateInfo?.dayName ?? ""})
+          {date
+            ? `${date.month}월 ${date.day}일 (${date.dayName})`
+            : "날짜 미정"}
         </p>
-        <p className="text-lg font-bold text-body mb-4">
-          {confirmedTallyItem?.time ?? poll.time_weekday ?? poll.time_start}{" "}
-          시작
-        </p>
+        {date && time && (
+          <p className="text-lg font-bold text-body mb-4">{time} 시작</p>
+        )}
         {confirmedTallyItem && (
           <>
             <p className="text-sm text-muted mb-3">

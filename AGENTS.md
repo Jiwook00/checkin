@@ -155,9 +155,9 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 
 ### selected_dates 구조 — 주의
 
-`VoteResponse.selected_dates: { date: number, hours: number[] }[]`
+`VoteResponse.selected_dates: { date: string, hours: number[] }[]`
 
-- `date`: 일(day) 숫자. 월 정보 없음 — poll의 `year`/`month`로 맥락 파악
+- `date`: 연·월·일을 포함한 `YYYY-MM-DD` 문자열. 예전 숫자 응답은 해당 일이 처음 나오는 후보 날짜로 읽는다.
 - `hours`: 선택한 시(hour) 배열. 평일은 고정 1개, 주말은 복수 가능
 
 ### 집계 단위

@@ -244,7 +244,9 @@ export interface AddArticleResult {
 export const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"] as const;
 
 export interface DateInfo {
-  date: number;
+  date: string; // YYYY-MM-DD
+  month: number;
+  day: number;
   dayName: string;
   isWeekend: boolean;
 }
@@ -293,7 +295,7 @@ export type PollDiscordEvent = Pick<
 >;
 
 export interface VoteDateSelection {
-  date: number;
+  date: string; // YYYY-MM-DD
   hours: number[];
 }
 
@@ -322,10 +324,7 @@ export interface TallyVoter {
   avatarUrl: string | null;
 }
 
-export interface TallyItem {
-  date: number;
-  dayName: string;
-  isWeekend: boolean;
+export interface TallyItem extends DateInfo {
   count: number;
   time: string;
   voters: TallyVoter[];

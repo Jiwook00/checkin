@@ -67,8 +67,6 @@ describe("V9 확정 화면의 삭제 버튼", () => {
     renderToStaticMarkup(
       <VoteResult
         poll={poll}
-        confirmedDay={9}
-        confirmedDateInfo={undefined}
         confirmedTallyItem={undefined}
         memberNicknames={{}}
         isAdmin={isAdmin}

@@ -268,10 +268,6 @@ export function PollForm({
         next.delete(dateStr);
         return next;
       }
-      // 앱은 단일 월 기준 — 다른 달 날짜를 고르면 선택을 새로 시작
-      const month = dateStr.slice(0, 7); // "YYYY-MM"
-      const sameMonth = [...next].every((d) => d.slice(0, 7) === month);
-      if (!sameMonth) return new Set([dateStr]);
       next.add(dateStr);
       return next;
     });
@@ -284,7 +280,12 @@ export function PollForm({
   };
 
   const sortedSpecific = [...specificDates].sort();
-  const canSubmit = dateMode === "range" || sortedSpecific.length > 0;
+  const spansMonths =
+    sortedSpecific[0]?.slice(0, 7) !== sortedSpecific.at(-1)?.slice(0, 7);
+  const canSubmit =
+    dateMode === "range"
+      ? !!dateFrom && !!dateTo && dateFrom <= dateTo
+      : sortedSpecific.length > 0;
 
   const handleSubmit = () => {
     if (!canSubmit) return;
@@ -376,7 +377,7 @@ export function PollForm({
               />
               <p className="text-xs text-muted mt-3">
                 {sortedSpecific.length > 0
-                  ? `${sortedSpecific.map((d) => parseInt(d.split("-")[2] ?? "")).join(", ")}일 · ${sortedSpecific.length}일 선택`
+                  ? `${sortedSpecific.map((d) => (spansMonths ? `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}` : Number(d.slice(8)))).join(", ")}일 · ${sortedSpecific.length}일 선택`
                   : "가능한 날짜를 탭해서 선택하세요."}
               </p>
             </div>
