@@ -100,29 +100,41 @@ export default function AdminRemindersPage({
 }: AdminRemindersPageProps) {
   const [session, setSession] = useState(defaultSession);
   const [tab, setTab] = useState(0);
-  const [members, setMembers] = useState<AdminMember[]>([]);
-  // 초안을 불러온 회차. 현재 회차와 같을 때만 '불러옴'으로 본다 (effect 안에서 동기 setState를 피한다)
-  const [loadedSession, setLoadedSession] = useState<string | null>(null);
+  const [members, setMembers] = useState<AdminMember[] | null | "error">(null);
+  const [draftLoad, setDraftLoad] = useState<{
+    session: string;
+    failed: boolean;
+  } | null>(null);
   const [state, dispatch] = useReducer(reducer, { drafts: [], progress: {} });
 
   useEffect(() => {
-    void fetchMembers().then(setMembers);
+    void fetchMembers().then(setMembers, () => setMembers("error"));
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    void fetchLatestDrafts(session).then((drafts) => {
-      if (cancelled) return;
-      dispatch({ type: "loaded", drafts });
-      setLoadedSession(session);
-    });
+    void fetchLatestDrafts(session).then(
+      (drafts) => {
+        if (cancelled) return;
+        dispatch({ type: "loaded", drafts });
+        setDraftLoad({ session, failed: false });
+      },
+      () => {
+        if (!cancelled) setDraftLoad({ session, failed: true });
+      },
+    );
     return () => {
       cancelled = true;
     };
   }, [session]);
 
   // 파생값은 state로 두지 않고 렌더 때 계산한다
-  const loaded = loadedSession === session;
+  const draftsForSession = draftLoad?.session === session ? draftLoad : null;
+  const draftsFailed = draftsForSession?.failed === true;
+  const loadedMembers =
+    draftsForSession?.failed === false && Array.isArray(members)
+      ? members
+      : null;
   const writtenIds = useMemo(
     () =>
       new Set(
@@ -230,15 +242,25 @@ export default function AdminRemindersPage({
         />
       )}
 
-      {tab !== 0 && !loaded && (
+      {members === "error" && (
+        <p role="alert" className="mb-4 text-sm text-error">
+          리마인더 멤버를 불러오지 못했어요.
+        </p>
+      )}
+      {draftsFailed && (
+        <p role="alert" className="mb-4 text-sm text-error">
+          리마인더 초안을 불러오지 못했어요.
+        </p>
+      )}
+      {tab !== 0 && !loadedMembers && members !== "error" && !draftsFailed && (
         <p className="py-10 text-center text-sm text-muted">불러오는 중...</p>
       )}
 
-      {tab === 1 && loaded && (
+      {tab === 1 && loadedMembers && (
         <GenerateStep
           session={session}
           hasQuestion={Boolean(sessionQuestions[session])}
-          members={members}
+          members={loadedMembers}
           writtenIds={writtenIds}
           draftByMember={draftByMember}
           progress={state.progress}
@@ -247,9 +269,9 @@ export default function AdminRemindersPage({
         />
       )}
 
-      {tab === 2 && loaded && (
+      {tab === 2 && loadedMembers && (
         <ReviewStep
-          members={members}
+          members={loadedMembers}
           writtenIds={writtenIds}
           draftByMember={draftByMember}
           progress={state.progress}
