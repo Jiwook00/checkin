@@ -76,4 +76,4 @@
 
 ## 기본 토큰
 
-`src/index.css`의 첫 번째 `@theme`에 있는 `--color-primary`, `--color-ink`, `--color-surface-*` 등은 아직 공통 부품으로 바꾸지 않은 일정·프로필·로그인·관리자 화면의 안쪽이 쓴다. 에픽 #222에서 화면을 하나씩 공통 부품으로 바꾸고 [#237](https://github.com/Jiwook00/checkin/issues/237)에서 정리한다. 아무 화면도 쓰지 않는 토큰은 정리 이슈 [#180](https://github.com/Jiwook00/checkin/issues/180)에서 지웠다(`--color-surface-dark`, `--color-surface-dark-elevated`).
+`src/index.css`의 첫 번째 `@theme`에 있는 `--color-primary`, `--color-ink`, `--color-surface-*` 등은 아직 공통 부품으로 바꾸지 않은 일정·로그인·관리자 화면의 안쪽이 쓴다. 에픽 #222에서 화면을 하나씩 공통 부품으로 바꾸고 [#237](https://github.com/Jiwook00/checkin/issues/237)에서 정리한다. 아무 화면도 쓰지 않는 토큰은 정리 이슈 [#180](https://github.com/Jiwook00/checkin/issues/180)에서 지웠다(`--color-surface-dark`, `--color-surface-dark-elevated`).
