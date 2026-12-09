@@ -7,6 +7,7 @@ import { getArticleAvatar } from "../../lib/avatar";
 import { getRecordNeighbors, type RecordMeeting } from "../../lib/record";
 import { recordPath } from "../../lib/record-route";
 import type { Retrospective } from "../../types";
+import { paperReadingClass } from "../paper/reading";
 import CommentSection from "../CommentSection";
 import EmotionBlob from "../EmotionBlob";
 import type { CssVars } from "./cssVars";
@@ -89,7 +90,7 @@ function ReaderContent({ article }: { article: Retrospective }) {
           {url && <OriginalLink url={url} />}
         </div>
       )}
-      <div className="prose max-w-[38em] font-paper-reading text-base leading-[1.85] wrap-anywhere text-paper-ink md:text-[17px] prose-headings:leading-[1.4] prose-headings:font-bold prose-headings:text-paper-ink prose-h2:text-[1.3em] prose-h3:text-[1.15em] prose-p:my-[1em] prose-a:text-paper-ink prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:[quotes:none] prose-strong:font-bold prose-code:font-normal prose-pre:whitespace-pre-wrap prose-img:rounded-lg">
+      <div className={paperReadingClass}>
         {article.content_type === "written" && article.content_html ? (
           <div dangerouslySetInnerHTML={{ __html: article.content_html }} />
         ) : article.content_markdown ? (
