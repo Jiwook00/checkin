@@ -30,6 +30,10 @@ test("F19 기록 밖 탭의 바탕은 paper-bg이고 가로 스크롤이 없다"
   page,
   checkScreen,
 }) => {
+  // CI의 로컬 Supabase는 저장소(storage-api)를 띄우지 않는다. 사진첩은 빈 앨범으로 본다
+  await page.route("**/storage/v1/object/list/checkin-images", (route) =>
+    route.fulfill({ json: [] }),
+  );
   await page.goto("/");
   await page.getByRole("button", { name: "관리자", exact: true }).click();
   await expect(page.getByRole("button", { name: "다음 달" })).toBeVisible();
