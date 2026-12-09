@@ -1,4 +1,9 @@
-import type { AvatarColor, Retrospective, VotePoll } from "../types";
+import type {
+  AvatarColor,
+  Retrospective,
+  RetrospectiveEngagement,
+  VotePoll,
+} from "../types";
 import {
   FIRST_MEETING_MONTH,
   getRecordCurrentMonth,
@@ -103,4 +108,29 @@ export function getProfileFirstMonth(
 ): string | null {
   const months = [...groupRecordArticles(mine(memberId, articles)).keys()];
   return months.sort()[0] ?? null;
+}
+
+// V33: 쓴 글 수와, 그 글들이 받은 반응·댓글 수. 참여 신호가 없는 글은 0으로 센다.
+export function getProfileTotals(
+  memberId: string,
+  articles: readonly ProfileArticle[],
+  engagement: Readonly<
+    Record<
+      string,
+      Pick<RetrospectiveEngagement, "reaction_count" | "comment_count">
+    >
+  >,
+) {
+  const own = mine(memberId, articles);
+  return {
+    articles: own.length,
+    reactions: own.reduce(
+      (sum, { id }) => sum + (engagement[id]?.reaction_count ?? 0),
+      0,
+    ),
+    comments: own.reduce(
+      (sum, { id }) => sum + (engagement[id]?.comment_count ?? 0),
+      0,
+    ),
+  };
 }

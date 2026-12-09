@@ -147,7 +147,13 @@ test("F9 같은 메뉴에서 기존 탭과 프로필을 열고 로그아웃한�
   await expect(page).toHaveURL("/profile");
   await expect(page.getByRole("heading", { name: "관리자" })).toBeVisible();
   await (mobile ? openMenu : account).click();
-  await page.getByRole("button", { name: "로그아웃", exact: true }).click();
+  // 프로필 화면의 설정 카드에도 로그아웃이 있어서 메뉴 안의 것으로 좁힌다 (F24)
+  const logoutMenu = mobile
+    ? page.getByRole("dialog", { name: "탭 메뉴" })
+    : menu;
+  await logoutMenu
+    .getByRole("button", { name: "로그아웃", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Google로 로그인" }),
   ).toBeVisible();
