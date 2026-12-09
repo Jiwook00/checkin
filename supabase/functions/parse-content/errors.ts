@@ -33,6 +33,9 @@ export type ParseErrorCode =
   | "JS_RENDERED"
   | "LLM_NO_SELECTOR"
   | "STORE_FAILED"
+  // 원문 다시 가져오기(#216): 새 이미지를 준비하지 못함 / 읽은 뒤 다른 수정이 먼저 저장됨
+  | "IMAGE_FAILED"
+  | "CONFLICT"
   | "UNKNOWN";
 
 const DETAIL_MAX = 500;

@@ -24,6 +24,7 @@ import { getActivePoll } from "./lib/vote";
 import { fetchSessionQuestions } from "./lib/session-questions";
 import { parseErrorMessage } from "./lib/parse-errors";
 import { detectSourceType } from "./lib/source-type";
+import { saveUploadedImages } from "./lib/article-images";
 import Layout from "./components/Layout";
 import AddArticleModal from "./components/AddArticleModal";
 import LoginPage from "./components/LoginPage";
@@ -48,7 +49,9 @@ import {
 type ParseContentResponse =
   | {
       success: true;
-      data: Pick<Retrospective, "id" | "content_html" | "content_markdown">;
+      data: Pick<Retrospective, "id" | "content_html" | "content_markdown"> & {
+        updated_at: string | null;
+      };
       image_urls: string[];
     }
   | { success: false; article_id: string | null; error_code: string }
@@ -317,26 +320,7 @@ export default function App() {
         }
       }
 
-      if (urlMap.size > 0) {
-        let content_html: string = data.data.content_html ?? "";
-        let content_markdown: string = data.data.content_markdown ?? "";
-
-        for (const [original, uploaded] of urlMap) {
-          content_html = content_html.replaceAll(
-            `src="${original}"`,
-            `src="${uploaded}"`,
-          );
-          content_markdown = content_markdown.replaceAll(
-            `](${original})`,
-            `](${uploaded})`,
-          );
-        }
-
-        await supabase
-          .from("checkin_retrospectives")
-          .update({ content_html, content_markdown })
-          .eq("id", data.data.id);
-      }
+      if (urlMap.size > 0) await saveUploadedImages(data.data, urlMap);
     }
 
     // 목록 갱신
