@@ -23,6 +23,27 @@ async function surface(locator: Locator) {
   });
 }
 
+// 화면이 바뀌는 순간(App 로딩 → VotePage 로딩 등)에는 읽은 노드가 이미 떨어져 있어 계산된 스타일이 빈 문자열로 온다.
+// 한 번 읽고 끝내지 않고 값이 안정될 때까지 다시 읽되, 기대 값(반경·그림자·바탕)은 그대로 맞춘다
+async function expectSurface(
+  locator: Locator,
+  expected: Record<string, string>,
+  { opaque = false }: { opaque?: boolean } = {},
+) {
+  await expect
+    .poll(async () => {
+      try {
+        const { background, ...rest } = await surface(locator);
+        return opaque
+          ? { ...rest, opaque: background !== "" && background !== TRANSPARENT }
+          : rest;
+      } catch {
+        return null;
+      }
+    })
+    .toMatchObject(opaque ? { ...expected, opaque: true } : expected);
+}
+
 // `EmptyState`는 반경 16px(paper-card) 카드 종이 칸, `PaperNotice`는 반경 12px(paper-field) 선 있는 칸
 const EMPTY_STATE = { radius: "16px", shadow: "none" };
 const NOTICE = { radius: "12px", shadow: "none", borderWidth: "1px" };
@@ -68,8 +89,7 @@ test("F34 /articles/:id 오류가 EmptyState로 보인다", async ({
     .getByRole("alert")
     .filter({ hasText: "글 목록을 불러오지 못했어요." });
   await expect(alert).toBeVisible();
-  expect(await surface(alert)).toMatchObject(EMPTY_STATE);
-  expect((await surface(alert)).background).not.toBe(TRANSPARENT);
+  await expectSurface(alert, EMPTY_STATE, { opaque: true });
   await checkScreen("01-article-error");
 });
 
@@ -83,8 +103,7 @@ test("F34 /articles/:id 불러오는 중이 EmptyState로 보인다", async ({
     .getByRole("status")
     .filter({ hasText: "불러오는 중이에요" });
   await expect(status).toBeVisible();
-  expect(await surface(status)).toMatchObject(EMPTY_STATE);
-  expect((await surface(status)).background).not.toBe(TRANSPARENT);
+  await expectSurface(status, EMPTY_STATE, { opaque: true });
   await checkScreen("01-article-loading");
 });
 
@@ -99,7 +118,7 @@ test("F34 /vote 일정 조회 오류와 불러오는 중이 EmptyState로 보인
     .getByRole("status")
     .filter({ hasText: "불러오는 중이에요" });
   await expect(loading).toBeVisible();
-  expect(await surface(loading)).toMatchObject(EMPTY_STATE);
+  await expectSurface(loading, EMPTY_STATE);
   await checkScreen("01-vote-loading");
 
   await page.unroute(open);
@@ -109,8 +128,7 @@ test("F34 /vote 일정 조회 오류와 불러오는 중이 EmptyState로 보인
     .getByRole("alert")
     .filter({ hasText: "일정을 불러오지 못했어요." });
   await expect(alert).toBeVisible();
-  expect(await surface(alert)).toMatchObject(EMPTY_STATE);
-  expect((await surface(alert)).background).not.toBe(TRANSPARENT);
+  await expectSurface(alert, EMPTY_STATE, { opaque: true });
   await checkScreen("02-vote-error");
 });
 
@@ -125,7 +143,7 @@ test("F34 VotePage 데이터 불러오는 중·오류가 EmptyState로 보인다
     .getByRole("status")
     .filter({ hasText: "불러오는 중이에요" });
   await expect(loading).toBeVisible();
-  expect(await surface(loading)).toMatchObject(EMPTY_STATE);
+  await expectSurface(loading, EMPTY_STATE);
   await checkScreen("01-votepage-loading");
 
   await page.unroute(responses);
@@ -135,8 +153,7 @@ test("F34 VotePage 데이터 불러오는 중·오류가 EmptyState로 보인다
     .getByRole("alert")
     .filter({ hasText: "데이터를 불러오지 못했어요. 새로고침해주세요." });
   await expect(alert).toBeVisible();
-  expect(await surface(alert)).toMatchObject(EMPTY_STATE);
-  expect((await surface(alert)).background).not.toBe(TRANSPARENT);
+  await expectSurface(alert, EMPTY_STATE, { opaque: true });
   await checkScreen("02-votepage-error");
 });
 
@@ -151,7 +168,7 @@ test("F34 로그인 확인 중 화면이 EmptyState로 보인다", async ({
   await page.reload();
   const status = page.getByRole("status").filter({ hasText: "불러오는 중" });
   await expect(status).toBeVisible();
-  expect(await surface(status)).toMatchObject(EMPTY_STATE);
+  await expectSurface(status, EMPTY_STATE);
   await checkScreen("01-auth-loading");
 });
 
@@ -175,8 +192,7 @@ test("F34 상단 오류 토스트가 종이 안내(PaperNotice) 모양이다", a
     .getByRole("alert")
     .filter({ hasText: "로그아웃하지 못했어요. 다시 시도해 주세요." });
   await expect(toast).toBeVisible();
-  expect(await surface(toast)).toMatchObject(NOTICE);
-  expect((await surface(toast)).background).not.toBe(TRANSPARENT);
+  await expectSurface(toast, NOTICE, { opaque: true });
   await checkScreen("01-toast", false);
 });
 
@@ -190,7 +206,6 @@ test("F34 조회 경고 배너가 종이 안내(PaperNotice) 모양이다", asyn
     .getByRole("alert")
     .filter({ hasText: "공지를 불러오지 못했어요." });
   await expect(warning).toBeVisible();
-  expect(await surface(warning)).toMatchObject(NOTICE);
-  expect((await surface(warning)).background).not.toBe(TRANSPARENT);
+  await expectSurface(warning, NOTICE, { opaque: true });
   await checkScreen("01-warning");
 });

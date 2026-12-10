@@ -1,6 +1,6 @@
 // /회고시작 (이슈 #217)
 //
-// 온라인 모임 날, 진행자(연결된 현재 화이트리스트 관리자)가 회고 음성 채널의 채팅에서 실행하면
+// 온라인 모임 날, 앱에 연결된 현재 화이트리스트 멤버 누구나 회고 음성 채널의 채팅에서 실행하면
 // 그날 모임의 회고 글 순서와 링크를 채널에 공개로 올린다. 실패·권한 안내는 실행자에게만 보인다.
 // 서버·채널·설정은 3초 안에 바로 걸러내고, DB 조회와 게시는 deferred(비공개) 응답 뒤에 이어서 한다.
 // 성공하면 원래 비공개 응답을 먼저 고치고 나서 공개 후속 메시지를 만든다. 고치기 전에 후속 메시지를 보내면 첫 deferred 응답의 수정으로 처리돼 공개되지 않는다.
@@ -127,13 +127,13 @@ type Prepared =
 
 const guide = (message: string): Prepared => ({ kind: "guide", message });
 
-/** 권한 확인 → 오늘 모임 → 글·질문 조회 → 메시지 조립. 올릴 수 없으면 실행자에게 보일 안내를 돌려준다 */
+/** 멤버 확인 → 오늘 모임 → 글·질문 조회 → 메시지 조립. 올릴 수 없으면 실행자에게 보일 안내를 돌려준다 */
 async function prepare(ctx: CommandContext, userId: string): Promise<Prepared> {
   const { admin } = ctx;
 
   const { data: member, error: memberError } = await admin
     .from("checkin_members")
-    .select("id, is_admin")
+    .select("id")
     .eq("discord_user_id", userId)
     .maybeSingle();
   if (memberError) return guide(RETRY_LATER);
@@ -142,22 +142,21 @@ async function prepare(ctx: CommandContext, userId: string): Promise<Prepared> {
       "아직 체크인 멤버와 디스코드 계정이 연결되지 않았어요. 메인테이너에게 연결을 부탁해 주세요.",
     );
   }
-  const notAdmin = guide("관리자만 실행할 수 있어요.");
-  if (member.is_admin !== true) return notAdmin;
+  const notMember = guide("체크인 멤버만 실행할 수 있어요.");
 
-  // 관리자도 화이트리스트에서 빠지면 관리자가 아니다 (is_checkin_admin 과 같은 기준). 이메일은 Auth 에 저장된 현재 값을 쓴다
+  // 연결돼 있어도 화이트리스트에서 빠졌으면 멤버가 아니다 (앱 접근과 같은 기준). 이메일은 Auth 에 저장된 현재 값을 쓴다
   const { data: authUser, error: authError } =
     await admin.auth.admin.getUserById(String(member.id));
   if (authError || !authUser?.user) return guide(RETRY_LATER);
   const email = authUser.user.email;
-  if (!email) return notAdmin;
+  if (!email) return notMember;
   const { data: allowed, error: allowedError } = await admin
     .from("checkin_allowed_members")
     .select("email")
     .eq("email", email)
     .maybeSingle();
   if (allowedError) return guide(RETRY_LATER);
-  if (!allowed) return notAdmin;
+  if (!allowed) return notMember;
 
   const today = seoulToday(new Date());
   const { data: polls, error: pollsError } = await admin

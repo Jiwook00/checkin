@@ -312,13 +312,13 @@ Deno.test(
 
 // ---- /회고시작 (#217) E21~E24 ----
 
-const ADMIN_MEMBER = {
+// 관리자 여부는 보지 않는다. is_admin 이 있어도 없어도 같다
+const LINKED_MEMBER = {
   id: "11111111-1111-4111-8111-111111111111",
-  is_admin: true,
 };
 
 interface RetroWorld {
-  member?: { id: string; is_admin: boolean } | null;
+  member?: { id: string } | null;
   email?: string | null;
   allowed?: boolean;
   polls?: unknown[];
@@ -360,7 +360,7 @@ const retroCommand = (over: Record<string, unknown> = {}) => ({
 
 function retroRoute(world: RetroWorld) {
   const w: Required<Omit<RetroWorld, "failArticles" | "failFollowUp">> = {
-    member: ADMIN_MEMBER,
+    member: LINKED_MEMBER,
     email: "admin@example.test",
     allowed: true,
     polls: [todayPoll()],
@@ -480,21 +480,11 @@ Deno.test(
 );
 
 Deno.test(
-  "E21 미연결·일반 멤버·화이트리스트에서 빠진 관리자·이메일 조회 실패는 본인에게만 안내하고 회고 정보를 조회하지 않는다",
+  "E21 미연결·화이트리스트에서 빠진 멤버·이메일 조회 실패는 본인에게만 안내하고 회고 정보를 조회하지 않는다",
   async () => {
     const worlds: [string, RetroWorld, string][] = [
       ["미연결", { member: null }, "연결되지 않았어요"],
-      [
-        "일반 멤버",
-        {
-          member: {
-            id: "22222222-2222-4222-8222-222222222222",
-            is_admin: false,
-          },
-        },
-        "관리자만",
-      ],
-      ["화이트리스트 밖 관리자", { allowed: false }, "관리자만"],
+      ["화이트리스트 밖 멤버", { allowed: false }, "멤버만"],
       ["이메일 조회 실패", { email: null }, "확인할 수 없어요"],
     ];
     for (const [label, world, includes] of worlds) {
@@ -515,6 +505,42 @@ Deno.test(
         `${label}: 회고 정보를 조회했다`,
       );
     }
+  },
+);
+
+Deno.test(
+  "E21 관리자가 아닌 연결된 멤버도 실행하면 공개 후속 메시지가 올라간다",
+  async () => {
+    const calls = await call(
+      await signed(retroCommand()),
+      retroRoute({
+        member: { id: "22222222-2222-4222-8222-222222222222" },
+        articles: [retroArticle({ id: "a1", title: "첫 글" })],
+      }),
+    );
+    assertEquals(calls.unexpected, []);
+    const posts = publicPosts(calls.calls);
+    assertEquals(posts.length, 1);
+    assertStringIncludes(JSON.parse(posts[0].body).content, "/articles/a1");
+    // 권한을 관리자 여부로 가르지 않으니 is_admin 열도 읽지 않는다
+    const memberCall = calls.calls.find((c) =>
+      c.url.includes("/rest/v1/checkin_members"),
+    )!;
+    assertFalse(
+      (new URL(memberCall.url).searchParams.get("select") ?? "").includes(
+        "is_admin",
+      ),
+    );
+  },
+);
+
+Deno.test(
+  "E23 글 안 쓴 사람 안내 없이 글 쓴 사람의 순서·링크만 올라간다",
+  async () => {
+    const { calls } = await call(await signed(retroCommand()), retroRoute({}));
+    const content = JSON.parse(publicPosts(calls)[0].body).content as string;
+    assertFalse(content.includes("구두"));
+    assertFalse(content.includes("글이 없는 멤버"));
   },
 );
 
