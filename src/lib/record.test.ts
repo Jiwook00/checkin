@@ -13,7 +13,9 @@ import {
   getRecordOpenMonth,
   getRecordSchedule,
   getRecordNeighbors,
+  cutRecordPreview,
   getRecordPreview,
+  makeRecordPreview,
   getRecordYear,
   getRecordYears,
   groupRecordArticles,
@@ -230,6 +232,16 @@ describe("기록 카드와 달력", () => {
     expect(long).toBe("가".repeat(140) + "…");
     expect(getRecordPreview("")).toBe("");
     expect(getRecordPreview('{"type":"doc","content":[]}')).toBe("");
+  });
+
+  it("P10 카드는 DB 미리보기 칸의 앞 140자에 …을 붙여 지금 문구와 같다", () => {
+    const long = "## 제목\n\n" + "가나다 ".repeat(100);
+    const dbPreview = makeRecordPreview(long);
+    expect(Array.from(dbPreview)).toHaveLength(300);
+    expect(cutRecordPreview(dbPreview)).toBe(getRecordPreview(long));
+    expect(cutRecordPreview("짧은 글")).toBe("짧은 글");
+    expect(cutRecordPreview(null)).toBe("");
+    expect(makeRecordPreview("😀".repeat(301))).toBe("😀".repeat(300));
   });
 
   it("V17 이번 모임 달은 서울 날짜의 달이고 이전·다음 달은 해를 넘어 간다", () => {

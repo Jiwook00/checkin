@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { CssVars } from "./cssVars";
 import EmotionBlob from "../EmotionBlob";
 import { getArticleAvatar } from "../../lib/avatar";
-import { getRecordPreview } from "../../lib/record";
+import { cutRecordPreview } from "../../lib/record";
 import type { Retrospective, RetrospectiveEngagement } from "../../types";
 
 interface RecordCardProps {
@@ -46,9 +46,7 @@ export default function RecordCard({
   const avatar = getArticleAvatar(article.avatar);
   const chip = getSourceChip(article);
   const preview =
-    article.parse_status === "failed"
-      ? ""
-      : getRecordPreview(article.content_markdown);
+    article.parse_status === "failed" ? "" : cutRecordPreview(article.preview);
 
   return (
     <article

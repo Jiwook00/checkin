@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { getRecordMeeting } from "../../lib/record";
-import type { Retrospective } from "../../types";
+import type { Retrospective, RetrospectiveBody } from "../../types";
 import RecordCardGrid from "./RecordCardGrid";
 import RecordReader from "./RecordReader";
 
@@ -21,14 +21,19 @@ const article: Retrospective = {
   source_type: "other",
   content_type: "written",
   parse_status: null,
-  content_html: "<p>본문</p>",
-  content_markdown: "본문",
+  preview: "본문",
   session: "2026-10",
   presentation_order: null,
   avatar: null,
   created_at: "2026-11-10T23:00:00+09:00",
   updated_at: "2026-11-10T23:00:00+09:00",
   checkin_members: { nickname: "피터", avatar_url: null },
+};
+
+const body: RetrospectiveBody = {
+  id: "a1",
+  content_html: "<p>본문</p>",
+  content_markdown: "본문",
 };
 
 const meeting = getRecordMeeting("2026-11", []);
@@ -57,6 +62,8 @@ describe("V13 카드와 읽기 화면의 작성일 문구", () => {
       <MemoryRouter>
         <RecordReader
           article={article}
+          body={body}
+          onRetryBody={() => {}}
           articles={[article]}
           meeting={meeting}
           memberId="m2"
@@ -75,11 +82,17 @@ describe("V13 카드와 읽기 화면의 작성일 문구", () => {
 });
 
 // V21 읽기 화면 머리는 제목 아래 한 줄(닉네임 · 원문 열기)이고 얼굴이 없다 (docs/acceptance.md V21)
-function renderReader(overrides: Partial<Retrospective>, memberId = "m2") {
+function renderReader(
+  overrides: Partial<Retrospective>,
+  memberId = "m2",
+  articleBody: RetrospectiveBody | "error" | "loading" = body,
+) {
   return renderToStaticMarkup(
     <MemoryRouter>
       <RecordReader
         article={{ ...article, ...overrides }}
+        body={articleBody === "loading" ? undefined : articleBody}
+        onRetryBody={() => {}}
         articles={[article]}
         meeting={meeting}
         memberId={memberId}
@@ -174,5 +187,63 @@ describe("V21 읽기 화면 머리", () => {
   it("V21 원문 주소가 없으면 머리 줄에 닉네임만 있다", () => {
     const html = renderReader({ source_url: null, parse_status: null });
     expect(bylineOf(html)).not.toContain("원문 열기");
+  });
+});
+
+// 본문은 글을 열 때 따로 받는다 (docs/acceptance.md P9, #278)
+describe("P9 읽기 화면 본문 받기", () => {
+  it("P9 본문을 받는 동안 제목·닉네임은 보이고 본문 자리에 불러오는 중이 보인다", () => {
+    const html = renderReader({}, "m2", "loading");
+    expect(html).toContain("한 해 돌아보기");
+    expect(html).toContain("피터");
+    expect(html).toContain("본문을 불러오는 중이에요");
+    expect(html).not.toContain("<p>본문</p>");
+  });
+
+  it("P9 본문을 받지 못하면 오류와 다시 시도가 보인다", () => {
+    const html = renderReader({}, "m2", "error");
+    expect(html).toContain("본문을 불러오지 못했어요.");
+    expect(html).toContain("다시 시도");
+  });
+
+  it("P9 받은 본문을 보여 준다", () => {
+    const html = renderReader({});
+    expect(html).toContain("<p>본문</p>");
+  });
+
+  it("P9 다른 글의 본문은 보여 주지 않는다", () => {
+    const html = renderReader({}, "m2", { ...body, id: "other" });
+    expect(html).not.toContain("<p>본문</p>");
+    expect(html).toContain("본문을 불러오는 중이에요");
+  });
+
+  it("F5 본문을 못 가져온 글은 본문을 기다리지 않고 원문 열기 카드를 보여 준다", () => {
+    const html = renderReader(
+      { parse_status: "failed", source_url: "https://example.com/post" },
+      "m2",
+      "loading",
+    );
+    expect(html).toContain("본문을 가져오지 못했어요.");
+    expect(html).not.toContain("본문을 불러오는 중이에요");
+  });
+});
+
+describe("P10 카드 미리보기", () => {
+  it("P10 카드는 미리보기 칸의 앞 140자에 …을 붙인다", () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <RecordCardGrid
+          articles={[{ ...article, preview: "가".repeat(300) }]}
+          engagement={{}}
+          meeting={meeting}
+          highlightedAuthor={null}
+          onHighlight={() => {}}
+          canAdd={false}
+          onAddClick={() => {}}
+        />
+      </MemoryRouter>,
+    );
+    expect(html).toContain("가".repeat(140) + "…");
+    expect(html).not.toContain("가".repeat(141));
   });
 });
