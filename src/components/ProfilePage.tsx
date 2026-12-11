@@ -16,10 +16,19 @@ import {
   getProfileTotals,
 } from "../lib/profile";
 import { getMeetingMonth } from "../lib/record";
+import {
+  commentPreview,
+  fetchReceivedComments,
+  receivedCommentPath,
+} from "../lib/received-comments";
 import { recordPath } from "../lib/record-route";
 import { supabase } from "../lib/supabase";
 import { getConfirmedPolls, type ConfirmedPoll } from "../lib/vote";
-import type { Retrospective, RetrospectiveEngagement } from "../types";
+import type {
+  ReceivedComment,
+  Retrospective,
+  RetrospectiveEngagement,
+} from "../types";
 import AvatarCropModal from "./AvatarCropModal";
 import EmotionBlob from "./EmotionBlob";
 import MemberAvatar from "./MemberAvatar";
@@ -99,6 +108,9 @@ export default function ProfilePage({
   onLogout,
 }: ProfilePageProps) {
   const [polls, setPolls] = useState<ConfirmedPoll[] | "error" | null>(null);
+  const [received, setReceived] = useState<ReceivedComment[] | "error" | null>(
+    null,
+  );
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(false);
   const [savingNotify, setSavingNotify] = useState(false);
@@ -118,6 +130,18 @@ export default function ProfilePage({
       current = false;
     };
   }, []);
+
+  // 받은 댓글도 이 화면에서만 쓰는 값이다. 최근 3개를 한 번에 가져온다
+  useEffect(() => {
+    let current = true;
+    fetchReceivedComments(member.id).then(
+      (comments) => current && setReceived(comments),
+      () => current && setReceived("error"),
+    );
+    return () => {
+      current = false;
+    };
+  }, [member.id]);
 
   const totals = useMemo(
     () => getProfileTotals(member.id, articles, engagement),
@@ -368,72 +392,129 @@ export default function ProfilePage({
         )}
       </div>
 
-      <Card title="설정">
-        <div className="divide-y divide-paper-line text-sm text-paper-ink">
-          <div className="flex items-center justify-between gap-3 pb-3">
-            <span>프로필 사진</span>
-            <PaperButton
-              variant="line"
-              size="sm"
-              disabled={uploading}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {uploading ? "올리는 중…" : "바꾸기"}
-            </PaperButton>
-          </div>
-          {uploadError && (
-            <p role="alert" className="py-2 text-xs text-error">
-              사진을 올리지 못했어요. 다시 시도해 주세요.
+      <div className="grid min-w-0 gap-4">
+        <Card title="받은 댓글" hint="내 글에 다른 사람이 남긴 최근 댓글이에요">
+          {received === null ? (
+            <p role="status" className="text-sm text-paper-soft">
+              불러오는 중이에요
             </p>
+          ) : received === "error" ? (
+            <p role="alert" className="text-sm text-error">
+              받은 댓글을 불러오지 못했어요.
+            </p>
+          ) : received.length === 0 ? (
+            <p className="text-sm text-paper-soft">
+              아직 받은 댓글이 없어요. 글에 댓글이 달리면 이곳에 보여요.
+            </p>
+          ) : (
+            <ul className="grid gap-1.5">
+              {received.map((comment) => {
+                const name = comment.checkin_members?.nickname ?? "멤버";
+                const month = getMeetingMonth(
+                  comment.checkin_retrospectives.session,
+                );
+                return (
+                  <li key={comment.id}>
+                    <Link
+                      to={receivedCommentPath(
+                        comment.checkin_retrospectives.session,
+                        comment.retrospective_id,
+                        comment.id,
+                      )}
+                      className="grid grid-cols-[30px_minmax(0,1fr)] items-start gap-2.5 rounded-xl bg-paper-bg px-2.5 py-2 text-paper-ink no-underline transition-colors hover:bg-paper-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink motion-reduce:transition-none"
+                    >
+                      <MemberAvatar
+                        memberId={comment.member_id}
+                        name={name}
+                        avatarUrl={comment.checkin_members?.avatar_url}
+                        size={30}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13px] text-paper-soft">
+                          <b className="font-semibold text-paper-ink">{name}</b>
+                          {" · "}
+                          {month ? `${Number(month.slice(5))}월 모임 · ` : ""}
+                          {comment.checkin_retrospectives.title}
+                        </span>
+                        <span className="block truncate text-sm">
+                          {commentPreview(comment.body)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           )}
+        </Card>
 
-          {/* 알림 — 디스코드가 연결된 멤버에게만 (#105) */}
-          {member.discord_linked && (
-            <div className="py-3">
-              <p className="mb-2 text-xs text-paper-soft">
-                새 댓글을 디스코드 DM으로 알려드려요.
-              </p>
-              <div className="grid gap-3">
-                {commentDmPreferences.map(({ key, label }) => (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between gap-4"
-                  >
-                    <span id={`${key}-label`}>{label}</span>
-                    <PaperSwitch
-                      checked={member[key]}
-                      labelledBy={`${key}-label`}
-                      disabled={savingNotify}
-                      onChange={(next) => void handleNotifyToggle(key, next)}
-                    />
-                  </div>
-                ))}
-              </div>
-              {notifyError && (
-                <p role="alert" className="mt-3 text-xs text-error">
-                  설정을 저장하지 못했어요. 다시 시도해 주세요.
-                </p>
-              )}
+        <Card title="설정">
+          <div className="divide-y divide-paper-line text-sm text-paper-ink">
+            <div className="flex items-center justify-between gap-3 pb-3">
+              <span>프로필 사진</span>
+              <PaperButton
+                variant="line"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {uploading ? "올리는 중…" : "바꾸기"}
+              </PaperButton>
             </div>
-          )}
+            {uploadError && (
+              <p role="alert" className="py-2 text-xs text-error">
+                사진을 올리지 못했어요. 다시 시도해 주세요.
+              </p>
+            )}
 
-          <div className="flex items-center justify-between gap-3 pt-3">
-            <span className="min-w-0 truncate text-paper-soft">
-              {member.email}
-            </span>
-            <PaperButton variant="line" size="sm" onClick={onLogout}>
-              로그아웃
-            </PaperButton>
+            {/* 알림 — 디스코드가 연결된 멤버에게만 (#105) */}
+            {member.discord_linked && (
+              <div className="py-3">
+                <p className="mb-2 text-xs text-paper-soft">
+                  새 댓글을 디스코드 DM으로 알려드려요.
+                </p>
+                <div className="grid gap-3">
+                  {commentDmPreferences.map(({ key, label }) => (
+                    <div
+                      key={key}
+                      className="flex items-center justify-between gap-4"
+                    >
+                      <span id={`${key}-label`}>{label}</span>
+                      <PaperSwitch
+                        checked={member[key]}
+                        labelledBy={`${key}-label`}
+                        disabled={savingNotify}
+                        onChange={(next) => void handleNotifyToggle(key, next)}
+                      />
+                    </div>
+                  ))}
+                </div>
+                {notifyError && (
+                  <p role="alert" className="mt-3 text-xs text-error">
+                    설정을 저장하지 못했어요. 다시 시도해 주세요.
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 pt-3">
+              <span className="min-w-0 truncate text-paper-soft">
+                {member.email}
+              </span>
+              <PaperButton variant="line" size="sm" onClick={onLogout}>
+                로그아웃
+              </PaperButton>
+            </div>
           </div>
-        </div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-      </Card>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleFileChange}
+          />
+        </Card>
+      </div>
 
       <PaperDialog
         open={cropSrc !== null}

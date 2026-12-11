@@ -133,6 +133,17 @@ export interface Comment {
   checkin_members: { nickname: string; avatar_url: string | null } | null;
 }
 
+// 프로필 "받은 댓글" 한 줄 (내 글에 다른 사람이 단 댓글)
+export interface ReceivedComment {
+  id: string;
+  body: string;
+  created_at: string;
+  retrospective_id: string;
+  member_id: string;
+  checkin_members: { nickname: string; avatar_url: string | null } | null;
+  checkin_retrospectives: { title: string; session: string; member_id: string };
+}
+
 export type ReactionTargetType = "retrospective" | "comment";
 
 export interface Reaction {
