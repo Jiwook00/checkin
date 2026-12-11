@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { preloadOn } from "../../lib/screens";
 import type { NavigationProps } from "./navItems";
 
 const menuItem =
@@ -82,6 +83,7 @@ export default function MobileTopBar({
               <Link
                 key={to}
                 to={to}
+                {...preloadOn(to)}
                 onClick={close}
                 aria-current={activePath === to ? "page" : undefined}
                 className={menuItem}
@@ -93,6 +95,7 @@ export default function MobileTopBar({
           <div className="mt-auto border-t border-paper-line p-3">
             <Link
               to="/profile"
+              {...preloadOn("/profile")}
               onClick={close}
               aria-current={activePath === "/profile" ? "page" : undefined}
               className={menuItem}

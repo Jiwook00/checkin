@@ -44,6 +44,9 @@ jobs:
       - name: 빌드
         run: npm run build
 
+      - name: 첫 화면 JS 크기 검사
+        run: npm run check:bundle
+
   vitest:
     runs-on: ubuntu-latest
     steps:

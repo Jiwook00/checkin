@@ -15,7 +15,8 @@
     "test:functions": "bash scripts/check-functions.sh",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:tokens": "node scripts/check-design-tokens.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm run check:tokens && npm test && npm run test:functions && npm run test:e2e",
+    "check:bundle": "node scripts/check-bundle-size.mjs",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm run check:tokens && npm run check:bundle && npm test && npm run test:functions && npm run test:e2e",
     "prepare": "node .husky/install.mjs",
     "test:e2e": "playwright test",
     "test:db": "supabase test db --local"

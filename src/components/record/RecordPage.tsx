@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import type { ArticleRefreshStatus } from "../../lib/article-refresh";
 import {
@@ -36,8 +36,12 @@ import type { CssVars } from "./cssVars";
 import MonthBanner from "./MonthBanner";
 import RecordCardGrid from "./RecordCardGrid";
 import RecordContextPanel from "./RecordContextPanel";
-import RecordReader from "./RecordReader";
 import YearView from "./YearView";
+import EmptyState from "../paper/EmptyState";
+import { loadRecordReader } from "../../lib/screens";
+
+// react-markdown은 글을 열 때만 쓴다. 첫 화면 코드에서 뺀다 (#280)
+const RecordReader = lazy(loadRecordReader);
 
 interface RecordPageProps {
   route: ReturnType<typeof parseRecordPath>;
@@ -250,20 +254,24 @@ export default function RecordPage({
         className="min-w-0 px-4 pt-6 pb-9 [grid-area:cards] max-md:data-[reading=true]:p-0 md:max-w-[1010px] md:px-7"
       >
         {selected ? (
-          <RecordReader
-            key={selected.id}
-            article={selected}
-            body={body}
-            onRetryBody={onRetryBody}
-            articles={cards}
-            meeting={meeting}
-            memberId={memberId}
-            onEdit={onEdit}
-            onDelete={onDelete}
-            refreshStatus={refreshStatus}
-            onRefresh={onRefresh}
-            keyboardEnabled={!addModalOpen}
-          />
+          <Suspense
+            fallback={<EmptyState kind="loading" title="불러오는 중이에요" />}
+          >
+            <RecordReader
+              key={selected.id}
+              article={selected}
+              body={body}
+              onRetryBody={onRetryBody}
+              articles={cards}
+              meeting={meeting}
+              memberId={memberId}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              refreshStatus={refreshStatus}
+              onRefresh={onRefresh}
+              keyboardEnabled={!addModalOpen}
+            />
+          </Suspense>
         ) : (
           <>
             {emptyMessage && (

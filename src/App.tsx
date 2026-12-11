@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   Routes,
   Route,
@@ -35,17 +35,20 @@ import {
 import Layout from "./components/Layout";
 import AddArticleModal from "./components/AddArticleModal";
 import LoginPage from "./components/LoginPage";
-import VotePage from "./components/VotePage";
-import UpdatesPage from "./components/UpdatesPage";
 import { takeOAuthReturnPath, useAuth } from "./hooks/useAuth";
-import ProfilePage from "./components/ProfilePage";
-import PhotoAlbumPage from "./components/PhotoAlbumPage";
-import WritePage from "./components/WritePage";
-import AdminRemindersPage from "./components/admin/AdminRemindersPage";
-import AdminAnnouncementsPage from "./components/admin/AdminAnnouncementsPage";
-import { AdminHome, AdminSection } from "./components/admin/AdminNavigation";
 import RecordPage from "./components/record/RecordPage";
 import { getMeetingMonth, makeRecordPreview } from "./lib/record";
+import {
+  loadAdminAnnouncements,
+  loadAdminNavigation,
+  loadAdminReminders,
+  loadPhotoAlbumPage,
+  loadProfilePage,
+  loadUpdatesPage,
+  loadVotePage,
+  loadWritePage,
+  preloadOnIdle,
+} from "./lib/screens";
 import {
   deleteRetrospective,
   fetchRetrospectiveBody,
@@ -56,6 +59,21 @@ import {
   parseRecordPath,
   recordPath,
 } from "./lib/record-route";
+
+// 첫 화면(기록 달 보기)에 필요 없는 화면은 따로 받는다 (#280)
+const VotePage = lazy(loadVotePage);
+const UpdatesPage = lazy(loadUpdatesPage);
+const ProfilePage = lazy(loadProfilePage);
+const PhotoAlbumPage = lazy(loadPhotoAlbumPage);
+const WritePage = lazy(loadWritePage);
+const AdminRemindersPage = lazy(loadAdminReminders);
+const AdminAnnouncementsPage = lazy(loadAdminAnnouncements);
+const AdminHome = lazy(() =>
+  loadAdminNavigation().then((m) => ({ default: m.AdminHome })),
+);
+const AdminSection = lazy(() =>
+  loadAdminNavigation().then((m) => ({ default: m.AdminSection })),
+);
 
 // parse-content와 upload-image 응답에서 이 화면이 읽는 필드.
 type ParseContentResponse =
@@ -232,6 +250,12 @@ function AppSession({
       () => setQuestionsError(true),
     );
   }, [sessionUserId]);
+
+  // 첫 화면을 그린 뒤 놀고 있을 때 자주 여는 화면의 코드를 미리 받는다 (#280)
+  const firstScreenReady = !loading;
+  useEffect(() => {
+    if (sessionUserId && firstScreenReady) return preloadOnIdle();
+  }, [sessionUserId, firstScreenReady]);
 
   // 주소의 글 id로 본문을 바로 받는다. 목록을 기다리지 않아 직접 링크도 목록과 함께 받는다.
   // id 모양이 아니면 없는 글이라 받지 않는다(RecordPage가 달 목록으로 돌려보낸다)
@@ -555,148 +579,156 @@ function AppSession({
           </div>
         ) : null,
       )}
-      <Routes>
-        <Route path="/archive" element={<Navigate to="/" replace />} />
-        <Route
-          path="/articles/:id"
-          element={
-            articlesError ? (
-              <EmptyState kind="error" title={articleLoadMessage} />
-            ) : (
-              <EmptyState kind="loading" title="불러오는 중이에요" />
-            )
-          }
-        />
-        <Route
-          path="/vote"
-          element={
-            pollError ? (
-              <EmptyState kind="error" title="일정을 불러오지 못했어요." />
-            ) : activePoll === undefined ? (
-              <EmptyState kind="loading" title="불러오는 중이에요" />
-            ) : (
-              <VotePage
-                memberId={authState.member.id}
-                poll={activePoll}
-                onPollChange={setActivePoll}
-                isAdmin={authState.member.is_admin}
-                articles={articles}
-              />
-            )
-          }
-        />
-        <Route
-          path="/write/:id?"
-          element={
-            <WritePage
-              key={pathname}
-              memberId={authState.member.id}
-              defaultSession={defaultSession}
-              sessionQuestions={sessionQuestions}
-              onSave={() => {
-                // 본문을 고쳤으니 받아 둔 본문을 버린다
-                setBodies({});
-                void fetchArticles();
-              }}
-            />
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            // 관리자만 들어온다. 서버(RLS · Edge Function)도 is_checkin_admin()으로 따로 막는다
-            authState.member.is_admin ? <Outlet /> : <Navigate to="/" replace />
-          }
-        >
-          <Route index element={<AdminHome />} />
-          <Route element={<AdminSection />}>
-            <Route
-              path="reminders"
-              element={
-                articlesError ? (
-                  <EmptyState kind="error" title={articleLoadMessage} />
-                ) : (
-                  <AdminRemindersPage
-                    memberId={authState.member.id}
-                    articles={articles}
-                    sessionQuestions={sessionQuestions}
-                    defaultSession={bannerSession}
-                    onQuestionApproved={handleQuestionApproved}
-                  />
-                )
-              }
-            />
-            <Route
-              path="announcements"
-              element={
-                <AdminAnnouncementsPage
-                  announcement={announcement}
-                  authorName={authState.member.nickname}
-                  onRetry={() => {
-                    setAnnouncement(undefined);
-                    void fetchAnnouncement();
-                  }}
-                  onSave={handleSaveAnnouncement}
-                  onDeactivate={handleDeactivateAnnouncement}
+      <Suspense
+        fallback={<EmptyState kind="loading" title="불러오는 중이에요" />}
+      >
+        <Routes>
+          <Route path="/archive" element={<Navigate to="/" replace />} />
+          <Route
+            path="/articles/:id"
+            element={
+              articlesError ? (
+                <EmptyState kind="error" title={articleLoadMessage} />
+              ) : (
+                <EmptyState kind="loading" title="불러오는 중이에요" />
+              )
+            }
+          />
+          <Route
+            path="/vote"
+            element={
+              pollError ? (
+                <EmptyState kind="error" title="일정을 불러오지 못했어요." />
+              ) : activePoll === undefined ? (
+                <EmptyState kind="loading" title="불러오는 중이에요" />
+              ) : (
+                <VotePage
+                  memberId={authState.member.id}
+                  poll={activePoll}
+                  onPollChange={setActivePoll}
+                  isAdmin={authState.member.is_admin}
+                  articles={articles}
                 />
-              }
-            />
-          </Route>
-        </Route>
-        <Route path="/updates" element={<UpdatesPage />} />
-        <Route path="/photos" element={<PhotoAlbumPage />} />
-        <Route
-          path="/profile"
-          element={
-            <ProfilePage
-              member={authState.member}
-              articles={articles}
-              engagement={engagement}
-              engagementError={engagementError}
-              loading={loading}
-              articlesError={articlesError}
-              onAvatarUpdate={(url) => updateMember({ avatar_url: url })}
-              onNotifyCommentDmChange={(preference, value) =>
-                updateMember({ [preference]: value })
-              }
-              onLogout={() => void signOut()}
-            />
-          }
-        />
-
-        <Route
-          path="*"
-          element={
-            isRecord ? (
-              <RecordPage
-                route={recordRoute}
+              )
+            }
+          />
+          <Route
+            path="/write/:id?"
+            element={
+              <WritePage
+                key={pathname}
                 memberId={authState.member.id}
-                isAdmin={authState.member.is_admin}
-                articles={articles}
-                loading={loading}
-                articlesError={articlesError ? articleLoadMessage : null}
+                defaultSession={defaultSession}
                 sessionQuestions={sessionQuestions}
-                engagement={engagement}
-                onAddClick={() => setShowAddModal(true)}
-                onEdit={handleEditArticleAction}
-                onDelete={handleDeleteArticle}
-                refreshStatus={
-                  recordRoute.id ? articleRefresh[recordRoute.id] : undefined
-                }
-                onRefresh={handleRefreshArticle}
-                body={readingId ? bodies[readingId] : undefined}
-                onRetryBody={() => readingId && void loadBody(readingId)}
-                addModalOpen={showAddModal || editingArticle !== null}
-                announcement={
-                  typeof announcement === "object" ? announcement : null
+                onSave={() => {
+                  // 본문을 고쳤으니 받아 둔 본문을 버린다
+                  setBodies({});
+                  void fetchArticles();
+                }}
+              />
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              // 관리자만 들어온다. 서버(RLS · Edge Function)도 is_checkin_admin()으로 따로 막는다
+              authState.member.is_admin ? (
+                <Outlet />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          >
+            <Route index element={<AdminHome />} />
+            <Route element={<AdminSection />}>
+              <Route
+                path="reminders"
+                element={
+                  articlesError ? (
+                    <EmptyState kind="error" title={articleLoadMessage} />
+                  ) : (
+                    <AdminRemindersPage
+                      memberId={authState.member.id}
+                      articles={articles}
+                      sessionQuestions={sessionQuestions}
+                      defaultSession={bannerSession}
+                      onQuestionApproved={handleQuestionApproved}
+                    />
+                  )
                 }
               />
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
-      </Routes>
+              <Route
+                path="announcements"
+                element={
+                  <AdminAnnouncementsPage
+                    announcement={announcement}
+                    authorName={authState.member.nickname}
+                    onRetry={() => {
+                      setAnnouncement(undefined);
+                      void fetchAnnouncement();
+                    }}
+                    onSave={handleSaveAnnouncement}
+                    onDeactivate={handleDeactivateAnnouncement}
+                  />
+                }
+              />
+            </Route>
+          </Route>
+          <Route path="/updates" element={<UpdatesPage />} />
+          <Route path="/photos" element={<PhotoAlbumPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProfilePage
+                member={authState.member}
+                articles={articles}
+                engagement={engagement}
+                engagementError={engagementError}
+                loading={loading}
+                articlesError={articlesError}
+                onAvatarUpdate={(url) => updateMember({ avatar_url: url })}
+                onNotifyCommentDmChange={(preference, value) =>
+                  updateMember({ [preference]: value })
+                }
+                onLogout={() => void signOut()}
+              />
+            }
+          />
+
+          <Route
+            path="*"
+            element={
+              isRecord ? (
+                <RecordPage
+                  route={recordRoute}
+                  memberId={authState.member.id}
+                  isAdmin={authState.member.is_admin}
+                  articles={articles}
+                  loading={loading}
+                  articlesError={articlesError ? articleLoadMessage : null}
+                  sessionQuestions={sessionQuestions}
+                  engagement={engagement}
+                  onAddClick={() => setShowAddModal(true)}
+                  onEdit={handleEditArticleAction}
+                  onDelete={handleDeleteArticle}
+                  refreshStatus={
+                    recordRoute.id ? articleRefresh[recordRoute.id] : undefined
+                  }
+                  onRefresh={handleRefreshArticle}
+                  body={readingId ? bodies[readingId] : undefined}
+                  onRetryBody={() => readingId && void loadBody(readingId)}
+                  addModalOpen={showAddModal || editingArticle !== null}
+                  announcement={
+                    typeof announcement === "object" ? announcement : null
+                  }
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+        </Routes>
+      </Suspense>
 
       <AddArticleModal
         isOpen={showAddModal}
