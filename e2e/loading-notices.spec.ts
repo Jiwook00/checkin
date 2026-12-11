@@ -169,7 +169,7 @@ test("F34 로그인 확인 중 화면이 EmptyState로 보인다", async ({
   await login(page, "/");
   await expect(page.getByRole("button", { name: "다음 달" })).toBeVisible();
   // 저장된 세션을 되살리며 화이트리스트를 확인하는 동안 보인다
-  await holdRequests(page, rest("allowed_members"));
+  await holdRequests(page, "**/rest/v1/rpc/checkin_me");
   await page.reload();
   const status = page.getByRole("status").filter({ hasText: "불러오는 중" });
   await expect(status).toBeVisible();
