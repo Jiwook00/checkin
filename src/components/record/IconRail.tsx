@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { preloadOn } from "../../lib/screens";
 import type { Member } from "../../hooks/useAuth";
 import MemberAvatar from "../MemberAvatar";
 import type { NavigationProps } from "./navItems";
@@ -27,6 +28,7 @@ export default function IconRail({
           <li key={to}>
             <Link
               to={to}
+              {...preloadOn(to)}
               aria-current={activePath === to ? "page" : undefined}
               className="grid w-[58px] justify-items-center gap-[3px] rounded-paper-menu pt-2 pb-1.5 text-paper-soft hover:bg-paper-ink/5 hover:text-paper-ink aria-[current=page]:bg-paper-ink aria-[current=page]:text-paper-white"
             >
@@ -46,6 +48,7 @@ export default function IconRail({
       </ul>
       <Link
         to="/profile"
+        {...preloadOn("/profile")}
         aria-label="프로필"
         aria-current={profileActive ? "page" : undefined}
         className={`mt-auto rounded-full p-[3px] ${profileActive ? "ring-2 ring-paper-ink" : "hover:bg-paper-ink/5"}`}
