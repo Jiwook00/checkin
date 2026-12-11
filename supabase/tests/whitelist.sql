@@ -37,9 +37,11 @@ insert into checkin_vote_responses (poll_id, member_id) values (:'poll', :'membe
 insert into checkin_announcements (content, created_by) values ('공지', :'member');
 insert into checkin_session_questions (session, question, status, approved_at) values ('pgTAP', '질문', 'approved', now());
 
-select plan(13);
+select plan(17);
 
 select pg_temp.login(:'outsider');
+select is((select count(*) from checkin_retrospectives), 0::bigint, 'R2 첫 화면 회고 목록 조회 차단');
+select is((select count(*) from checkin_retrospective_engagement), 0::bigint, 'R2 첫 화면 참여 신호 조회 차단');
 select is((select count(*) from checkin_members), 0::bigint, 'R2 멤버 목록 조회 차단');
 select is((select count(*) from checkin_reactions), 0::bigint, 'R2 반응 조회 차단');
 select is((select count(*) from checkin_vote_polls), 0::bigint, 'R2 일정 투표 조회 차단');
@@ -56,6 +58,8 @@ $q$, :'poll', :'outsider'), '42501', null, 'R2 투표 응답 등록 차단');
 
 -- 화이트리스트 안 멤버는 그대로 읽는다.
 select pg_temp.login(:'member');
+select is((select count(*) from checkin_retrospectives where id = :'post'), 1::bigint, 'R3 첫 화면 회고 목록 조회');
+select is((select count(*) from checkin_retrospective_engagement where retrospective_id = :'post'), 1::bigint, 'R3 첫 화면 참여 신호 조회');
 select is((select count(*) from checkin_reactions where member_id = :'member'), 1::bigint, 'R3 멤버 반응 조회');
 select is((select count(*) from checkin_vote_responses where member_id = :'member'), 1::bigint, 'R3 멤버 투표 응답 조회');
 select is((select count(*) from checkin_announcements where content = '공지'), 1::bigint, 'R3 멤버 공지 조회');

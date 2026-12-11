@@ -17,17 +17,14 @@ test.beforeEach(async ({ page }) => {
 // 시드에는 디스코드를 연결한 멤버가 없어서, 멤버 조회 응답에만 연결된 것으로 덧씌운다.
 // 스위치를 누르는 저장은 진짜 DB로 간다.
 async function linkDiscord(page: Page) {
-  await page.route(
-    "**/rest/v1/checkin_members?*select=avatar_url*",
-    async (route) => {
-      const response = await route.fetch();
-      const body = (await response.json()) as Record<string, unknown>;
-      await route.fulfill({
-        response,
-        json: { ...body, discord_user_id: "1" },
-      });
-    },
-  );
+  await page.route("**/rest/v1/rpc/checkin_me", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>[];
+    await route.fulfill({
+      response,
+      json: body.map((member) => ({ ...member, discord_linked: true })),
+    });
+  });
   await page.reload();
 }
 

@@ -99,13 +99,19 @@ function extractStorageImagePaths(
 }
 
 export default function App() {
-  const {
-    authState,
-    signInWithGoogle,
-    signInAsLocalSeed,
-    signOut,
-    updateMember,
-  } = useAuth();
+  const auth = useAuth();
+  // 계정이 바뀌면 이전 계정에서 가져온 데이터도 함께 버린다.
+  return <AppSession key={auth.sessionUserId} {...auth} />;
+}
+
+function AppSession({
+  sessionUserId,
+  authState,
+  signInWithGoogle,
+  signInAsLocalSeed,
+  signOut,
+  updateMember,
+}: ReturnType<typeof useAuth>) {
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname, search, hash } = location;
@@ -192,7 +198,7 @@ export default function App() {
   }, [memberId, navigate, pathname]);
 
   useEffect(() => {
-    if (!memberId) return;
+    if (!sessionUserId) return;
     void fetchArticles();
     void getActivePoll().then(
       (poll) => {
@@ -209,12 +215,12 @@ export default function App() {
       },
       () => setQuestionsError(true),
     );
-  }, [memberId]);
+  }, [sessionUserId]);
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
-    if (memberId && (isRecordList || isProfile)) void fetchEngagement();
-  }, [pathname, isRecordList, isProfile, memberId]);
+    if (sessionUserId && (isRecordList || isProfile)) void fetchEngagement();
+  }, [pathname, isRecordList, isProfile, sessionUserId]);
 
   const handleSaveAnnouncement = async (content: string, id?: string) => {
     if (!memberId) throw new Error("로그인이 필요해요.");
