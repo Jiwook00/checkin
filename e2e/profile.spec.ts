@@ -47,10 +47,19 @@ test("F24 프로필에 내 기록이 보이고, 감정 줄·알림·로그아웃
   await expect(stat(page, "받은 반응·댓글")).toContainText("1");
   await checkScreen("프로필");
 
-  // 감정 줄: 글이 있는 칸만 그 글로 이어진다
+  // 감정 줄: 글이 있는 칸만 그 글의 얼굴을 보여 주고 글로 이어진다
   const mood = page.getByRole("region", { name: "감정 줄" });
   await expect(mood.getByRole("link")).toHaveCount(1);
-  await mood.getByRole("link", { name: "2026년 12월 회고 열기" }).click();
+  const december = mood.getByRole("link", { name: "2026년 12월 회고 열기" });
+  const moodFace = december.locator("svg");
+  await expect(moodFace).toBeVisible();
+  const recentFace = page
+    .getByRole("region", { name: "최근 글" })
+    .getByRole("link", { name: /읽은 책 정리/ })
+    .locator("svg");
+  expect(await moodFace.innerHTML()).toBe(await recentFace.innerHTML());
+  await expect(mood.locator("svg")).toHaveCount(1);
+  await december.click();
   await expect(page).toHaveURL(`/2026/12/${ARTICLE}`);
   await page.goto("/profile");
 
@@ -116,15 +125,18 @@ test("G16 1280px에서는 설정이 오른쪽, 390px에서는 아래에 있고 �
     expect(settings.x).toBeGreaterThanOrEqual(mood.x + mood.width);
   } else {
     expect(settings.y).toBeGreaterThanOrEqual(mood.y + mood.height);
-    const width = page.viewportSize()!.width;
-    const cells = page.getByTestId("mood-cell");
-    await expect(cells).toHaveCount(12);
-    for (const cell of await cells.all()) {
-      const box = (await cell.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-    }
   }
+  const cells = page.getByTestId("mood-cell");
+  await expect(cells).toHaveCount(12);
+  const first = (await cells.first().boundingBox())!;
+  let right = first.x;
+  for (const cell of await cells.all()) {
+    const box = (await cell.boundingBox())!;
+    expect(box.y).toBeCloseTo(first.y);
+    expect(box.x).toBeGreaterThanOrEqual(right);
+    right = box.x + box.width;
+  }
+  expect(right).toBeLessThanOrEqual(mood.x + mood.width);
   await checkScreen("프로필 배치");
 });
 

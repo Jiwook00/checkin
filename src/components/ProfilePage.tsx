@@ -301,11 +301,11 @@ export default function ProfilePage({
 
         <Card
           title="감정 줄"
-          hint="그달 글에 고른 얼굴 색이에요 · 누르면 그 글로 가요"
+          hint="그달 글에 고른 감정 얼굴이에요 · 누르면 그 글로 가요"
         >
           {moodRows.length === 0 ? (
             <p className="text-sm text-paper-soft">
-              첫 회고를 쓰면 이곳에 그달의 얼굴 색이 찍혀요.
+              첫 회고를 쓰면 이곳에 그달의 감정 얼굴이 보여요.
             </p>
           ) : (
             <div className="grid gap-1.5">
@@ -337,18 +337,19 @@ export default function ProfilePage({
                         />
                       );
                     }
-                    const color = cell.color ?? getArticleAvatar(null).color;
                     return (
                       <Link
                         key={month}
                         data-testid="mood-cell"
                         to={recordPath(month, cell.articleId)}
                         aria-label={`${year}년 ${index + 1}월 회고 열기`}
-                        style={
-                          { "--fc": `var(--color-emo-${color})` } as CssVars
-                        }
-                        className="aspect-square rounded-full bg-(--fc) transition-shadow hover:ring-2 hover:ring-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink motion-reduce:transition-none"
-                      />
+                        className="aspect-square rounded-full transition-shadow hover:ring-2 hover:ring-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink motion-reduce:transition-none"
+                      >
+                        <EmotionBlob
+                          avatar={getArticleAvatar(cell.avatar)}
+                          className="block size-full"
+                        />
+                      </Link>
                     );
                   })}
                 </div>
