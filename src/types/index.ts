@@ -104,6 +104,7 @@ export interface AvatarConfig {
 
 export type ParseStatus = "ok" | "degraded" | "failed";
 
+// 글 목록 한 줄. 본문은 빼고 카드 미리보기(preview)만 받는다 (#278)
 export interface Retrospective {
   id: string;
   member_id: string;
@@ -113,14 +114,21 @@ export interface Retrospective {
   content_type: "url" | "written";
   // URL 글의 파싱 결과. 직접 쓴 글은 null
   parse_status: ParseStatus | null;
-  content_html: string | null;
-  content_markdown: string;
+  // 본문 앞부분 글자(300자). DB가 content_markdown에서 만든다 (#277)
+  preview: string | null;
   session: string;
   presentation_order: number | null;
   avatar: AvatarConfig | null;
   created_at: string;
   updated_at: string;
   checkin_members: { nickname: string; avatar_url: string | null } | null;
+}
+
+// 글 본문. 읽기 화면을 열 때 id로 따로 받는다 (#278)
+export interface RetrospectiveBody {
+  id: string;
+  content_html: string | null;
+  content_markdown: string;
 }
 
 export interface Comment {

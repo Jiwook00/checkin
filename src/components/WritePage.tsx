@@ -9,7 +9,12 @@ import TaskItem from "@tiptap/extension-task-item";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import type { AvatarConfig, Retrospective, SessionQuestions } from "../types";
+import type {
+  AvatarConfig,
+  Retrospective,
+  RetrospectiveBody,
+  SessionQuestions,
+} from "../types";
 import { DEFAULT_AVATAR } from "../lib/avatar";
 import {
   getCurrentSession,
@@ -139,10 +144,8 @@ export default function WritePage({
       .eq("id", editId)
       .single()
       .overrideTypes<
-        Pick<
-          Retrospective,
-          "title" | "session" | "content_markdown" | "avatar"
-        >,
+        Pick<Retrospective, "title" | "session" | "avatar"> &
+          Pick<RetrospectiveBody, "content_markdown">,
         { merge: false }
       >()
       .then(({ data, error }) => {

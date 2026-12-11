@@ -1,11 +1,9 @@
-import type { Retrospective } from "../types";
+import type { Retrospective, RetrospectiveBody } from "../types";
 import { parseErrorMessage } from "./parse-errors";
 import { supabase } from "./supabase";
 
-type RefreshedArticle = Pick<
-  Retrospective,
-  "id" | "content_html" | "content_markdown" | "parse_status" | "updated_at"
->;
+type RefreshedArticle = RetrospectiveBody &
+  Pick<Retrospective, "parse_status" | "updated_at">;
 
 type RefreshResponse =
   | { success: true; data: RefreshedArticle }

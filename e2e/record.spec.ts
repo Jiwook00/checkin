@@ -65,6 +65,40 @@ test("F4 카드·이전·다음·닫기와 직접 방문은 글 주소를 따른
   await expect(cards.first()).toContainText("10월 회고: 이직 준비 한 달");
 });
 
+test("P8 P9 첫 화면 글 목록에는 본문이 없고 글을 열 때 본문을 받는다", async ({
+  page,
+}) => {
+  const listResponse = page.waitForResponse((response) =>
+    /\/rest\/v1\/checkin_retrospectives\?.*select=[^&]*preview/.test(
+      response.url(),
+    ),
+  );
+  await page.reload();
+  const rows = (await (await listResponse).json()) as Record<string, unknown>[];
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) {
+    expect(row).not.toHaveProperty("content_html");
+    expect(row).not.toHaveProperty("content_markdown");
+    expect(row).toHaveProperty("preview");
+  }
+
+  const card = page
+    .getByTestId("record-card")
+    .filter({ hasText: "11월 회고: 읽은 책 정리" });
+  await expect(card).toContainText("복제 지연 챕터가 제일 재밌었다.");
+  const bodyRequest = page.waitForRequest((request) =>
+    /checkin_retrospectives\?.*select=id(%2C|,)content_html/.test(
+      request.url(),
+    ),
+  );
+  await card.getByText("11월 회고: 읽은 책 정리").click();
+  expect((await bodyRequest).url()).toContain(`id=eq.${articleId(4)}`);
+  const reader = page.getByRole("article", { name: "회고 읽기" });
+  await expect(
+    reader.getByRole("heading", { name: "읽은 책", level: 2 }),
+  ).toBeVisible();
+});
+
 test("F4 읽기 화면에 포커스가 오면 즉시 Esc로 목록에 돌아간다", async ({
   page,
 }) => {

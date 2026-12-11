@@ -6,14 +6,18 @@ import type { ArticleRefreshStatus } from "../../lib/article-refresh";
 import { getArticleAvatar } from "../../lib/avatar";
 import { getRecordNeighbors, type RecordMeeting } from "../../lib/record";
 import { recordPath } from "../../lib/record-route";
-import type { Retrospective } from "../../types";
+import type { Retrospective, RetrospectiveBody } from "../../types";
 import { paperReadingClass } from "../paper/reading";
 import CommentSection from "../CommentSection";
+import EmptyState from "../paper/EmptyState";
 import EmotionBlob from "../EmotionBlob";
 import type { CssVars } from "./cssVars";
 
 interface RecordReaderProps {
   article: Retrospective;
+  // 글을 열 때 따로 받는 본문 (#278). undefined는 받는 중
+  body: RetrospectiveBody | "error" | undefined;
+  onRetryBody: () => void;
   articles: Retrospective[];
   meeting: RecordMeeting;
   memberId: string;
@@ -64,7 +68,11 @@ function OriginalLink({
   );
 }
 
-function ReaderContent({ article }: { article: Retrospective }) {
+function ReaderContent({
+  article,
+  body,
+  onRetryBody,
+}: Pick<RecordReaderProps, "article" | "body" | "onRetryBody">) {
   const url = article.source_url;
   if (article.parse_status === "failed") {
     return (
@@ -82,6 +90,23 @@ function ReaderContent({ article }: { article: Retrospective }) {
     );
   }
 
+  if (body === "error") {
+    return (
+      <EmptyState
+        kind="error"
+        title="본문을 불러오지 못했어요."
+        action={
+          <button type="button" className={readerButton} onClick={onRetryBody}>
+            다시 시도
+          </button>
+        }
+      />
+    );
+  }
+  if (body?.id !== article.id) {
+    return <EmptyState kind="loading" title="본문을 불러오는 중이에요" />;
+  }
+
   return (
     <>
       {article.parse_status === "degraded" && (
@@ -91,11 +116,11 @@ function ReaderContent({ article }: { article: Retrospective }) {
         </div>
       )}
       <div className={paperReadingClass}>
-        {article.content_type === "written" && article.content_html ? (
-          <div dangerouslySetInnerHTML={{ __html: article.content_html }} />
-        ) : article.content_markdown ? (
+        {article.content_type === "written" && body.content_html ? (
+          <div dangerouslySetInnerHTML={{ __html: body.content_html }} />
+        ) : body.content_markdown ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {article.content_markdown}
+            {body.content_markdown}
           </ReactMarkdown>
         ) : (
           <p>아직 내용이 없는 글이에요.</p>
@@ -107,6 +132,8 @@ function ReaderContent({ article }: { article: Retrospective }) {
 
 export default function RecordReader({
   article,
+  body,
+  onRetryBody,
   articles,
   meeting,
   memberId,
@@ -321,7 +348,11 @@ export default function RecordReader({
               )}
             </div>
           )}
-          <ReaderContent article={article} />
+          <ReaderContent
+            article={article}
+            body={body}
+            onRetryBody={onRetryBody}
+          />
         </div>
         <CommentSection
           key={article.id}

@@ -15,6 +15,7 @@ import type {
   Announcement,
   AvatarConfig,
   Retrospective,
+  RetrospectiveBody,
   RetrospectiveEngagement,
   SessionQuestions,
   VotePoll,
@@ -44,7 +45,12 @@ import AdminRemindersPage from "./components/admin/AdminRemindersPage";
 import AdminAnnouncementsPage from "./components/admin/AdminAnnouncementsPage";
 import { AdminHome, AdminSection } from "./components/admin/AdminNavigation";
 import RecordPage from "./components/record/RecordPage";
-import { getMeetingMonth } from "./lib/record";
+import { getMeetingMonth, makeRecordPreview } from "./lib/record";
+import {
+  deleteRetrospective,
+  fetchRetrospectiveBody,
+  fetchRetrospectiveList,
+} from "./lib/retrospectives";
 import {
   LEGACY_RECORD_ROUTE,
   parseRecordPath,
@@ -55,7 +61,7 @@ import {
 type ParseContentResponse =
   | {
       success: true;
-      data: Pick<Retrospective, "id" | "content_html" | "content_markdown"> & {
+      data: RetrospectiveBody & {
         updated_at: string | null;
       };
       image_urls: string[];
@@ -68,6 +74,7 @@ type UploadImageResponse =
   | { success: false; storage_url?: never };
 
 const BUCKET_PREFIX = "/checkin-images/";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ANNOUNCEMENT_COLUMNS = "*, checkin_members!created_by(nickname)";
 
 function extractStorageImagePaths(
@@ -140,18 +147,27 @@ export default function App() {
   const [editingArticle, setEditingArticle] = useState<Retrospective | null>(
     null,
   );
+  // 글 본문은 목록에 없다. 읽기 화면을 열 때 id로 받아 둔다 (#278)
+  const [bodies, setBodies] = useState<
+    Record<string, RetrospectiveBody | "error" | undefined>
+  >({});
 
   // 글 목록 가져오기
   const fetchArticles = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("checkin_retrospectives")
-      .select("*, checkin_members!member_id(nickname, avatar_url)")
-      .order("created_at", { ascending: false });
-
-    setArticlesError(Boolean(error));
-    if (data) setArticles(data);
+    try {
+      setArticles(await fetchRetrospectiveList());
+      setArticlesError(false);
+    } catch {
+      setArticlesError(true);
+    }
     setLoading(false);
+  };
+
+  const loadBody = async (id: string) => {
+    setBodies((prev) => ({ ...prev, [id]: undefined }));
+    const body = await fetchRetrospectiveBody(id).catch(() => "error" as const);
+    setBodies((prev) => ({ ...prev, [id]: body }));
   };
 
   // 글별 참여 신호(반응·댓글 수) 집계 — 목록 카드/상세 상단용
@@ -210,6 +226,17 @@ export default function App() {
       () => setQuestionsError(true),
     );
   }, [memberId]);
+
+  // 주소의 글 id로 본문을 바로 받는다. 목록을 기다리지 않아 직접 링크도 목록과 함께 받는다.
+  // id 모양이 아니면 없는 글이라 받지 않는다(RecordPage가 달 목록으로 돌려보낸다)
+  const readingId =
+    isRecord && recordRoute.id && UUID.test(recordRoute.id)
+      ? recordRoute.id
+      : null;
+  const readingBodyMissing = !!readingId && !(readingId in bodies);
+  useEffect(() => {
+    if (memberId && readingId && readingBodyMissing) void loadBody(readingId);
+  }, [memberId, readingId, readingBodyMissing]);
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
@@ -378,13 +405,16 @@ export default function App() {
     if ("article" in result) {
       const { content_html, content_markdown, parse_status, updated_at } =
         result.article;
+      setBodies((prev) => ({
+        ...prev,
+        [id]: { id, content_html, content_markdown },
+      }));
       setArticles((prev) =>
         prev.map((article) =>
           article.id === id
             ? {
                 ...article,
-                content_html,
-                content_markdown,
+                preview: makeRecordPreview(content_markdown),
                 parse_status,
                 updated_at,
               }
@@ -425,23 +455,14 @@ export default function App() {
 
   // 글 삭제
   const handleDeleteArticle = async (id: string) => {
-    const { data, error } = await supabase
-      .from("checkin_retrospectives")
-      .delete()
-      .eq("id", id)
-      .select("id");
-    if (error) throw new Error(error.message);
-    if (data.length === 0) throw new Error("삭제한 글이 없어요.");
-
-    const article = articles.find((a) => a.id === id);
-    if (article) {
-      const storagePaths = extractStorageImagePaths(
-        article.content_html,
-        article.content_markdown,
-      );
-      if (storagePaths.length > 0) {
-        await supabase.storage.from("checkin-images").remove(storagePaths);
-      }
+    // 목록에는 본문이 없다. 지운 글의 본문을 돌려받아 저장소 이미지 경로를 찾는다
+    const deleted = await deleteRetrospective(id);
+    const storagePaths = extractStorageImagePaths(
+      deleted.content_html,
+      deleted.content_markdown,
+    );
+    if (storagePaths.length > 0) {
+      await supabase.storage.from("checkin-images").remove(storagePaths);
     }
 
     setArticles((prev) => prev.filter((a) => a.id !== id));
@@ -565,7 +586,11 @@ export default function App() {
               memberId={authState.member.id}
               defaultSession={defaultSession}
               sessionQuestions={sessionQuestions}
-              onSave={() => void fetchArticles()}
+              onSave={() => {
+                // 본문을 고쳤으니 받아 둔 본문을 버린다
+                setBodies({});
+                void fetchArticles();
+              }}
             />
           }
         />
@@ -652,6 +677,8 @@ export default function App() {
                   recordRoute.id ? articleRefresh[recordRoute.id] : undefined
                 }
                 onRefresh={handleRefreshArticle}
+                body={readingId ? bodies[readingId] : undefined}
+                onRetryBody={() => readingId && void loadBody(readingId)}
                 addModalOpen={showAddModal || editingArticle !== null}
                 announcement={
                   typeof announcement === "object" ? announcement : null

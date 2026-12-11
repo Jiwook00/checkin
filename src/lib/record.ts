@@ -204,6 +204,7 @@ export function getRecordNeighbors<T extends Pick<Retrospective, "id">>(
 }
 
 const PREVIEW_LENGTH = 140;
+const DB_PREVIEW_LENGTH = 300;
 const INLINE_NODES = new Set(["text", "hardBreak"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -244,12 +245,25 @@ function plainText(content: string): string {
     .replace(/[*_`~]/g, "");
 }
 
-// 카드 미리보기: 서식과 JSON을 걷어낸 글자만 남기고, 두 줄에 들어갈 만큼 자른다.
-export function getRecordPreview(content: string): string {
+// 목록 미리보기 칸(checkin_retrospectives.preview, #277)과 같은 글자: 서식과 JSON을 걷어내고
+// 공백을 모은 뒤 300자(이모지도 한 글자)까지 둔다. DB가 만드는 값과 같다.
+// 원문 다시 가져오기처럼 목록을 다시 받지 않고 본문만 바뀐 글의 칸을 앱에서 맞출 때 쓴다.
+export function makeRecordPreview(content: string): string {
   const text = plainText(content).replace(/\s+/g, " ").trim();
-  return text.length > PREVIEW_LENGTH
-    ? text.slice(0, PREVIEW_LENGTH) + "…"
-    : text;
+  return Array.from(text).slice(0, DB_PREVIEW_LENGTH).join("");
+}
+
+// 카드 미리보기: 미리보기 칸을 두 줄에 들어갈 만큼 자른다.
+export function cutRecordPreview(preview: string | null): string {
+  if (!preview) return "";
+  return preview.length > PREVIEW_LENGTH
+    ? preview.slice(0, PREVIEW_LENGTH) + "…"
+    : preview;
+}
+
+// 본문에서 바로 만든 카드 미리보기
+export function getRecordPreview(content: string): string {
+  return cutRecordPreview(makeRecordPreview(content));
 }
 
 export function getRecordToday(now: Date): string {

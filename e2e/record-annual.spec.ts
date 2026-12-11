@@ -45,7 +45,7 @@ test("F14 1년 회고 표시는 모임 달에 있고 그 달에서 기존 글을
       created_at: "2024-01-03T12:00:00Z",
       content_type: "written",
       source_url: null,
-      content_markdown: "한 해 동안 기록하고 함께 읽었던 글들을 돌아봤어요.",
+      preview: "한 해 동안 기록하고 함께 읽었던 글들을 돌아봤어요.",
     };
     await route.fulfill({ response, json: [...articles, article] });
   });

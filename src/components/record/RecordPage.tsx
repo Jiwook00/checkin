@@ -28,6 +28,7 @@ import {
 import type {
   Announcement,
   Retrospective,
+  RetrospectiveBody,
   RetrospectiveEngagement,
   SessionQuestions,
 } from "../../types";
@@ -54,6 +55,9 @@ interface RecordPageProps {
   onDelete: (id: string) => Promise<void>;
   refreshStatus: ArticleRefreshStatus | undefined;
   onRefresh: (id: string) => Promise<void>;
+  // 지금 연 글의 본문 (#278)
+  body: RetrospectiveBody | "error" | undefined;
+  onRetryBody: () => void;
 }
 
 // 연도 보기로 올 때 달력이 실어 보낸 "보던 모임 달"
@@ -87,6 +91,8 @@ export default function RecordPage({
   onDelete,
   refreshStatus,
   onRefresh,
+  body,
+  onRetryBody,
 }: RecordPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -247,6 +253,8 @@ export default function RecordPage({
           <RecordReader
             key={selected.id}
             article={selected}
+            body={body}
+            onRetryBody={onRetryBody}
             articles={cards}
             meeting={meeting}
             memberId={memberId}
