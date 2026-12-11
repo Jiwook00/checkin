@@ -53,7 +53,7 @@ test("#169 로그아웃 오류가 보이고 현재 화면에 남는다", async (
   await expect(page.getByRole("alert")).toHaveText(
     "로그아웃하지 못했어요. 다시 시도해 주세요.",
   );
-  await expect(page).toHaveURL("/updates");
+  await expect(page).toHaveURL("/profile");
 });
 
 for (const { response, message } of [

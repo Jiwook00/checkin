@@ -11,6 +11,10 @@ export async function goToDecember(page: Page) {
 // 메뉴에는 로그아웃이 없고(#271), 프로필 화면의 설정 카드에서 로그아웃한다.
 export async function openProfileFromMenu(page: Page) {
   const mobileMenu = page.getByRole("button", { name: "메뉴 열기" });
+  const railProfile = page.getByRole("link", { name: "프로필", exact: true });
+  await expect(
+    mobileMenu.or(railProfile).filter({ visible: true }),
+  ).toBeVisible();
   if (await mobileMenu.isVisible()) {
     await mobileMenu.click();
     await page
@@ -18,7 +22,7 @@ export async function openProfileFromMenu(page: Page) {
       .getByRole("link", { name: "프로필", exact: true })
       .click();
   } else {
-    await page.getByRole("link", { name: "프로필", exact: true }).click();
+    await railProfile.click();
   }
   await expect(page).toHaveURL("/profile");
 }
