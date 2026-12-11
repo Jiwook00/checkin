@@ -1,4 +1,3 @@
-import { useId, useRef } from "react";
 import { Link } from "react-router-dom";
 import type { Member } from "../../hooks/useAuth";
 import MemberAvatar from "../MemberAvatar";
@@ -8,19 +7,12 @@ export default function IconRail({
   member,
   items,
   activePath,
-  onLogout,
 }: NavigationProps & { member: Member }) {
-  const accountMenu = useRef<HTMLDivElement>(null);
-  const accountMenuId = useId();
   const profileActive = activePath === "/profile";
 
   return (
     <nav
       aria-label="메뉴"
-      onKeyDown={(event) => {
-        if (accountMenu.current?.matches(":popover-open"))
-          event.stopPropagation();
-      }}
       className="hidden w-[76px] shrink-0 flex-col items-center gap-5 border-r border-paper-line bg-paper-menu py-4 md:sticky md:top-0 md:flex md:h-dvh"
     >
       <Link
@@ -52,10 +44,10 @@ export default function IconRail({
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        aria-label="계정 메뉴"
-        popoverTarget={accountMenuId}
+      <Link
+        to="/profile"
+        aria-label="프로필"
+        aria-current={profileActive ? "page" : undefined}
         className={`mt-auto rounded-full p-[3px] ${profileActive ? "ring-2 ring-paper-ink" : "hover:bg-paper-ink/5"}`}
       >
         <MemberAvatar
@@ -65,30 +57,7 @@ export default function IconRail({
           avatarUrl={member.avatar_url}
           size={34}
         />
-      </button>
-      <div
-        ref={accountMenu}
-        id={accountMenuId}
-        popover="auto"
-        aria-label="계정"
-        className="fixed inset-auto bottom-4 left-[68px] m-0 min-w-32 rounded-paper-card border border-paper-line bg-paper-card p-2 font-paper-title text-paper-ink shadow-lg"
-      >
-        <Link
-          to="/profile"
-          aria-current={profileActive ? "page" : undefined}
-          onClick={() => accountMenu.current?.hidePopover()}
-          className="block rounded-paper-day px-3 py-2 hover:bg-paper-menu"
-        >
-          프로필
-        </Link>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="w-full rounded-paper-day px-3 py-2 text-left hover:bg-paper-menu"
-        >
-          로그아웃
-        </button>
-      </div>
+      </Link>
     </nav>
   );
 }

@@ -66,5 +66,4 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
 export interface NavigationProps {
   activePath: string;
   items: RecordNavItem[];
-  onLogout: () => void;
 }
