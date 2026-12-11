@@ -127,3 +127,27 @@ test("G16 1280px에서는 설정이 오른쪽, 390px에서는 아래에 있고 �
   }
   await checkScreen("프로필 배치");
 });
+
+test("F35 프로필 받은 댓글에 내 글에 달린 다른 사람의 댓글이 보이고, 누르면 그 댓글 자리로 간다", async ({
+  page,
+  checkScreen,
+}) => {
+  // 시드: 서연의 글에 관리자가 단 댓글 1개
+  const received = page.getByRole("region", { name: "받은 댓글" });
+  const rows = received.getByRole("link");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("관리자");
+  await expect(rows.first()).toContainText("11월 회고: 읽은 책 정리");
+  await expect(rows.first()).toContainText("저도 그 책 읽다 멈췄는데");
+  await checkScreen("프로필 받은 댓글");
+
+  await rows.first().click();
+  await expect(page).toHaveURL(
+    new RegExp(
+      `/2026/12/${ARTICLE}#comment-00000000-0000-4000-c000-000000000003$`,
+    ),
+  );
+  await expect(
+    page.locator("#comment-00000000-0000-4000-c000-000000000003"),
+  ).toBeVisible();
+});
