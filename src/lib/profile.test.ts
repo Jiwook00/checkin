@@ -124,8 +124,8 @@ describe("프로필: 감정 줄", () => {
     );
     expect(rows.map((row) => row.year)).toEqual([2026, 2025, 2024]);
     for (const row of rows) expect(row.cells).toHaveLength(12);
-    expect(rows[0]!.cells[10]).toEqual({ articleId: "b", color: "blue" });
-    expect(rows[2]!.cells[5]).toEqual({ articleId: "a", color: "blue" });
+    expect(rows[0]!.cells[10]?.articleId).toBe("b");
+    expect(rows[2]!.cells[5]?.articleId).toBe("a");
   });
 
   it("V31 글이 없는 달은 빈 칸이다", () => {
@@ -142,10 +142,20 @@ describe("프로필: 감정 줄", () => {
       NOW,
     );
     expect(rows.map((row) => row.year)).toEqual([2026, 2025, 2024]);
-    expect(rows[2]!.cells[0]).toEqual({ articleId: "annual", color: "pink" });
+    expect(rows[2]!.cells[0]?.articleId).toBe("annual");
   });
 
-  it("V31 한 달에 글이 여럿이면 카드 순서의 앞 글을 쓴다", () => {
+  it("V31 한 달에 글이 여럿이면 카드 순서의 앞 글과 그 글의 감정 얼굴을 쓴다", () => {
+    const avatar = {
+      ...face("green"),
+      shape: "blob3",
+      eyes: "wink",
+      nose: "hook",
+      mouth: "grin",
+      brows: "worried",
+      cheeks: "freckles",
+      extra: "sprout",
+    } satisfies AvatarConfig;
     const rows = getProfileMoodRows(
       KIM,
       [
@@ -155,7 +165,7 @@ describe("프로필: 감정 줄", () => {
         }),
         article("early", KIM, "2026-10", {
           created_at: "2026-11-01T00:00:00Z",
-          avatar: face("green"),
+          avatar,
         }),
         article("high", KIM, "2026-09", {
           presentation_order: 700,
@@ -178,18 +188,18 @@ describe("프로필: 감정 줄", () => {
       NOW,
     );
     const cells = rows[0]!.cells;
-    expect(cells[10]?.articleId).toBe("early");
+    expect(cells[10]).toEqual({ articleId: "early", avatar });
     expect(cells[9]?.articleId).toBe("high");
     expect(cells[8]?.articleId).toBe("ordered");
   });
 
-  it("V31 얼굴을 저장하지 않은 글도 칸을 채우고 색은 없다", () => {
+  it("V31 얼굴을 저장하지 않은 글도 링크할 수 있는 칸으로 남긴다", () => {
     const [row] = getProfileMoodRows(
       KIM,
       [article("a", KIM, "2026-10", { avatar: null })],
       NOW,
     );
-    expect(row!.cells[10]).toEqual({ articleId: "a", color: null });
+    expect(row!.cells[10]).toEqual({ articleId: "a", avatar: null });
   });
 
   it("V31 다른 멤버의 글은 칸에 넣지 않고, 글이 없으면 줄도 없다", () => {
