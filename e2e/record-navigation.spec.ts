@@ -1,4 +1,4 @@
-import { expect, test } from "./screen";
+import { expect, openProfileFromMenu, test } from "./screen";
 
 const id = "00000000-0000-4000-b000-000000000003";
 const title = "11월 회고: 배포까지 갔다";
@@ -86,7 +86,7 @@ test("F8 Google OAuth의 루트 콜백에서 처음 열었던 글로 돌아간�
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
 
-test("F9 같은 메뉴에서 기존 탭과 프로필을 열고 로그아웃한다", async ({
+test("F9 같은 메뉴에서 기존 탭과 프로필을 열고 프로필에서 로그아웃한다", async ({
   page,
   checkScreen,
 }, info) => {
@@ -140,20 +140,10 @@ test("F9 같은 메뉴에서 기존 탭과 프로필을 열고 로그아웃한�
     if (path === "/vote") await checkScreen("일정");
   }
 
-  const account = page.getByRole("button", { name: "계정 메뉴" });
-  await (mobile ? openMenu : account).click();
-  if (!mobile) await checkScreen("얼굴 메뉴");
-  await page.getByRole("link", { name: "프로필", exact: true }).click();
-  await expect(page).toHaveURL("/profile");
+  // 얼굴(데스크톱)·서랍(폰)의 프로필 링크는 바로 /profile로 간다 (#271)
+  await openProfileFromMenu(page);
   await expect(page.getByRole("heading", { name: "관리자" })).toBeVisible();
-  await (mobile ? openMenu : account).click();
-  // 프로필 화면의 설정 카드에도 로그아웃이 있어서 메뉴 안의 것으로 좁힌다 (F24)
-  const logoutMenu = mobile
-    ? page.getByRole("dialog", { name: "탭 메뉴" })
-    : menu;
-  await logoutMenu
-    .getByRole("button", { name: "로그아웃", exact: true })
-    .click();
+  await page.getByRole("button", { name: "로그아웃", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Google로 로그인" }),
   ).toBeVisible();

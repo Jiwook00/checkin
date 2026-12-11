@@ -1,5 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, mockReleases, test as base } from "./screen";
+import {
+  expect,
+  mockReleases,
+  openProfileFromMenu,
+  test as base,
+} from "./screen";
 
 const articleId = "00000000-0000-4000-b000-000000000003";
 const rest = (table: string) => `**/rest/v1/checkin_${table}*`;
@@ -179,15 +184,8 @@ test("F34 상단 오류 토스트가 종이 안내(PaperNotice) 모양이다", a
   await mockReleases(page);
   await page.route("**/auth/v1/logout?*", (route) => route.fulfill(failed));
   await login(page, "/updates");
-  const mobileMenu = page.getByRole("button", { name: "메뉴 열기" });
-  await expect(
-    mobileMenu
-      .or(page.getByRole("button", { name: "계정 메뉴" }))
-      .filter({ visible: true }),
-  ).toBeVisible();
-  if (await mobileMenu.isVisible()) await mobileMenu.click();
-  else await page.getByRole("button", { name: "계정 메뉴" }).click();
-  await page.getByRole("button", { name: "로그아웃" }).click();
+  await openProfileFromMenu(page);
+  await page.getByRole("button", { name: "로그아웃", exact: true }).click();
   const toast = page
     .getByRole("alert")
     .filter({ hasText: "로그아웃하지 못했어요. 다시 시도해 주세요." });

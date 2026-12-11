@@ -8,7 +8,6 @@ import { RECORD_NAV_ITEMS } from "./record/navItems";
 interface LayoutProps {
   children: ReactNode;
   member: Member;
-  onLogout: () => void;
   record: boolean;
   reading: boolean;
   fullBleed?: boolean;
@@ -18,7 +17,6 @@ interface LayoutProps {
 export default function Layout({
   children,
   member,
-  onLogout,
   record,
   reading,
   fullBleed,
@@ -31,7 +29,6 @@ export default function Layout({
     items: RECORD_NAV_ITEMS.filter(
       (item) => member.is_admin || !item.adminOnly,
     ),
-    onLogout,
   };
 
   return (
