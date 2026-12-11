@@ -16,6 +16,10 @@ test("F23 열린 투표의 배너는 투표 달의 색이고 달력 칸은 득�
     banner.getByRole("heading", { name: "12월 모임 날을 고르고 있어요" }),
   ).toBeVisible();
   await expect(banner).toContainText("12월 3일(목)까지");
+  // 부제는 마감 날짜뿐이다. 시간 안내 문구는 배너 안에도 아래에도 없다
+  await expect(banner).not.toContainText("평일은");
+  await expect(page.getByText("시간도 골라요")).toHaveCount(0);
+  await expect(page.getByText("가능한 날짜를 눌러요.")).toHaveCount(0);
   await expect(banner).toContainText("2/4명 투표");
   await expect(banner.getByTestId("vote-face")).toHaveCount(2);
 

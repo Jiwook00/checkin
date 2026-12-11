@@ -610,12 +610,6 @@ export default function VotePage({
         ) : (
           /* 투표 중 화면 */
           <div className="max-md:pb-28">
-            <p className="mb-4 text-[13px] text-paper-soft">
-              {poll.type === "offline"
-                ? "가능한 날짜를 눌러 시작 시간을 골라요."
-                : `가능한 날짜를 눌러요. 평일은 ${weekdayTime}, 주말은 시간도 골라요.`}
-            </p>
-
             <div className="md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start md:gap-5">
               <VoteCalendar
                 poll={poll}
