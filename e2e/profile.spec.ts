@@ -110,21 +110,57 @@ test("F24 프로필에 내 기록이 보이고, 감정 줄·알림·로그아웃
   ).toBeVisible();
 });
 
-test("G16 1280px에서는 설정이 오른쪽, 390px에서는 아래에 있고 감정 줄이 폰 폭에 들어간다", async ({
+test("F24 감정 얼굴에 호버하거나 키보드로 이동하면 연결된 글의 제목이 보인다", async ({
   page,
   checkScreen,
 }, info) => {
-  await expect(page.getByTestId("profile-stat").first()).toBeVisible();
+  const face = page.getByRole("link", { name: "2026년 12월 회고 열기" });
+  const title = face.getByText("11월 회고: 읽은 책 정리", { exact: true });
+  await expect(face).toBeVisible();
+  await expect(title).toBeHidden();
+
+  if (info.project.name === "1280px") {
+    await face.hover();
+    await expect(title).toBeVisible();
+    await checkScreen("감정 줄 제목");
+    await page.getByRole("heading", { name: "서연" }).hover();
+    await expect(title).toBeHidden();
+  }
+
+  await page.keyboard.press("Tab");
+  await face.focus();
+  await expect(title).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`/2026/12/${ARTICLE}`);
+});
+
+test("G16 1280px에서는 받은 댓글과 숫자 카드의 윗선이 맞고, 390px에서는 최근 글 다음에 받은 댓글과 설정이 보인다", async ({
+  page,
+  checkScreen,
+}, info) => {
+  const firstStat = page.getByTestId("profile-stat").first();
+  await expect(firstStat).toBeVisible();
+  const statTop = (await firstStat.boundingBox())!.y;
   const mood = (await page
     .getByRole("region", { name: "감정 줄" })
     .boundingBox())!;
   const settings = (await page
     .getByRole("region", { name: "설정" })
     .boundingBox())!;
+  const receivedRegion = page.getByRole("region", { name: "받은 댓글" });
+  await expect(receivedRegion.getByRole("link")).toHaveCount(1);
+  const received = (await receivedRegion.boundingBox())!;
+  const recent = (await page
+    .getByRole("region", { name: "최근 글" })
+    .boundingBox())!;
+  expect(settings.y).toBeGreaterThanOrEqual(received.y + received.height);
   if (info.project.name === "1280px") {
-    expect(settings.x).toBeGreaterThanOrEqual(mood.x + mood.width);
+    expect(received.y).toBeCloseTo(statTop);
+    expect(received.x).toBeGreaterThanOrEqual(mood.x + mood.width);
+    expect(settings.x).toBeCloseTo(received.x);
   } else {
-    expect(settings.y).toBeGreaterThanOrEqual(mood.y + mood.height);
+    expect(recent.y).toBeGreaterThanOrEqual(mood.y + mood.height);
+    expect(received.y).toBeGreaterThanOrEqual(recent.y + recent.height);
   }
   const cells = page.getByTestId("mood-cell");
   await expect(cells).toHaveCount(12);
