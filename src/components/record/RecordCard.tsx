@@ -11,6 +11,7 @@ interface RecordCardProps {
   engagement: RetrospectiveEngagement | undefined;
   highlighted: boolean;
   onHighlight: (author: string | null) => void;
+  onPrefetch?: (id: string) => Promise<void>;
 }
 
 const SOURCE_BADGES = {
@@ -41,6 +42,7 @@ export default function RecordCard({
   engagement,
   highlighted,
   onHighlight,
+  onPrefetch,
 }: RecordCardProps) {
   const nickname = article.checkin_members?.nickname ?? "알 수 없음";
   const avatar = getArticleAvatar(article.avatar);
@@ -53,7 +55,11 @@ export default function RecordCard({
       data-testid="record-card"
       data-highlighted={highlighted}
       style={{ "--fc": `var(--color-emo-${avatar.color})` } as CssVars}
-      onMouseEnter={() => onHighlight(article.member_id)}
+      onMouseEnter={() => {
+        onHighlight(article.member_id);
+        void onPrefetch?.(article.id);
+      }}
+      onTouchStart={() => void onPrefetch?.(article.id)}
       onMouseLeave={() => onHighlight(null)}
       onFocus={() => onHighlight(article.member_id)}
       onBlur={() => onHighlight(null)}

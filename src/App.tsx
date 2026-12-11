@@ -1,4 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   Routes,
   Route,
@@ -50,8 +57,8 @@ import {
   preloadOnIdle,
 } from "./lib/screens";
 import {
+  createRetrospectiveBodyCache,
   deleteRetrospective,
-  fetchRetrospectiveBody,
   fetchRetrospectiveList,
 } from "./lib/retrospectives";
 import {
@@ -171,10 +178,8 @@ function AppSession({
   const [editingArticle, setEditingArticle] = useState<Retrospective | null>(
     null,
   );
-  // 글 본문은 목록에 없다. 읽기 화면을 열 때 id로 받아 둔다 (#278)
-  const [bodies, setBodies] = useState<
-    Record<string, RetrospectiveBody | "error" | undefined>
-  >({});
+  // 본문은 로그인한 계정의 앱 세션에서만 보관한다.
+  const [bodyCache] = useState(createRetrospectiveBodyCache);
 
   // 글 목록 가져오기
   const fetchArticles = async () => {
@@ -186,12 +191,6 @@ function AppSession({
       setArticlesError(true);
     }
     setLoading(false);
-  };
-
-  const loadBody = async (id: string) => {
-    setBodies((prev) => ({ ...prev, [id]: undefined }));
-    const body = await fetchRetrospectiveBody(id).catch(() => "error" as const);
-    setBodies((prev) => ({ ...prev, [id]: body }));
   };
 
   // 글별 참여 신호(반응·댓글 수) 집계 — 목록 카드/상세 상단용
@@ -263,11 +262,13 @@ function AppSession({
     isRecord && recordRoute.id && UUID.test(recordRoute.id)
       ? recordRoute.id
       : null;
-  const readingBodyMissing = !!readingId && !(readingId in bodies);
+  const body = useSyncExternalStore(bodyCache.subscribe, () =>
+    readingId ? bodyCache.get(readingId) : undefined,
+  );
   useEffect(() => {
-    if (sessionUserId && readingId && readingBodyMissing)
-      void loadBody(readingId);
-  }, [sessionUserId, readingId, readingBodyMissing]);
+    bodyCache.watch(sessionUserId ? readingId : null);
+    if (sessionUserId && readingId) void bodyCache.load(readingId);
+  }, [sessionUserId, readingId, bodyCache]);
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
@@ -436,10 +437,7 @@ function AppSession({
     if ("article" in result) {
       const { content_html, content_markdown, parse_status, updated_at } =
         result.article;
-      setBodies((prev) => ({
-        ...prev,
-        [id]: { id, content_html, content_markdown },
-      }));
+      bodyCache.replace({ id, content_html, content_markdown });
       setArticles((prev) =>
         prev.map((article) =>
           article.id === id
@@ -496,6 +494,7 @@ function AppSession({
       await supabase.storage.from("checkin-images").remove(storagePaths);
     }
 
+    bodyCache.remove(id);
     setArticles((prev) => prev.filter((a) => a.id !== id));
   };
 
@@ -622,7 +621,7 @@ function AppSession({
                 sessionQuestions={sessionQuestions}
                 onSave={() => {
                   // 본문을 고쳤으니 받아 둔 본문을 버린다
-                  setBodies({});
+                  bodyCache.clear();
                   void fetchArticles();
                 }}
               />
@@ -715,8 +714,11 @@ function AppSession({
                     recordRoute.id ? articleRefresh[recordRoute.id] : undefined
                   }
                   onRefresh={handleRefreshArticle}
-                  body={readingId ? bodies[readingId] : undefined}
-                  onRetryBody={() => readingId && void loadBody(readingId)}
+                  body={body}
+                  onRetryBody={() =>
+                    readingId && void bodyCache.load(readingId)
+                  }
+                  onPrefetchBody={bodyCache.prefetch}
                   addModalOpen={showAddModal || editingArticle !== null}
                   announcement={
                     typeof announcement === "object" ? announcement : null
