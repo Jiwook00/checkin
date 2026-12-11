@@ -9,6 +9,7 @@ interface RecordCardGridProps {
   meeting: RecordMeeting;
   highlightedAuthor: string | null;
   onHighlight: (author: string | null) => void;
+  onPrefetch?: (id: string) => Promise<void>;
   // 글을 올릴 수 있는 달이면 끝에 초대 카드를 붙인다
   canAdd: boolean;
   onAddClick: () => void;
@@ -20,6 +21,7 @@ export default function RecordCardGrid({
   meeting,
   highlightedAuthor,
   onHighlight,
+  onPrefetch,
   canAdd,
   onAddClick,
 }: RecordCardGridProps) {
@@ -33,6 +35,7 @@ export default function RecordCardGrid({
           engagement={engagement[article.id]}
           highlighted={highlightedAuthor === article.member_id}
           onHighlight={onHighlight}
+          onPrefetch={onPrefetch}
         />
       ))}
       {canAdd && (

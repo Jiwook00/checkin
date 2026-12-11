@@ -20,6 +20,7 @@ import {
   recordYearPath,
   type parseRecordPath,
 } from "../../lib/record-route";
+import { canPrefetchRetrospectiveBody } from "../../lib/retrospectives";
 import {
   getConfirmedPolls,
   getPendingPolls,
@@ -58,6 +59,7 @@ interface RecordPageProps {
   // 지금 연 글의 본문 (#278)
   body: RetrospectiveBody | "error" | undefined;
   onRetryBody: () => void;
+  onPrefetchBody: (id: string) => Promise<void>;
 }
 
 // 연도 보기로 올 때 달력이 실어 보낸 "보던 모임 달"
@@ -93,6 +95,7 @@ export default function RecordPage({
   onRefresh,
   body,
   onRetryBody,
+  onPrefetchBody,
 }: RecordPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -128,6 +131,49 @@ export default function RecordPage({
   }, []);
 
   const groups = useMemo(() => groupRecordArticles(articles), [articles]);
+  const showMonth =
+    !loading &&
+    !articlesError &&
+    !pollsError &&
+    polls !== null &&
+    route.year === null &&
+    !route.id;
+
+  useEffect(() => {
+    if (!showMonth || !canPrefetchRetrospectiveBody()) return;
+
+    const months = [
+      month,
+      shiftRecordMonth(month, -1),
+      shiftRecordMonth(month, 1),
+    ];
+    let cancelled = false;
+    let cancelIdle: (() => void) | undefined;
+    const prefetch = async () => {
+      // 보이는 달을 먼저 받고, 다른 화면으로 가면 남은 요청을 보내지 않는다.
+      for (const session of months) {
+        for (const { id } of groups.get(session) ?? []) {
+          if (cancelled || !canPrefetchRetrospectiveBody()) return;
+          await onPrefetchBody(id);
+        }
+      }
+    };
+
+    const frame = requestAnimationFrame(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        const idle = window.requestIdleCallback(() => void prefetch());
+        cancelIdle = () => window.cancelIdleCallback(idle);
+      } else {
+        const timer = window.setTimeout(() => void prefetch(), 0);
+        cancelIdle = () => window.clearTimeout(timer);
+      }
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      cancelIdle?.();
+    };
+  }, [groups, month, onPrefetchBody, showMonth]);
 
   if (articlesError || pollsError) {
     return (
@@ -277,6 +323,7 @@ export default function RecordPage({
               meeting={meeting}
               highlightedAuthor={highlightedAuthor}
               onHighlight={setHighlightedAuthor}
+              onPrefetch={onPrefetchBody}
               canAdd={schedule.canAdd}
               onAddClick={onAddClick}
             />

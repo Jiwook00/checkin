@@ -13,6 +13,104 @@ const december = "/2026/12";
 const november = "/2026/11";
 const articleId = (number: number) =>
   `00000000-0000-4000-b000-00000000000${number}`;
+const isBodyRequest = (url: string) => {
+  const { pathname, searchParams } = new URL(url);
+  return (
+    pathname === "/rest/v1/checkin_retrospectives" &&
+    searchParams.get("select") === "id,content_html,content_markdown"
+  );
+};
+
+test("#282 열린 달을 먼저 미리 받고 이웃 달로 넘어가며 읽을 때 본문을 재사용한다", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const callbacks = new Map<number, IdleRequestCallback>();
+    let id = 0;
+    window.requestIdleCallback = (callback) => {
+      callbacks.set(++id, callback);
+      return id;
+    };
+    window.cancelIdleCallback = (id) => callbacks.delete(id);
+    window.addEventListener("run-idle", () => {
+      for (const callback of callbacks.values())
+        callback({ didTimeout: false, timeRemaining: () => 50 });
+      callbacks.clear();
+    });
+  });
+  const ids: (string | null)[] = [];
+  page.on("request", (request) => {
+    if (isBodyRequest(request.url()))
+      ids.push(new URL(request.url()).searchParams.get("id"));
+  });
+  await page.reload();
+  const card = page.getByTestId("record-card").first();
+  await expect(card).toContainText("11월 회고: 읽은 책 정리");
+  expect(ids).toEqual([]);
+
+  const responses = [1, 2, 3, 4].map((number) =>
+    page
+      .waitForResponse(
+        (response) =>
+          isBodyRequest(response.url()) &&
+          response.url().includes(`id=eq.${articleId(number)}`),
+        { timeout: 5000 },
+      )
+      .then((response) => response.finished()),
+  );
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
+    window.dispatchEvent(new Event("run-idle"));
+  });
+  await Promise.all(responses);
+  expect(ids).toEqual([4, 3, 2, 1].map((number) => `eq.${articleId(number)}`));
+
+  await card.getByRole("heading").click();
+  await expect(
+    page.getByRole("heading", { name: "읽은 책", level: 2 }),
+  ).toBeVisible();
+  expect(ids).toHaveLength(4);
+});
+
+for (const event of ["hover", "touchstart"] as const) {
+  test(`#282 카드 ${event}로 시작한 본문 요청을 읽기 화면과 공유한다`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.requestIdleCallback = () => 1;
+      window.cancelIdleCallback = () => {};
+    });
+    const release = Promise.withResolvers<void>();
+    let requests = 0;
+    await page.route(
+      (url) =>
+        isBodyRequest(url.href) &&
+        url.searchParams.get("id") === `eq.${articleId(4)}`,
+      async (route) => {
+        requests++;
+        await release.promise;
+        await route.continue();
+      },
+    );
+    await page.reload();
+    const card = page.getByTestId("record-card").first();
+    try {
+      if (event === "hover") await card.hover();
+      else await card.dispatchEvent(event);
+      await expect.poll(() => requests).toBe(1);
+      await card.getByRole("heading").click();
+      await expect(page.getByText("본문을 불러오는 중이에요")).toBeVisible();
+    } finally {
+      release.resolve();
+    }
+    await expect(
+      page.getByRole("heading", { name: "읽은 책", level: 2 }),
+    ).toBeVisible();
+    expect(requests).toBe(1);
+  });
+}
 
 test("F4 카드·이전·다음·닫기와 직접 방문은 글 주소를 따른다", async ({
   page,
@@ -65,9 +163,18 @@ test("F4 카드·이전·다음·닫기와 직접 방문은 글 주소를 따른
   await expect(cards.first()).toContainText("10월 회고: 이직 준비 한 달");
 });
 
-test("P8 P9 첫 화면 글 목록에는 본문이 없고 글을 열 때 본문을 받는다", async ({
+test("P8 P9 #282 데이터 절약 모드에서는 목록과 카드 접근 시 본문을 받지 않고 글을 열 때 받는다", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+    });
+  });
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (isBodyRequest(request.url())) requests.push(request.url());
+  });
   const listResponse = page.waitForResponse((response) =>
     /\/rest\/v1\/checkin_retrospectives\?.*select=[^&]*preview/.test(
       response.url(),
@@ -86,10 +193,11 @@ test("P8 P9 첫 화면 글 목록에는 본문이 없고 글을 열 때 본문�
     .getByTestId("record-card")
     .filter({ hasText: "11월 회고: 읽은 책 정리" });
   await expect(card).toContainText("복제 지연 챕터가 제일 재밌었다.");
+  await card.hover();
+  await card.dispatchEvent("touchstart");
+  expect(requests).toEqual([]);
   const bodyRequest = page.waitForRequest((request) =>
-    /checkin_retrospectives\?.*select=id(%2C|,)content_html/.test(
-      request.url(),
-    ),
+    isBodyRequest(request.url()),
   );
   await card.getByText("11월 회고: 읽은 책 정리").click();
   expect((await bodyRequest).url()).toContain(`id=eq.${articleId(4)}`);
