@@ -1,15 +1,28 @@
 import type { AvatarConfig, Retrospective } from "../types";
 import { getArticleAvatar } from "./avatar";
 
-export interface VoteFace {
-  memberId: string;
+export interface MemberFaceLook {
   avatar: AvatarConfig;
+  // 회원 프로필 사진. 없으면 감정 얼굴을 보여 준다
+  avatarUrl: string | null;
 }
 
-// 일정 배너에 세울 얼굴: 투표한 사람마다 그 사람의 가장 최근 글의 얼굴(없으면 기본 얼굴)
+export interface VoteFace extends MemberFaceLook {
+  memberId: string;
+}
+
+// 사진도 글도 없는 사람의 얼굴
+export const DEFAULT_FACE: MemberFaceLook = {
+  avatar: getArticleAvatar(null),
+  avatarUrl: null,
+};
+
+// 일정 화면에 세울 얼굴: 투표한 사람마다 프로필 사진(avatarUrls).
+// 사진이 없는 사람만 가장 최근 글의 감정 얼굴(없으면 기본 얼굴)을 쓴다
 export function voteFaces(
   memberIds: string[],
   articles: Retrospective[],
+  avatarUrls: Record<string, string | null | undefined> = {},
 ): VoteFace[] {
   const latest = new Map<string, Retrospective>();
   for (const article of articles) {
@@ -21,5 +34,6 @@ export function voteFaces(
   return [...new Set(memberIds)].map((memberId) => ({
     memberId,
     avatar: getArticleAvatar(latest.get(memberId)?.avatar ?? null),
+    avatarUrl: avatarUrls[memberId] || null,
   }));
 }

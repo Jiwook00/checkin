@@ -1,7 +1,7 @@
-import type { AvatarConfig, TallyItem, VotePoll } from "../../types";
+import type { TallyItem, VotePoll } from "../../types";
 import type { MemberInfo } from "../../lib/vote";
-import { getArticleAvatar } from "../../lib/avatar";
-import EmotionBlob from "../EmotionBlob";
+import { DEFAULT_FACE, type MemberFaceLook } from "../../lib/vote-faces";
+import MemberFace from "./MemberFace";
 import PaperButton from "../paper/PaperButton";
 import DiscordEventStatus from "./DiscordEventStatus";
 
@@ -9,8 +9,8 @@ interface VoteResultProps {
   poll: VotePoll;
   confirmedTallyItem: TallyItem | undefined;
   memberNicknames: Record<string, MemberInfo>;
-  // 얼굴이 없는 사람은 기본 얼굴이다
-  faces?: Record<string, AvatarConfig>;
+  // 프로필 사진이 없으면 감정 얼굴, 그것도 없으면 기본 얼굴이다
+  faces?: Record<string, MemberFaceLook>;
   isAdmin: boolean;
   onCreateNext: () => void;
   onEdit: () => void;
@@ -53,10 +53,10 @@ export default function VoteResult({
                         : "text-paper-faint ring-1 ring-paper-line ring-inset"
                     }`}
                   >
-                    <EmotionBlob
-                      avatar={faces[id] ?? getArticleAvatar(null)}
+                    <MemberFace
+                      {...(faces[id] ?? DEFAULT_FACE)}
+                      name={info.nickname}
                       size={28}
-                      outline
                       className={`block size-7 ${attending ? "" : "opacity-40"}`}
                     />
                     {info.nickname}

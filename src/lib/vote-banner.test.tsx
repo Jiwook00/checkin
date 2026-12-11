@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import VoteBanner from "../components/vote/VoteBanner";
 import VoteCalendar from "../components/vote/VoteCalendar";
 import type { DateInfo, Retrospective, VotePoll } from "../types";
+import { Faces } from "../components/vote/TallyPopup";
 import { DEFAULT_AVATAR } from "./avatar";
 import { voteFaces } from "./vote-faces";
 import { voteLevel } from "./vote-tally";
@@ -80,6 +81,70 @@ describe("배너 얼굴", () => {
   it("F23 같은 사람은 한 번만 세운다", () => {
     expect(voteFaces(["minji", "minji"], articles)).toHaveLength(1);
   });
+
+  it("F23 프로필 사진이 있는 사람은 사진 주소를 함께 담고, 없는 사람은 null이다", () => {
+    const faces = voteFaces(["minji", "junho"], articles, {
+      minji: "https://img.test/minji.png",
+    });
+    expect(faces[0]?.avatarUrl).toBe("https://img.test/minji.png");
+    expect(faces[1]?.avatarUrl).toBeNull();
+  });
+});
+
+describe("프로필 사진 얼굴", () => {
+  const PHOTO = "https://img.test/minji.png";
+
+  it("F23 프로필 사진이 있으면 배너에 사진이 서고 감정 얼굴은 없다", () => {
+    const html = renderBanner({
+      faces: [
+        {
+          memberId: "minji",
+          nickname: "민지",
+          avatar: DEFAULT_AVATAR,
+          avatarUrl: PHOTO,
+        },
+      ],
+    });
+    expect(html).toContain(`src="${PHOTO}"`);
+    expect(html).not.toContain("<svg");
+  });
+
+  it("F23 프로필 사진이 없으면 배너에 감정 얼굴이 선다", () => {
+    const html = renderBanner({
+      faces: [
+        {
+          memberId: "junho",
+          nickname: "준호",
+          avatar: DEFAULT_AVATAR,
+          avatarUrl: null,
+        },
+      ],
+    });
+    expect(html).not.toContain("<img");
+    expect(html).toContain("<svg");
+  });
+
+  it("F23 득표 현황 창의 투표자도 사진이 있으면 사진, 없으면 감정 얼굴이다", () => {
+    const html = renderToStaticMarkup(
+      <Faces
+        item={{
+          ...THU,
+          time: "22:00",
+          count: 2,
+          voters: [
+            { memberId: "minji", name: "민지", avatarUrl: PHOTO },
+            { memberId: "junho", name: "준호", avatarUrl: null },
+          ],
+        }}
+        faces={{
+          minji: { avatar: DEFAULT_AVATAR, avatarUrl: PHOTO },
+          junho: { avatar: DEFAULT_AVATAR, avatarUrl: null },
+        }}
+      />,
+    );
+    expect(html.match(/<img/g)).toHaveLength(1);
+    expect(html.match(/<svg/g)).toHaveLength(1);
+  });
 });
 
 const NOOP = () => {};
@@ -96,8 +161,18 @@ function renderBanner(
       responded={2}
       total={4}
       faces={[
-        { memberId: "minji", nickname: "민지", avatar: DEFAULT_AVATAR },
-        { memberId: "junho", nickname: "준호", avatar: DEFAULT_AVATAR },
+        {
+          memberId: "minji",
+          nickname: "민지",
+          avatar: DEFAULT_AVATAR,
+          avatarUrl: null,
+        },
+        {
+          memberId: "junho",
+          nickname: "준호",
+          avatar: DEFAULT_AVATAR,
+          avatarUrl: null,
+        },
       ]}
       onTally={NOOP}
       onEdit={NOOP}

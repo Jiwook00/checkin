@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import EmotionBlob from "../EmotionBlob";
+import MemberFace from "./MemberFace";
 import PaperButton from "../paper/PaperButton";
 import type { CssVars } from "../record/cssVars";
 import type { AvatarConfig, VotePoll } from "../../types";
@@ -8,6 +8,7 @@ export interface VoteBannerFace {
   memberId: string;
   nickname: string;
   avatar: AvatarConfig;
+  avatarUrl: string | null;
 }
 
 interface VoteBannerProps {
@@ -186,10 +187,11 @@ export default function VoteBanner({
             title={face.nickname}
             className="-ml-2.5 block first:ml-0"
           >
-            <EmotionBlob
+            <MemberFace
               avatar={face.avatar}
+              avatarUrl={face.avatarUrl}
+              name={face.nickname}
               size={62}
-              outline
               className="block size-[46px] md:size-[62px]"
             />
           </span>
