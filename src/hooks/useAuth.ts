@@ -29,7 +29,7 @@ export interface Member {
 }
 
 type AuthState =
-  | { status: "loading" }
+  | { status: "loading"; sessionUserId?: string }
   | { status: "unauthenticated"; error?: string }
   | { status: "authenticated"; member: Member; error?: string };
 
@@ -54,7 +54,7 @@ export function useAuth() {
     }
   };
 
-  // 로컬 Supabase 전용: 시드 계정으로 로그인한다. 그 뒤 흐름(화이트리스트 확인·upsert)은 Google과 같다
+  // 로컬 Supabase 전용: 시드 계정으로 로그인한다. 그 뒤 흐름(화이트리스트 확인·프로필 준비)은 Google과 같다
   const signInAsLocalSeed = async (email: string) => {
     if (!IS_LOCAL_SUPABASE) return;
     sessionStorage.removeItem(OAUTH_RETURN_URL);
@@ -84,100 +84,65 @@ export function useAuth() {
     }
   };
 
-  // Google OAuth 콜백 후 이메일 검증 및 checkin_members upsert
-  const validateAndUpsertMember = async (userId: string, email: string) => {
-    // 화이트리스트 확인
-    const { data: allowed, error: allowedError } = await supabase
-      .from("checkin_allowed_members")
-      .select("nickname")
-      .eq("email", email)
-      .maybeSingle()
-      .overrideTypes<Pick<Member, "nickname">, { merge: false }>();
-
-    if (allowedError || !allowed) {
-      await supabase.auth.signOut();
-      setAuthState({
-        status: "unauthenticated",
-        error: allowedError
-          ? "접근 권한을 확인하지 못했어요. 다시 로그인해 주세요."
-          : "접근 권한이 없는 계정입니다.",
-      });
-      return;
-    }
-
-    // checkin_members upsert
-    const { error } = await supabase
-      .from("checkin_members")
-      .upsert(
-        { id: userId, email, nickname: allowed.nickname },
-        { onConflict: "id" },
-      );
-
-    if (error) {
-      await supabase.auth.signOut();
-      setAuthState({
-        status: "unauthenticated",
-        error: "로그인 처리 중 오류가 발생했습니다.",
-      });
-      return;
-    }
-
-    const { data: memberData } = await supabase
-      .from("checkin_members")
-      .select(
-        "avatar_url, is_admin, discord_user_id, notify_comment_dm, notify_comment_participant_dm",
-      )
-      .eq("id", userId)
-      .single()
-      .overrideTypes<
-        Pick<
-          Member,
-          | "avatar_url"
-          | "is_admin"
-          | "notify_comment_dm"
-          | "notify_comment_participant_dm"
-        > & { discord_user_id: string | null },
-        { merge: false }
-      >();
-
-    setAuthState({
-      status: "authenticated",
-      member: {
-        id: userId,
-        email,
-        nickname: allowed.nickname,
-        avatar_url: memberData?.avatar_url ?? null,
-        is_admin: memberData?.is_admin ?? false,
-        discord_linked: memberData?.discord_user_id != null,
-        notify_comment_dm: memberData?.notify_comment_dm ?? true,
-        notify_comment_participant_dm:
-          memberData?.notify_comment_participant_dm ?? true,
-      },
-    });
-  };
-
   useEffect(() => {
-    // onAuthStateChange가 마운트 시 INITIAL_SESSION 이벤트로 현재 세션을 즉시 전달하므로
-    // 별도의 getSession() 호출 불필요
+    let current:
+      | { id: string; email?: string; controller: AbortController }
+      | undefined;
+    let disposed = false;
+
+    const verifyMember = async (signal: AbortSignal) => {
+      if (signal.aborted) return;
+      const { data, error } = await supabase
+        .rpc("checkin_me")
+        .abortSignal(signal)
+        .overrideTypes<Member[], { merge: false }>();
+      if (signal.aborted) return;
+
+      const member = Array.isArray(data) ? data[0] : undefined;
+      if (error || !member) {
+        setAuthState({
+          status: "unauthenticated",
+          error: error
+            ? "접근 권한을 확인하지 못했어요. 다시 로그인해 주세요."
+            : "접근 권한이 없는 계정입니다.",
+        });
+        await supabase.auth.signOut();
+        return;
+      }
+
+      setAuthState({ status: "authenticated", member });
+    };
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) {
+      if (disposed) return;
+      const user = session?.user;
+      if (!user) {
+        current?.controller.abort();
+        current = undefined;
         setAuthState((prev) =>
-          prev.status === "loading"
-            ? { status: "unauthenticated" }
-            : prev.status === "authenticated"
-              ? { status: "unauthenticated" }
-              : prev,
+          prev.status === "unauthenticated"
+            ? prev
+            : { status: "unauthenticated" },
         );
         return;
       }
-      const { id, email } = session.user;
-      // INITIAL_SESSION: 기존 세션 복원 시에도 upsert 필요 (nickname 조회)
-      void validateAndUpsertMember(id, email ?? "");
+      if (current?.id === user.id && current.email === user.email) return;
+
+      current?.controller.abort();
+      const controller = new AbortController();
+      current = { id: user.id, email: user.email, controller };
+      setAuthState({ status: "loading", sessionUserId: user.id });
+      // Supabase 호출은 Auth 콜백이 끝난 뒤에 시작한다.
+      setTimeout(() => void verifyMember(controller.signal), 0);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      disposed = true;
+      current?.controller.abort();
+      subscription.unsubscribe();
+    };
   }, []);
 
   const updateMember = (updates: Partial<Member>) => {
@@ -188,8 +153,16 @@ export function useAuth() {
     );
   };
 
+  const sessionUserId =
+    authState.status === "authenticated"
+      ? authState.member.id
+      : authState.status === "loading"
+        ? authState.sessionUserId
+        : undefined;
+
   return {
     authState,
+    sessionUserId,
     signInWithGoogle,
     signInAsLocalSeed,
     signOut,

@@ -62,12 +62,12 @@ for (const { response, message } of [
     message: "접근 권한을 확인하지 못했어요. 다시 로그인해 주세요.",
   },
   {
-    response: { status: 200, json: null },
+    response: { status: 200, json: [] },
     message: "접근 권한이 없는 계정입니다.",
   },
 ]) {
   test(`#169 화이트리스트 확인 결과: ${message}`, async ({ page }) => {
-    await page.route(rest("allowed_members"), (route) =>
+    await page.route("**/rest/v1/rpc/checkin_me", (route) =>
       route.fulfill(response),
     );
     await login(page, "/photos");
