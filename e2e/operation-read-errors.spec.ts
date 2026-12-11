@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { VotePoll } from "../src/types";
-import { mockReleases } from "./screen";
+import { mockReleases, openProfileFromMenu } from "./screen";
 
 const articleId = "00000000-0000-4000-b000-000000000003";
 
@@ -48,19 +48,12 @@ test("#169 로그아웃 오류가 보이고 현재 화면에 남는다", async (
   await mockReleases(page);
   await page.route("**/auth/v1/logout?*", (route) => route.fulfill(failed));
   await login(page, "/updates");
-  const mobileMenu = page.getByRole("button", { name: "메뉴 열기" });
-  await expect(
-    mobileMenu
-      .or(page.getByRole("button", { name: "계정 메뉴" }))
-      .filter({ visible: true }),
-  ).toBeVisible();
-  if (await mobileMenu.isVisible()) await mobileMenu.click();
-  else await page.getByRole("button", { name: "계정 메뉴" }).click();
-  await page.getByRole("button", { name: "로그아웃" }).click();
+  await openProfileFromMenu(page);
+  await page.getByRole("button", { name: "로그아웃", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "로그아웃하지 못했어요. 다시 시도해 주세요.",
   );
-  await expect(page).toHaveURL("/updates");
+  await expect(page).toHaveURL("/profile");
 });
 
 for (const { response, message } of [

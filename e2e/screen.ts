@@ -8,6 +8,25 @@ export async function goToDecember(page: Page) {
   await expect(page).toHaveURL("/2026/12");
 }
 // 업데이트 화면은 GitHub 릴리스 API를 부른다. CI 러너 주소는 호출 한도(403)에 걸릴 수 있어 가짜 응답을 준다
+// 메뉴에는 로그아웃이 없고(#271), 프로필 화면의 설정 카드에서 로그아웃한다.
+export async function openProfileFromMenu(page: Page) {
+  const mobileMenu = page.getByRole("button", { name: "메뉴 열기" });
+  const railProfile = page.getByRole("link", { name: "프로필", exact: true });
+  await expect(
+    mobileMenu.or(railProfile).filter({ visible: true }),
+  ).toBeVisible();
+  if (await mobileMenu.isVisible()) {
+    await mobileMenu.click();
+    await page
+      .getByRole("dialog", { name: "탭 메뉴" })
+      .getByRole("link", { name: "프로필", exact: true })
+      .click();
+  } else {
+    await railProfile.click();
+  }
+  await expect(page).toHaveURL("/profile");
+}
+
 export async function mockReleases(page: Page) {
   await page.route(
     "https://api.github.com/repos/Jiwook00/checkin/releases",

@@ -510,7 +510,6 @@ export default function App() {
   return (
     <Layout
       member={authState.member}
-      onLogout={() => void signOut()}
       record={isRecord}
       reading={isRecord && !!recordRoute.id}
       fullBleed={isWriting}

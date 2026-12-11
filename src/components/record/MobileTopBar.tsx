@@ -8,7 +8,6 @@ const menuItem =
 export default function MobileTopBar({
   activePath,
   items,
-  onLogout,
   hidden,
 }: NavigationProps & { hidden: boolean }) {
   const drawer = useRef<HTMLDialogElement>(null);
@@ -100,16 +99,6 @@ export default function MobileTopBar({
             >
               프로필
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                close();
-                onLogout();
-              }}
-              className={`w-full text-left ${menuItem}`}
-            >
-              로그아웃
-            </button>
           </div>
         </div>
       </dialog>

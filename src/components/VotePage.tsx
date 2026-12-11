@@ -508,11 +508,15 @@ export default function VotePage({
   );
 
   // 투표한 사람마다 가장 최근 글의 얼굴. 배너와 현황 창이 함께 쓴다
+  const avatarUrls = Object.fromEntries(
+    Object.entries(memberNicknames).map(([id, info]) => [id, info.avatarUrl]),
+  );
   const faceByMember = Object.fromEntries(
     voteFaces(
       [...responses.map((r) => r.member_id), ...Object.keys(memberNicknames)],
       articles,
-    ).map((face) => [face.memberId, face.avatar]),
+      avatarUrls,
+    ).map((face) => [face.memberId, face]),
   );
   const confirmed = poll.status === "confirmed";
   // 확정된 뒤에는 확정한 시간을 고른 사람이 배너에 선다
@@ -580,7 +584,7 @@ export default function VotePage({
         }
         responded={confirmed ? bannerVoterIds.length : respondedCount}
         total={totalMembers}
-        faces={voteFaces(bannerVoterIds, articles).map((face) => ({
+        faces={voteFaces(bannerVoterIds, articles, avatarUrls).map((face) => ({
           ...face,
           nickname: memberNicknames[face.memberId]?.nickname ?? "알 수 없음",
         }))}
