@@ -18,6 +18,7 @@ function article(
   member_id: string,
   session: string,
   options: {
+    title?: string;
     created_at?: string;
     presentation_order?: number | null;
     avatar?: AvatarConfig | null;
@@ -27,6 +28,7 @@ function article(
     id,
     member_id,
     session,
+    title: options.title ?? "회고 제목",
     created_at: options.created_at ?? "2026-01-01T00:00:00Z",
     presentation_order: options.presentation_order ?? null,
     avatar: options.avatar === undefined ? face("blue") : options.avatar,
@@ -145,7 +147,7 @@ describe("프로필: 감정 줄", () => {
     expect(rows[2]!.cells[0]?.articleId).toBe("annual");
   });
 
-  it("V31 한 달에 글이 여럿이면 카드 순서의 앞 글과 그 글의 감정 얼굴을 쓴다", () => {
+  it("V31 한 달에 글이 여럿이면 카드 순서의 앞 글에서 제목과 감정 얼굴을 가져온다", () => {
     const avatar = {
       ...face("green"),
       shape: "blob3",
@@ -160,10 +162,12 @@ describe("프로필: 감정 줄", () => {
       KIM,
       [
         article("late", KIM, "2026-10", {
+          title: "두 번째 회고",
           created_at: "2026-11-02T00:00:00Z",
           avatar: face("red"),
         }),
         article("early", KIM, "2026-10", {
+          title: "첫 번째 회고",
           created_at: "2026-11-01T00:00:00Z",
           avatar,
         }),
@@ -188,7 +192,11 @@ describe("프로필: 감정 줄", () => {
       NOW,
     );
     const cells = rows[0]!.cells;
-    expect(cells[10]).toEqual({ articleId: "early", avatar });
+    expect(cells[10]).toEqual({
+      articleId: "early",
+      title: "첫 번째 회고",
+      avatar,
+    });
     expect(cells[9]?.articleId).toBe("high");
     expect(cells[8]?.articleId).toBe("ordered");
   });
@@ -199,7 +207,11 @@ describe("프로필: 감정 줄", () => {
       [article("a", KIM, "2026-10", { avatar: null })],
       NOW,
     );
-    expect(row!.cells[10]).toEqual({ articleId: "a", avatar: null });
+    expect(row!.cells[10]).toEqual({
+      articleId: "a",
+      title: "회고 제목",
+      avatar: null,
+    });
   });
 
   it("V31 다른 멤버의 글은 칸에 넣지 않고, 글이 없으면 줄도 없다", () => {

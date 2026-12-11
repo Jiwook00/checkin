@@ -258,27 +258,27 @@ export default function ProfilePage({
   ];
 
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:items-start md:gap-6">
-      <div className="grid min-w-0 gap-4">
-        <header className="flex items-center gap-4">
-          <MemberAvatar
-            memberId={member.id}
-            name={member.nickname}
-            avatarUrl={member.avatar_url}
-            size={72}
-          />
-          <div className="min-w-0">
-            <h1 className="font-paper-title text-[22px] leading-tight font-bold tracking-[-0.02em] text-paper-ink md:text-[26px]">
-              {member.nickname}
-            </h1>
-            <p className="mt-0.5 text-sm text-paper-soft">
-              {firstMonth
-                ? `${firstMonth.slice(0, 4)}년 ${Number(firstMonth.slice(5))}월 모임부터 함께했어요`
-                : "첫 회고를 기다리고 있어요"}
-            </p>
-          </div>
-        </header>
+    <div className="grid gap-y-4 md:grid-cols-[minmax(0,1fr)_300px] md:items-start md:gap-x-6">
+      <header className="flex items-center gap-4 md:col-span-2">
+        <MemberAvatar
+          memberId={member.id}
+          name={member.nickname}
+          avatarUrl={member.avatar_url}
+          size={72}
+        />
+        <div className="min-w-0">
+          <h1 className="font-paper-title text-[22px] leading-tight font-bold tracking-[-0.02em] text-paper-ink md:text-[26px]">
+            {member.nickname}
+          </h1>
+          <p className="mt-0.5 text-sm text-paper-soft">
+            {firstMonth
+              ? `${firstMonth.slice(0, 4)}년 ${Number(firstMonth.slice(5))}월 모임부터 함께했어요`
+              : "첫 회고를 기다리고 있어요"}
+          </p>
+        </div>
+      </header>
 
+      <div className="grid min-w-0 gap-4">
         <div className="grid grid-cols-3 gap-2 md:gap-3">
           {stats.map(({ label, value, detail }) => (
             <div
@@ -343,12 +343,26 @@ export default function ProfilePage({
                         data-testid="mood-cell"
                         to={recordPath(month, cell.articleId)}
                         aria-label={`${year}년 ${index + 1}월 회고 열기`}
-                        className="aspect-square rounded-full transition-shadow hover:ring-2 hover:ring-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink motion-reduce:transition-none"
+                        aria-describedby={`mood-title-${month}`}
+                        className="group/mood relative aspect-square rounded-full transition-shadow hover:ring-2 hover:ring-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink motion-reduce:transition-none"
                       >
                         <EmotionBlob
                           avatar={getArticleAvatar(cell.avatar)}
                           className="block size-full"
                         />
+                        <span
+                          id={`mood-title-${month}`}
+                          role="tooltip"
+                          style={
+                            {
+                              // 양 끝 칸에서는 말풍선이 줄 안쪽으로 더 넓게 펼쳐진다.
+                              "--mood-anchor": `${10 + (index * 80) / 11}%`,
+                            } as CssVars
+                          }
+                          className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 hidden w-max max-w-48 translate-x-[calc(-1*var(--mood-anchor))] rounded-paper-menu bg-paper-white px-2.5 py-1.5 text-center font-paper-title text-xs leading-tight font-semibold wrap-anywhere text-paper-ink shadow-[0_10px_28px_-12px_var(--color-paper-soft),0_0_0_1px_var(--color-paper-line)] group-hover/mood:block group-focus-visible/mood:block motion-safe:animate-[record-bubble-in_160ms_ease-out] after:absolute after:-bottom-1.5 after:left-(--mood-anchor) after:-translate-x-1/2 after:border-x-[6px] after:border-t-[6px] after:border-x-transparent after:border-t-paper-white"
+                        >
+                          {cell.title}
+                        </span>
                       </Link>
                     );
                   })}
@@ -393,7 +407,7 @@ export default function ProfilePage({
         )}
       </div>
 
-      <div className="grid min-w-0 gap-4">
+      <div className="mt-1 grid min-w-0 gap-4 md:mt-0">
         <Card title="받은 댓글" hint="내 글에 다른 사람이 남긴 최근 댓글이에요">
           {received === null ? (
             <p role="status" className="text-sm text-paper-soft">

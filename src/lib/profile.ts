@@ -29,6 +29,7 @@ type ProfilePoll = Pick<
 
 export interface ProfileMoodCell {
   articleId: string;
+  title: Retrospective["title"];
   avatar: Retrospective["avatar"];
 }
 
@@ -38,10 +39,10 @@ export interface ProfileMoodRow {
   cells: (ProfileMoodCell | null)[];
 }
 
-function mine(
+function mine<Article extends ProfileArticle>(
   memberId: string,
-  articles: readonly ProfileArticle[],
-): ProfileArticle[] {
+  articles: readonly Article[],
+): Article[] {
   return articles.filter((article) => article.member_id === memberId);
 }
 
@@ -75,7 +76,7 @@ export function getProfileStreak(
 // 해마다 열두 칸이다. 한 달에 글이 여럿이면 카드 순서의 앞 글을 쓴다.
 export function getProfileMoodRows(
   memberId: string,
-  articles: readonly ProfileArticle[],
+  articles: readonly (ProfileArticle & Pick<Retrospective, "title">)[],
   now: Date,
 ): ProfileMoodRow[] {
   const groups = groupRecordArticles(mine(memberId, articles));
@@ -91,7 +92,13 @@ export function getProfileMoodRows(
     const cells = Array.from({ length: 12 }, (_, i) => {
       const month = `${String(year).padStart(4, "0")}-${String(i + 1).padStart(2, "0")}`;
       const article = groups.get(month)?.[0];
-      return article ? { articleId: article.id, avatar: article.avatar } : null;
+      return article
+        ? {
+            articleId: article.id,
+            title: article.title,
+            avatar: article.avatar,
+          }
+        : null;
     });
     return { year, cells };
   });
