@@ -1,6 +1,6 @@
-import type { AvatarConfig, TallyItem } from "../../types";
-import { getArticleAvatar } from "../../lib/avatar";
-import EmotionBlob from "../EmotionBlob";
+import type { TallyItem } from "../../types";
+import { DEFAULT_FACE, type MemberFaceLook } from "../../lib/vote-faces";
+import MemberFace from "./MemberFace";
 import PaperButton from "../paper/PaperButton";
 import PaperDialog from "../paper/PaperDialog";
 
@@ -16,7 +16,7 @@ interface TallyPopupProps {
   cannotAttendCount: number;
   monthKO: string;
   // 투표한 사람의 얼굴. 없는 사람은 기본 얼굴이다
-  faces: Record<string, AvatarConfig>;
+  faces: Record<string, MemberFaceLook>;
   // 이미 확정된 투표는 현황만 보여 주고 마감하기가 없다
   readOnly?: boolean;
   confirmedDate: { date: string; time: string } | null;
@@ -48,12 +48,12 @@ function DayBadge({ item, selected }: { item: TallyItem; selected: boolean }) {
   );
 }
 
-function Faces({
+export function Faces({
   item,
   faces,
 }: {
   item: TallyItem;
-  faces: Record<string, AvatarConfig>;
+  faces: Record<string, MemberFaceLook>;
 }) {
   return (
     <div className="flex">
@@ -63,10 +63,10 @@ function Faces({
           title={voter.name}
           className="-ml-1.5 block first:ml-0"
         >
-          <EmotionBlob
-            avatar={faces[voter.memberId] ?? getArticleAvatar(null)}
+          <MemberFace
+            {...(faces[voter.memberId] ?? DEFAULT_FACE)}
+            name={voter.name}
             size={28}
-            outline
             className="block size-7"
           />
         </span>
