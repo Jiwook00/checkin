@@ -58,7 +58,7 @@
 | V9  | 일정 삭제 버튼                            | 관리자에게만 보인다                                                       |
 | V29 | 새 일정 투표 만들기                       | 기존 투표 닫기와 삽입을 DB 함수 한 번으로 보내고, 따로 update 하지 않는다 |
 
-기록 화면의 모임 달 로직은 [`src/lib/record.test.ts`](../src/lib/record.test.ts)에서 확인한다. 프로필 계산(V30~V33)은 [`src/lib/profile.test.ts`](../src/lib/profile.test.ts)에서, 글 쓰기 회차 선택지(V34)는 [`src/lib/write-session.test.ts`](../src/lib/write-session.test.ts)에서 확인한다.
+기록 화면의 모임 달 로직은 [`src/lib/record.test.ts`](../src/lib/record.test.ts)에서 확인한다. 프로필 계산(V30~V33)은 [`src/lib/profile.test.ts`](../src/lib/profile.test.ts)에서, 프로필 받은 댓글(V35)은 [`src/lib/received-comments.test.ts`](../src/lib/received-comments.test.ts)에서, 글 쓰기 회차 선택지(V34)는 [`src/lib/write-session.test.ts`](../src/lib/write-session.test.ts)에서 확인한다.
 
 | #   | 항목                     | 기대                                                                                                                                                                                                                                                                                                                             |
 | --- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -86,6 +86,7 @@
 | V32 | 프로필 첫 모임 달        | 그 멤버의 가장 이른 글의 모임 달(`YYYY-MM`). 글이 없으면 없음                                                                                                                                                                                                                                                                    |
 | V33 | 프로필 숫자              | 그 멤버가 쓴 글 수와, 그 글들이 받은 반응 수·댓글 수의 합이다. 참여 신호가 없는 글은 0으로 세고 다른 사람 글은 세지 않는다. 글이 없으면 모두 0                                                                                                                                                                                   |
 | V34 | 글 쓰기 회차 선택지      | 지금 쓰는 회차(다음 모임 달의 회고)와 그 전 두 회차, 수정 중인 글이면 그 글의 회차를 더해 중복 없이 최근 순. 보이는 글은 "11월 회고"(12월 세션은 "YYYY년 회고"), 저장 값은 `YYYY-MM`. 형식이 다른 옛 값은 잃지 않고 맨 끝에 둔다                                                                                                 |
+| V35 | 프로필 받은 댓글         | 내 글에 다른 사람이 남긴 댓글 중 가장 최근 3개를 최신순으로, 요청 한 번(글·쓴 사람 포함)으로 가져온다. 내가 내 글에 단 댓글과 다른 사람 글의 댓글은 뺀다. 한 줄은 댓글 첫 줄만 보이고(앞쪽 빈 줄 건너뜀) 누르면 그 글의 모임 달 주소 `#comment-<id>`로 간다. 받은 댓글이 없으면 빈 상태 문구, 읽기 실패는 오류 문구              |
 
 다음 후보: `src/lib/reactions.ts`, `src/lib/parse-errors.ts`, `src/lib/source-type.ts`, `src/lib/reminder-mail/render.ts`
 
@@ -162,6 +163,7 @@
 | F32 | 관리자가 `/admin/reminders`를 열면 ①②③ 단계 표시가 먹색 알약이고(현재 단계만 먹색 바탕·`aria-current`) 단계마다 종이 카드가 보인다. ③ 검토의 초안 카드는 멤버 이름 옆에 그 멤버의 가장 최근 글 얼굴이 있고, 1280px·390px에서 가로 스크롤이 없다                                                                                                                                                                                        |
 | F33 | `src/`에 옛 기본 토큰 클래스·변수(`bg-canvas`, `bg-surface-*`, `text-ink`, `text-body`, `text-muted*`, `border-hairline*`, `bg-primary*`, `text-on-*`, `brand-accent`, `badge-*`)와 Tailwind 기본 팔레트 색(`red-*`, `emerald-*`, `text-white`, `bg-black/5` 등)이 남지 않는다. `npm run check`와 CI가 검사 스크립트(`scripts/check-design-tokens.mjs`)로 막는다. 1280px·390px 전체 e2e가 통과한다                                     |
 | F34 | `/articles/:id`·`/vote`·`VotePage`의 불러오는 중·오류와 로그인 확인 중 화면은 `EmptyState`(카드 종이 칸, 반경 16px)다. 상단 오류 토스트(로그아웃 실패 등)와 조회 경고 배너(공지·반응 수·공통 질문)는 `PaperNotice` 오류 모양(선 1px·반경 12px·그림자 없음)이다. `lottie-react`와 `dice-shake.json`은 `package.json`·`src/`에 남지 않는다. 1280px·390px                                                                                 |
+| F35 | 시드 서연 계정의 `/profile`에 "받은 댓글" 칸이 있고, 관리자가 서연 글에 단 댓글이 한 줄(댓글 쓴 사람·모임 달과 글 제목·댓글 첫 줄)로 보인다. 누르면 그 글의 `/YYYY/MM/:id#comment-<id>`가 열리고 그 댓글이 보인다. 1280px에서는 오른쪽 설정 위, 390px에서는 최근 글 아래에 놓인다 (V35)                                                                                                                                                |
 
 ## G. 사람이 확인
 
