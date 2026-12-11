@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.8.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.7.0...checkin-v1.8.0) (2026-12-11)
+
+
+### Features
+
+* 글 목록 미리보기 칸을 DB에서 만든다 ([#277](https://github.com/Jiwook00/checkin/issues/277)) ([6654e65](https://github.com/Jiwook00/checkin/commit/6654e65014e6eb6813f760448bfa302ec805ac4f))
+* 글 목록 미리보기 칸을 DB에서 만든다 ([#277](https://github.com/Jiwook00/checkin/issues/277)) ([77bf473](https://github.com/Jiwook00/checkin/commit/77bf47395e19e052f5da1f214b2b9f7684aa840a))
+
+
+### Performance Improvements
+
+* 기록 목록은 필요한 칸만 받고 본문은 글을 열 때 받는다 ([#278](https://github.com/Jiwook00/checkin/issues/278)) ([cc7cf1d](https://github.com/Jiwook00/checkin/commit/cc7cf1d8b3f05df72d036ca84d80136ce4d1806f))
+* 기록 목록은 필요한 칸만, 본문은 글 열 때 받기 ([#278](https://github.com/Jiwook00/checkin/issues/278)) ([06f8342](https://github.com/Jiwook00/checkin/commit/06f8342fe099237c05b776fd50db34c2b2f41aac))
+* 로그인 확인과 첫 화면 조회를 병렬로 처리한다 ([d3e56f9](https://github.com/Jiwook00/checkin/commit/d3e56f93f357db22c4e0a9314b4967b1976417e2))
+* 로그인 확인과 첫 화면 조회를 병렬로 처리한다 ([b75a65c](https://github.com/Jiwook00/checkin/commit/b75a65ce5756fbd54a541c4b5853c259cb6a0f72)), closes [#279](https://github.com/Jiwook00/checkin/issues/279)
+* 본문 요청도 세션이 생기면 바로 시작한다 ([#278](https://github.com/Jiwook00/checkin/issues/278)) ([e6b403f](https://github.com/Jiwook00/checkin/commit/e6b403f6cd6964cb1770947a42f9aa3eb59a89f8))
+* 열린 달 글 본문을 뒤에서 미리 받는다 ([#282](https://github.com/Jiwook00/checkin/issues/282)) ([063c536](https://github.com/Jiwook00/checkin/commit/063c5361e7d396942e7b1ef1453416a6e9d41ef7))
+* 열린 달 글 본문을 첫 화면 뒤에서 미리 받는다 ([#282](https://github.com/Jiwook00/checkin/issues/282)) ([5652be2](https://github.com/Jiwook00/checkin/commit/5652be2d5e1fe27b100837508d48e7bb02472954))
+* 첫 화면 연결과 글꼴 요청을 앞당긴다 ([9d3638c](https://github.com/Jiwook00/checkin/commit/9d3638c42987507cbf2533090885f561e8308d95))
+* 첫 화면 연결과 글꼴 요청을 앞당긴다 ([a734040](https://github.com/Jiwook00/checkin/commit/a734040cd08ad5fa799db1be19a870fcb06ec9a0)), closes [#281](https://github.com/Jiwook00/checkin/issues/281)
+* 화면별 코드를 나누고 메뉴·idle 때 미리 받는다 ([#280](https://github.com/Jiwook00/checkin/issues/280)) ([c1b3275](https://github.com/Jiwook00/checkin/commit/c1b32758d1eab5261bb9d9dbaf52feb5d4fd0810))
+* 화면별 코드를 나누고 메뉴·idle 때 미리 받는다 ([#280](https://github.com/Jiwook00/checkin/issues/280)) ([4e58f9c](https://github.com/Jiwook00/checkin/commit/4e58f9cb15d35118b02f10b0a6fea201852ea525))
+
 ## [1.7.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.6.0...checkin-v1.7.0) (2026-12-11)
 
 
