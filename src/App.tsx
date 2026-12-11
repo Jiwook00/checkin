@@ -241,8 +241,9 @@ function AppSession({
       : null;
   const readingBodyMissing = !!readingId && !(readingId in bodies);
   useEffect(() => {
-    if (memberId && readingId && readingBodyMissing) void loadBody(readingId);
-  }, [memberId, readingId, readingBodyMissing]);
+    if (sessionUserId && readingId && readingBodyMissing)
+      void loadBody(readingId);
+  }, [sessionUserId, readingId, readingBodyMissing]);
 
   // 목록으로 돌아올 때마다 참여 신호를 최신화 (상세에서 반응·댓글 남긴 뒤 반영)
   useEffect(() => {
