@@ -70,10 +70,13 @@ test("F23 프로필 사진이 있으면 배너에 감정 얼굴 대신 사진이
     /\/rest\/v1\/checkin_members\?.*avatar_url/,
     async (route) => {
       const response = await route.fetch();
-      const rows = (await response.json()) as { avatar_url: string | null }[];
+      const body: unknown = await response.json();
+      // 로그인이 부르는 한 사람 조회는 그대로 둔다
       await route.fulfill({
         response,
-        json: rows.map((row) => ({ ...row, avatar_url: PHOTO })),
+        json: Array.isArray(body)
+          ? body.map((row: object) => ({ ...row, avatar_url: PHOTO }))
+          : body,
       });
     },
   );
