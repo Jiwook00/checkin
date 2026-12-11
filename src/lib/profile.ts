@@ -1,5 +1,4 @@
 import type {
-  AvatarColor,
   Retrospective,
   RetrospectiveEngagement,
   VotePoll,
@@ -30,8 +29,7 @@ type ProfilePoll = Pick<
 
 export interface ProfileMoodCell {
   articleId: string;
-  // 얼굴을 저장하지 않은 글은 색이 없다
-  color: AvatarColor | null;
+  avatar: Retrospective["avatar"];
 }
 
 export interface ProfileMoodRow {
@@ -93,9 +91,7 @@ export function getProfileMoodRows(
     const cells = Array.from({ length: 12 }, (_, i) => {
       const month = `${String(year).padStart(4, "0")}-${String(i + 1).padStart(2, "0")}`;
       const article = groups.get(month)?.[0];
-      return article
-        ? { articleId: article.id, color: article.avatar?.color ?? null }
-        : null;
+      return article ? { articleId: article.id, avatar: article.avatar } : null;
     });
     return { year, cells };
   });
