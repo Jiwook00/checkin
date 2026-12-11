@@ -5,6 +5,13 @@ import "./index.css";
 import App from "./App.tsx";
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import { LEGACY_RECORD_ROUTE } from "./lib/record-route";
+import { handleChunkLoadFailure } from "./lib/screens";
+
+// 새 배포로 옛 화면 조각이 사라졌을 때 새로고침해 새 주소를 받는다 (#280)
+window.addEventListener("vite:preloadError", (event) => {
+  if (handleChunkLoadFailure(sessionStorage, () => location.reload()))
+    event.preventDefault();
+});
 
 const DevRoutes = import.meta.env.DEV
   ? lazy(() => import("./dev/DevRoutes"))

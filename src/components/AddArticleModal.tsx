@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { preloadOn } from "../lib/screens";
 import { useNavigate } from "react-router-dom";
 import type {
   AddArticleForm,
@@ -35,14 +36,18 @@ function ChoiceCard({
   title,
   description,
   onClick,
+  preloadPath,
 }: {
   title: string;
   description: string;
   onClick: () => void;
+  /** 손을 올리면 그 화면의 코드를 미리 받는다 */
+  preloadPath?: string;
 }) {
   return (
     <button
       type="button"
+      {...(preloadPath ? preloadOn(preloadPath) : {})}
       onClick={onClick}
       className="w-full rounded-paper-card border border-paper-line bg-paper-card px-4 py-4 text-left transition-colors hover:border-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink"
     >
@@ -187,6 +192,7 @@ export default function AddArticleModal({
           <ChoiceCard
             title="직접 작성"
             description="에디터에서 바로 회고 글을 작성합니다"
+            preloadPath="/write"
             onClick={() => {
               handleClose();
               void navigate("/write");
