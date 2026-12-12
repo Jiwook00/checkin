@@ -28,6 +28,12 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-31T12:00:00+09:00"));
 });
 
+// F14의 글 목록 가로채기는 route.fetch로 실제 응답을 기다린다. 테스트가 끝날 때 아직 기다리는 요청이 있으면
+// "route.fetch: Test ended" 오류가 다음 테스트(F15)의 실패로 잡혔다. 끝날 때 남은 가로채기를 조용히 걷는다
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("F14 1년 회고 표시는 모임 달에 있고 그 달에서 기존 글을 볼 수 있다", async ({
   page,
   checkScreen,
