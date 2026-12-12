@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Comment, Reaction, ReactionTargetType } from "../types";
+import { appNow } from "../lib/clock";
 import { addComment, deleteComment, fetchComments } from "../lib/comments";
 import {
   fetchReactions,
@@ -17,7 +18,7 @@ interface CommentSectionProps {
 }
 
 function formatRelative(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
+  const diff = appNow().getTime() - new Date(iso).getTime();
   const hour = 3_600_000;
   const day = 86_400_000;
   if (diff < hour) return "방금 전";

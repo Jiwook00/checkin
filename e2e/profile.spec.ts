@@ -135,6 +135,8 @@ test("G16 1280px에서는 받은 댓글과 숫자 카드의 윗선이 맞고, 39
   page,
   checkScreen,
 }, info) => {
+  const receivedRegion = page.getByRole("region", { name: "받은 댓글" });
+  await expect(receivedRegion.getByRole("link")).toHaveCount(1);
   const firstStat = page.getByTestId("profile-stat").first();
   await expect(firstStat).toBeVisible();
   const statTop = (await firstStat.boundingBox())!.y;
@@ -144,8 +146,6 @@ test("G16 1280px에서는 받은 댓글과 숫자 카드의 윗선이 맞고, 39
   const settings = (await page
     .getByRole("region", { name: "설정" })
     .boundingBox())!;
-  const receivedRegion = page.getByRole("region", { name: "받은 댓글" });
-  await expect(receivedRegion.getByRole("link")).toHaveCount(1);
   const received = (await receivedRegion.boundingBox())!;
   const recent = (await page
     .getByRole("region", { name: "최근 글" })
