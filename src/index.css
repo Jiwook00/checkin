@@ -45,6 +45,12 @@
   --color-month-11-ink: var(--color-paper-white);
   --color-month-12-ink: var(--color-paper-white);
 
+  /* 체크아웃 입장 화면의 어두운 무대 (#314). 글자는 --color-paper-bg */
+  --color-stage-bg: #1b1714;
+  --color-stage-line: #3a332c;
+  --color-stage-soft: #c9bfae;
+  --color-stage-stamp: #c4414f;
+
   --color-emo-yellow: #f5d061;
   --color-emo-orange: #f4a44e;
   --color-emo-green: #4cb878;

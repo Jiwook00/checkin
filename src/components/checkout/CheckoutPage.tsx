@@ -1,9 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
+import {
+  introReducer,
+  introSeen,
+  markIntroSeen,
+  tabStorage,
+} from "../../lib/checkout-intro";
 import { fetchYearReview } from "../../lib/year-review-query";
 import type { YearReviewData } from "../../lib/year-review";
 import type { VotePoll } from "../../types";
 import type { CssVars } from "../record/cssVars";
 import EmptyState from "../paper/EmptyState";
+import CheckoutIntro from "./CheckoutIntro";
 import CheckoutNumbers from "./CheckoutNumbers";
 import CheckoutEnding from "./CheckoutEnding";
 
@@ -15,6 +22,24 @@ export default function CheckoutPage({
   memberId: string;
 }) {
   const [review, setReview] = useState<YearReviewData | null | "error">();
+  // 입장 화면과 연출 (#314). 같은 탭에서 이미 봤으면 바로 페이지
+  const [introPhase, dispatchIntro] = useReducer(introReducer, undefined, () =>
+    introSeen(tabStorage()) ? "done" : "idle",
+  );
+  const introOpen =
+    introPhase !== "done" && review !== null && review !== "error";
+  const page = useRef<HTMLElement>(null);
+  const introWasOpen = useRef(introOpen);
+
+  useEffect(() => {
+    if (introPhase === "done") markIntroSeen(tabStorage());
+  }, [introPhase]);
+
+  useEffect(() => {
+    if (introWasOpen.current && !introOpen)
+      page.current?.focus({ preventScroll: true });
+    introWasOpen.current = introOpen;
+  }, [introOpen]);
 
   useEffect(() => {
     const request = new AbortController();
@@ -30,33 +55,61 @@ export default function CheckoutPage({
   }, []);
 
   return (
-    <main className="min-h-dvh bg-paper-bg text-paper-ink">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-4 pt-[max(28px,env(safe-area-inset-top))] pr-[max(16px,env(safe-area-inset-right))] pb-[max(48px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] lg:gap-24 lg:px-6 lg:pt-16 lg:pb-24">
-        {review === undefined ? (
-          <EmptyState kind="loading" title="체크아웃을 불러오는 중이에요" />
-        ) : review === null ? (
-          <EmptyState kind="empty" title="아직 체크아웃을 준비하고 있어요" />
-        ) : review === "error" ? (
-          <EmptyState kind="error" title="체크아웃을 불러오지 못했어요" />
-        ) : (
-          <>
-            <CheckoutCover review={review} />
-            <CheckoutNumbers review={review} />
-            <CheckoutEnding activePoll={activePoll} memberId={memberId} />
-          </>
-        )}
-      </div>
-    </main>
+    <>
+      {introPhase !== "done" && review !== null && review !== "error" && (
+        <CheckoutIntro
+          year={2026}
+          review={review}
+          phase={introPhase}
+          dispatch={dispatchIntro}
+        />
+      )}
+      <main
+        ref={page}
+        tabIndex={-1}
+        inert={introOpen}
+        className="min-h-dvh bg-paper-bg text-paper-ink outline-none"
+      >
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 pt-[max(28px,env(safe-area-inset-top))] pr-[max(16px,env(safe-area-inset-right))] pb-[max(48px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] lg:gap-24 lg:px-6 lg:pt-16 lg:pb-24">
+          {review === undefined ? (
+            <EmptyState kind="loading" title="체크아웃을 불러오는 중이에요" />
+          ) : review === null ? (
+            <EmptyState kind="empty" title="아직 체크아웃을 준비하고 있어요" />
+          ) : review === "error" ? (
+            <EmptyState kind="error" title="체크아웃을 불러오지 못했어요" />
+          ) : (
+            <>
+              <CheckoutCover
+                review={review}
+                onReplay={
+                  introPhase === "done"
+                    ? () => dispatchIntro({ type: "replay" })
+                    : undefined
+                }
+              />
+              <CheckoutNumbers review={review} />
+              <CheckoutEnding activePoll={activePoll} memberId={memberId} />
+            </>
+          )}
+        </div>
+      </main>
+    </>
   );
 }
 
-function CheckoutCover({ review }: { review: YearReviewData }) {
+function CheckoutCover({
+  review,
+  onReplay,
+}: {
+  review: YearReviewData;
+  onReplay?: () => void;
+}) {
   const { year, months, stats } = review;
   const first = months.at(0)?.month;
   const last = months.at(-1)?.month;
   return (
     <header className="flex flex-col gap-4 border-b-2 border-paper-ink pb-5 lg:gap-7 lg:pb-11">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 text-paper-soft lg:text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-paper-soft lg:text-sm">
         <p className="text-[11px] font-bold tracking-widest lg:text-sm">
           CHECKIN · {year} 체크아웃
         </p>
@@ -66,6 +119,15 @@ function CheckoutCover({ review }: { review: YearReviewData }) {
             {String(last).padStart(2, "0")}
             {last === 11 && " · 12월 회고는 모임 뒤에 추가"}
           </p>
+        )}
+        {onReplay && (
+          <button
+            type="button"
+            onClick={onReplay}
+            className="h-11 rounded-paper-pill border border-paper-ink px-4 text-sm font-bold text-paper-ink lg:order-last"
+          >
+            연출 다시 보기
+          </button>
         )}
       </div>
       <ol
