@@ -3,6 +3,7 @@ import {
   computeYearStats,
   countChars,
   excerptInSource,
+  fillTimelineHeadings,
   firstHeading,
   isGenericMonthTitle,
   isNoticePost,
@@ -328,5 +329,60 @@ describe("연말 결산 열한 달 제목", () => {
       { retroId: "a", title: "10월 회고", heading: "월동 준비" },
       { retroId: "b", title: "짝사랑" },
     ]);
+  });
+});
+
+describe("연말 결산 소제목만 채우기", () => {
+  const review = {
+    awards: [{ id: "keep", winners: ["원"] }],
+    timeline: [
+      {
+        who: "원",
+        cells: [
+          { retroId: "a", title: "10월 회고" },
+          { retroId: "b", title: "짝사랑" },
+          null,
+          { retroId: "c", title: "11월 회고", heading: "손으로 고친 제목" },
+          { retroId: "d", title: "12월 회고" },
+          { retroId: "e", title: "2026년 9월 회고" },
+        ],
+      },
+    ],
+  };
+  const contents = new Map([
+    ["a", "## 월동 준비\n본문"],
+    ["b", "## 쓰지 않을 소제목"],
+    ["c", "## 덮어쓰면 안 되는 소제목"],
+    ["e", "소제목이 없는 글"],
+  ]);
+
+  it("V59 'N월 회고'뿐인 제목의 칸에만 첫 소제목을 더하고 나머지는 그대로 둔다", () => {
+    const result = fillTimelineHeadings(review, contents);
+    expect(result.data.timeline[0]!.cells).toEqual([
+      { retroId: "a", title: "10월 회고", heading: "월동 준비" },
+      { retroId: "b", title: "짝사랑" },
+      null,
+      { retroId: "c", title: "11월 회고", heading: "손으로 고친 제목" },
+      { retroId: "d", title: "12월 회고" },
+      { retroId: "e", title: "2026년 9월 회고" },
+    ]);
+    expect(result.data.awards).toBe(review.awards);
+    expect(result.filled).toBe(1);
+    expect(review.timeline[0]!.cells[0]).toEqual({
+      retroId: "a",
+      title: "10월 회고",
+    });
+  });
+
+  it("V59 마크다운 소제목의 굵게·기울임 기호는 지우고 글자만 쓴다", () => {
+    expect(firstHeading("## **올해가 끝나기 전에?**\n본문")).toBe(
+      "올해가 끝나기 전에?",
+    );
+    expect(firstHeading("### _가을_ 이야기 `코드`")).toBe("가을 이야기 코드");
+  });
+
+  it("V59 글을 찾지 못한 칸은 그대로 두고 알린다. 소제목이 없는 글은 알리지 않는다", () => {
+    const result = fillTimelineHeadings(review, contents);
+    expect(result.missing).toEqual(["d"]);
   });
 });

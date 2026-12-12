@@ -313,3 +313,17 @@ test("D6 둘러보기에서 프로필 사진과 알림 변경을 막고 나가�
     page.getByRole("button", { name: "Google로 로그인" }),
   ).toBeVisible();
 });
+
+test("D11 둘러보기에는 체크아웃 띠가 없고 체크아웃 주소는 기록 화면이다", async ({
+  page,
+}) => {
+  await page.goto("/demo");
+  await expect(page.getByTestId("month-banner")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "2026 체크아웃 안내" }),
+  ).toHaveCount(0);
+
+  await page.goto("/demo/checkout/2026");
+  await expect(page.getByTestId("month-banner")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /체크아웃/ })).toHaveCount(0);
+});

@@ -2,9 +2,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { checkoutOgPlugin } from "./scripts/checkout-og.mjs";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), checkoutOgPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
   },

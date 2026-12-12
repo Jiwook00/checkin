@@ -83,10 +83,7 @@ const UpdatesPage = lazy(loadUpdatesPage);
 const ProfilePage = lazy(loadProfilePage);
 const PhotoAlbumPage = lazy(loadPhotoAlbumPage);
 const WritePage = lazy(loadWritePage);
-// 출시 전에는 빌드에서 체크아웃 화면을 제외한다 (#316).
-const CheckoutPage = import.meta.env.DEV
-  ? lazy(() => import("./components/checkout/CheckoutPage"))
-  : null;
+const CheckoutPage = lazy(() => import("./components/checkout/CheckoutPage"));
 const DemoApp = IS_DEMO
   ? lazy(async () => {
       const [{ useDemoAuth }, { default: DemoGuardProvider }] =
@@ -539,7 +536,7 @@ function AppSession({
     );
   }
 
-  if (CheckoutPage && !IS_DEMO && checkoutRoute) {
+  if (!IS_DEMO && checkoutRoute) {
     return (
       <Suspense
         fallback={

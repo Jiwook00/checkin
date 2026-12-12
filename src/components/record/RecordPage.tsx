@@ -34,6 +34,7 @@ import type {
   RetrospectiveEngagement,
   SessionQuestions,
 } from "../../types";
+import CheckoutBanner from "./CheckoutBanner";
 import type { CssVars } from "./cssVars";
 import MonthBanner from "./MonthBanner";
 import RecordCardGrid from "./RecordCardGrid";
@@ -282,6 +283,7 @@ export default function RecordPage({
         onMeetingHover={setAllFacesUp}
       />
       <div className="px-4 pt-[22px] [grid-area:banner] md:max-w-[1010px] md:px-7">
+        <CheckoutBanner now={now} />
         <MonthBanner
           month={month}
           articles={cards}
