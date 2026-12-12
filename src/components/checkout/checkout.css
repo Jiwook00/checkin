@@ -185,3 +185,29 @@
   box-shadow: 0 30px 60px
     color-mix(in srgb, var(--color-stage-bg) 70%, transparent);
 }
+
+/* 옆 패널(넓은 화면)은 오른쪽에서, 시트(폰)는 아래에서 올라온다. transform만 쓴다 */
+@keyframes checkout-peek-in {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
+
+@keyframes checkout-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkout-peek[open] {
+    animation: checkout-sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (min-width: 1024px) {
+    .checkout-peek[open] {
+      animation-name: checkout-peek-in;
+    }
+  }
+}
