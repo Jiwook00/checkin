@@ -60,6 +60,7 @@ export default function CheckoutTimeline({
             </div>
             <ol
               role="list"
+              data-scroll-strip
               className="-mx-4 flex snap-x scroll-px-4 gap-1.5 overflow-x-auto overscroll-x-contain px-4 pb-1.5 lg:mx-0 lg:grid lg:grid-cols-11 lg:overflow-visible lg:p-0"
             >
               {months.map(({ month }, i) => {

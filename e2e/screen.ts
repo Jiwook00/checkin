@@ -67,10 +67,13 @@ export const test = base.extend<{
               const root = document.documentElement;
               const scrollable = Array.from(
                 document.querySelectorAll("*"),
-              ).filter((element) =>
-                ["auto", "scroll"].includes(
-                  getComputedStyle(element).overflowX,
-                ),
+              ).filter(
+                (element) =>
+                  // 일부러 옆으로 미는 줄(data-scroll-strip)은 페이지 가로 스크롤이 아니다 (#313)
+                  !element.hasAttribute("data-scroll-strip") &&
+                  ["auto", "scroll"].includes(
+                    getComputedStyle(element).overflowX,
+                  ),
               );
               return [root, ...scrollable]
                 .filter((element) => element.scrollWidth > element.clientWidth)
