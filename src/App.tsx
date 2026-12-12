@@ -34,6 +34,8 @@ import {
 } from "./lib/announcements";
 import { appNow } from "./lib/clock";
 import { IS_DEMO } from "./lib/demo/mode";
+import { assertCanWrite } from "./lib/demo/write-guard";
+import { useDemoGuard } from "./hooks/useDemoGuard";
 import EditArticleModal from "./components/EditArticleModal";
 import { getActivePoll } from "./lib/vote";
 import EmptyState from "./components/paper/EmptyState";
@@ -83,11 +85,19 @@ const PhotoAlbumPage = lazy(loadPhotoAlbumPage);
 const WritePage = lazy(loadWritePage);
 const DemoApp = IS_DEMO
   ? lazy(async () => {
-      const { useDemoAuth } = await import("./hooks/useDemoAuth");
+      const [{ useDemoAuth }, { default: DemoGuardProvider }] =
+        await Promise.all([
+          import("./hooks/useDemoAuth"),
+          import("./components/DemoGuardProvider"),
+        ]);
       return {
         default: function DemoSession() {
           const auth = useDemoAuth();
-          return <AppSession key={auth.sessionUserId} {...auth} />;
+          return (
+            <DemoGuardProvider>
+              <AppSession key={auth.sessionUserId} {...auth} />
+            </DemoGuardProvider>
+          );
         },
       };
     })
@@ -172,6 +182,7 @@ function AppSession({
   signOut,
   updateMember,
 }: AuthApi) {
+  const guard = useDemoGuard();
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname, search, hash } = location;
@@ -330,6 +341,7 @@ function AppSession({
     form: AddArticleForm,
     setStatus: (s: string) => void,
   ): Promise<AddArticleResult> => {
+    assertCanWrite();
     const { data: sessionData, error: refreshError } =
       await supabase.auth.refreshSession();
     if (refreshError || !sessionData.session) {
@@ -422,6 +434,7 @@ function AppSession({
 
   // 감정 아바타 저장
   const handleSaveAvatar = async (articleId: string, avatar: AvatarConfig) => {
+    assertCanWrite();
     const { error } = await supabase
       .from("checkin_retrospectives")
       .update({ avatar })
@@ -469,6 +482,7 @@ function AppSession({
     id: string,
     data: { title: string; session: string; avatar?: AvatarConfig },
   ) => {
+    assertCanWrite();
     const { error } = await supabase
       .from("checkin_retrospectives")
       .update(data)
@@ -718,7 +732,9 @@ function AppSession({
                   articlesError={articlesError ? articleLoadMessage : null}
                   sessionQuestions={sessionQuestions}
                   engagement={engagement}
-                  onAddClick={() => setShowAddModal(true)}
+                  onAddClick={() => {
+                    if (!guard()) setShowAddModal(true);
+                  }}
                   onEdit={handleEditArticleAction}
                   onDelete={handleDeleteArticle}
                   refreshStatus={

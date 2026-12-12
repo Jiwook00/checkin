@@ -8,6 +8,10 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import type { Member } from "../hooks/useAuth";
+import { useDemoGuard } from "../hooks/useDemoGuard";
+import { IS_DEMO } from "../lib/demo/mode";
+import { assertCanWrite } from "../lib/demo/write-guard";
+import { paperButtonClass } from "./paper/paper-button";
 import { getArticleAvatar } from "../lib/avatar";
 import { appNow } from "../lib/clock";
 import {
@@ -108,6 +112,7 @@ export default function ProfilePage({
   onNotifyCommentDmChange,
   onLogout,
 }: ProfilePageProps) {
+  const guard = useDemoGuard();
   const [polls, setPolls] = useState<ConfirmedPoll[] | "error" | null>(null);
   const [received, setReceived] = useState<ReceivedComment[] | "error" | null>(
     null,
@@ -172,6 +177,7 @@ export default function ProfilePage({
   );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (IS_DEMO) return;
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
@@ -189,6 +195,7 @@ export default function ProfilePage({
     preference: CommentDmPreference,
     next: boolean,
   ) => {
+    assertCanWrite();
     setSavingNotify(true);
     setNotifyError(false);
     const { error } = await supabase
@@ -204,6 +211,7 @@ export default function ProfilePage({
   };
 
   const handleCropConfirm = async (blob: Blob) => {
+    assertCanWrite();
     setCropSrc(null);
     setUploading(true);
     setUploadError(false);
@@ -472,7 +480,9 @@ export default function ProfilePage({
                 variant="line"
                 size="sm"
                 disabled={uploading}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (!guard()) fileInputRef.current?.click();
+                }}
               >
                 {uploading ? "올리는 중…" : "바꾸기"}
               </PaperButton>
@@ -483,8 +493,8 @@ export default function ProfilePage({
               </p>
             )}
 
-            {/* 알림 — 디스코드가 연결된 멤버에게만 (#105) */}
-            {member.discord_linked && (
+            {/* 알림은 디스코드 연결 멤버(#105)와 둘러보기에서 보인다. */}
+            {(member.discord_linked || IS_DEMO) && (
               <div className="py-3">
                 <p className="mb-2 text-xs text-paper-soft">
                   새 댓글을 디스코드 DM으로 알려드려요.
@@ -500,7 +510,9 @@ export default function ProfilePage({
                         checked={member[key]}
                         labelledBy={`${key}-label`}
                         disabled={savingNotify}
-                        onChange={(next) => void handleNotifyToggle(key, next)}
+                        onChange={(next) => {
+                          if (!guard()) void handleNotifyToggle(key, next);
+                        }}
                       />
                     </div>
                   ))}
@@ -517,9 +529,15 @@ export default function ProfilePage({
               <span className="min-w-0 truncate text-paper-soft">
                 {member.email}
               </span>
-              <PaperButton variant="line" size="sm" onClick={onLogout}>
-                로그아웃
-              </PaperButton>
+              {IS_DEMO ? (
+                <a href="/" className={paperButtonClass("line", "sm")}>
+                  나가기
+                </a>
+              ) : (
+                <PaperButton variant="line" size="sm" onClick={onLogout}>
+                  로그아웃
+                </PaperButton>
+              )}
             </div>
           </div>
           <input

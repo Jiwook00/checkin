@@ -51,9 +51,9 @@ export default function PaperDialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    // 부모가 이미 닫은 경우(open=false)에는 다시 알리지 않는다
+    // 닫힘 이벤트가 도착하기 전에 다시 열린 모달은 그대로 둔다.
     const handleClose = () => {
-      if (openRef.current) onCloseRef.current();
+      if (!dialog.open && openRef.current) onCloseRef.current();
     };
     dialog.addEventListener("close", handleClose);
     return () => dialog.removeEventListener("close", handleClose);

@@ -8,6 +8,7 @@ import type {
 } from "../types";
 import { usesHourGrid } from "../types";
 import { clockTime, parseCalendarDate } from "./calendar-date";
+import { assertCanWrite } from "./demo/write-guard";
 import { IS_DEMO } from "./demo/mode";
 
 // 사진이 없는 멤버의 얼굴 바탕. 달 색과 짝인 글자색(`month-N-ink`)을 함께 쓴다
@@ -353,6 +354,7 @@ export async function upsertVoteResponse(
   poll: VotePoll,
   cannotAttend: boolean = false,
 ): Promise<{ error: string | null }> {
+  assertCanWrite();
   const weekdayHour = Number(
     (clockTime(poll.time_weekday) ?? "22:00").slice(0, 2),
   );

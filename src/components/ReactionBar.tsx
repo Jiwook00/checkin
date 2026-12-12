@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { ReactionGroup } from "../types";
 import { DEFAULT_REACTION_EMOJIS } from "../types";
+import { useDemoGuard } from "../hooks/useDemoGuard";
 
 const EmojiPickerPopover = lazy(() => import("./EmojiPickerPopover"));
 
@@ -15,6 +16,7 @@ export default function ReactionBar({
   onToggle,
   size = "md",
 }: ReactionBarProps) {
+  const guard = useDemoGuard();
   const [pickerOpen, setPickerOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +49,9 @@ export default function ReactionBar({
         <button
           key={g.emoji}
           type="button"
-          onClick={() => onToggle(g.emoji)}
+          onClick={() => {
+            if (!guard()) onToggle(g.emoji);
+          }}
           title={g.memberNames.join(", ")}
           className={`inline-flex items-center gap-1.5 rounded-paper-pill border font-paper-title leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${chipH} ${
             g.mine
@@ -62,7 +66,9 @@ export default function ReactionBar({
 
       <button
         type="button"
-        onClick={() => setPickerOpen((v) => !v)}
+        onClick={() => {
+          if (!guard()) setPickerOpen((v) => !v);
+        }}
         aria-label="반응 추가"
         className={`inline-flex items-center justify-center rounded-paper-pill border border-paper-line bg-paper-white leading-none text-paper-soft transition-colors hover:border-paper-ink hover:text-paper-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink ${chipH}`}
       >

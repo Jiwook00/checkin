@@ -14,11 +14,7 @@ test("D2 D5 둘러보기에서 Supabase 요청 없이 기록·일정·업데이�
   page,
   checkScreen,
 }) => {
-  const requests: string[] = [];
-  page.on("request", (request) => {
-    if (new URL(request.url()).host === "127.0.0.1:54321")
-      requests.push(request.url());
-  });
+  const requests = supabaseRequests(page);
   await mockReleases(page);
   await page.goto("/demo");
   const firstCard = page.getByTestId("record-card").first();
@@ -88,4 +84,138 @@ test("D9 둘러보기에서 사진첩·글쓰기·관리 주소는 첫 화면으
     await page.goto(`/demo${path}`);
     await expect(page).toHaveURL("/demo", { timeout: 3000 });
   }
+});
+
+const memberOnlyTitle = "멤버만 쓸 수 있어요";
+
+function supabaseRequests(page: Page) {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).host === "127.0.0.1:54321")
+      requests.push(request.url());
+  });
+  return requests;
+}
+
+async function dismissGuard(page: Page) {
+  const dialog = page.getByRole("dialog", { name: memberOnlyTitle });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "계속 둘러보기" }).click();
+  await expect(dialog).toBeHidden();
+}
+
+test("D6 둘러보기에서 배너와 카드의 글 추가를 막는다", async ({
+  page,
+  checkScreen,
+}) => {
+  const requests = supabaseRequests(page);
+  await page.goto("/demo/2027/02");
+
+  const bannerAdd = page.getByRole("button", { name: "+ 글 추가" });
+  await bannerAdd.click();
+  const dialog = page.getByRole("dialog", { name: memberOnlyTitle });
+  await expect(dialog).toBeVisible({ timeout: 2000 });
+  await expect(
+    dialog.getByRole("link", { name: "로그인 화면으로" }),
+  ).toHaveAttribute("href", "/");
+  await checkScreen("demo-member-only-dialog", false);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(bannerAdd).toBeFocused();
+
+  await page.getByRole("button", { name: /내 회고 올리기/ }).click();
+  await dismissGuard(page);
+  expect(requests).toEqual([]);
+});
+
+test("D6 둘러보기에서 글 수정·삭제·다시 가져오기와 댓글·반응을 막는다", async ({
+  page,
+}) => {
+  const requests = supabaseRequests(page);
+  const nativeDialogs: string[] = [];
+  page.on("dialog", (dialog) => {
+    nativeDialogs.push(dialog.message());
+    void dialog.dismiss();
+  });
+
+  // 도토리의 연간 회고와 도토리 댓글이 달린 2월 회고를 연다.
+  await page.goto(`/demo/articles/00000000-0000-4000-b000-000000000042`);
+  for (const name of ["글 수정", "글 삭제", "원문 다시 가져오기"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await dismissGuard(page);
+  }
+  expect(nativeDialogs).toEqual([]);
+
+  await page.goto(`/demo/articles/00000000-0000-4000-b000-000000000001`);
+  const field = page.getByRole("textbox", { name: "댓글 쓰기" });
+  await field.click();
+  await dismissGuard(page);
+  await field.press("Enter");
+  const dialog = page.getByRole("dialog", { name: memberOnlyTitle });
+  await expect(dialog).toBeVisible();
+  const articleUrl = page.url();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(articleUrl);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("");
+  await page.getByRole("button", { name: "남기기" }).click();
+  await dismissGuard(page);
+
+  const comment = page.locator(
+    `[id="comment-00000000-0000-4000-c000-000000000024"]`,
+  );
+  await comment.getByRole("button", { name: "삭제", exact: true }).click();
+  await dismissGuard(page);
+  await expect(comment).toBeVisible();
+
+  await page.getByRole("button", { name: "반응 추가" }).first().click();
+  await dismissGuard(page);
+  await page.getByRole("button", { name: /^👍/ }).first().click();
+  await dismissGuard(page);
+  await comment.getByRole("button", { name: "반응 추가" }).click();
+  await dismissGuard(page);
+  expect(requests).toEqual([]);
+});
+
+test("D6 둘러보기에서 투표 저장과 참여 불가 응답을 막는다", async ({
+  page,
+}, info) => {
+  const requests = supabaseRequests(page);
+  await page.goto("/demo/vote");
+  await page.getByRole("button", { name: "이번엔 못 가요" }).click();
+  await dismissGuard(page);
+
+  await page.locator(`button[data-date="2027-02-18"]`).click();
+  await page.getByRole("button", { name: "21:00", exact: true }).click();
+  if (info.project.name === "390px")
+    await page.getByRole("button", { name: "완료", exact: true }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await dismissGuard(page);
+  await expect(page.getByText("저장됐어요")).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
+test("D6 둘러보기에서 프로필 사진과 알림 변경을 막고 나가기는 전체 페이지를 이동한다", async ({
+  page,
+}) => {
+  const requests = supabaseRequests(page);
+  await page.goto("/demo/profile");
+  await page.getByRole("button", { name: "바꾸기" }).click();
+  await dismissGuard(page);
+  for (const toggle of await page.getByRole("switch").all()) {
+    await toggle.click();
+    await dismissGuard(page);
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+  }
+  await expect(page.getByRole("switch")).toHaveCount(2);
+  expect(requests).toEqual([]);
+  const loaded = page.waitForRequest((request) =>
+    request.isNavigationRequest(),
+  );
+  await page.getByRole("link", { name: "나가기" }).click();
+  expect(new URL((await loaded).url()).pathname).toBe("/");
+  await expect(
+    page.getByRole("button", { name: "Google로 로그인" }),
+  ).toBeVisible();
 });

@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import type { Comment } from "../types";
+import { assertCanWrite } from "./demo/write-guard";
 import { IS_DEMO } from "./demo/mode";
 
 export async function fetchComments(
@@ -26,6 +27,7 @@ export async function addComment(
   memberId: string,
   body: string,
 ): Promise<void> {
+  assertCanWrite();
   const { error } = await supabase.from("checkin_comments").insert({
     retrospective_id: retrospectiveId,
     member_id: memberId,
@@ -35,6 +37,7 @@ export async function addComment(
 }
 
 export async function deleteComment(id: string): Promise<void> {
+  assertCanWrite();
   const { error } = await supabase
     .from("checkin_comments")
     .delete()

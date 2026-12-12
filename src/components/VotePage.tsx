@@ -28,6 +28,7 @@ import {
 } from "../lib/vote-tally";
 import { voteFaces } from "../lib/vote-faces";
 import { voteSelectionSummary } from "../lib/vote-select";
+import { useDemoGuard } from "../hooks/useDemoGuard";
 import { usePhoneWidth } from "../hooks/usePhoneWidth";
 import { clockTime, parseCalendarDate } from "../lib/calendar-date";
 import { buildVoteDates, voteDateInfo } from "../lib/vote-dates";
@@ -177,6 +178,7 @@ export default function VotePage({
   isAdmin,
   articles,
 }: Props) {
+  const guard = useDemoGuard();
   const [responses, setResponses] = useState<VoteResponse[]>([]);
   const [totalMembers, setTotalMembers] = useState(0);
   const [memberNicknames, setMemberNicknames] = useState<
@@ -451,6 +453,7 @@ export default function VotePage({
     })();
 
   const handleSave = async () => {
+    if (guard()) return;
     setSaving(true);
     dispatch({ type: "SET_SAVE_ERROR", error: null });
     const { error } = await upsertVoteResponse(
@@ -550,7 +553,9 @@ export default function VotePage({
     onToggleDate: (date) => dispatch({ type: "TOGGLE_DATE", date }),
     onToggleHour: (date, hour) => dispatch({ type: "TOGGLE_HOUR", date, hour }),
     onClearActive: () => dispatch({ type: "SET_ACTIVE_DATE", date: null }),
-    onCannotAttend: (value) => dispatch({ type: "SET_CANNOT_ATTEND", value }),
+    onCannotAttend: (value) => {
+      if (!guard()) dispatch({ type: "SET_CANNOT_ATTEND", value });
+    },
     onSave: () => void handleSave(),
   };
 
