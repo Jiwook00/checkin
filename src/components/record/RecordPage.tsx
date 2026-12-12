@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import type { ArticleRefreshStatus } from "../../lib/article-refresh";
+import { appNow } from "../../lib/clock";
 import {
   getMeetingMonth,
   getRecordCurrentMonth,
@@ -103,7 +104,7 @@ export default function RecordPage({
 }: RecordPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [now] = useState(() => new Date());
+  const [now] = useState(appNow);
   const currentMonth = getRecordCurrentMonth(now);
   const [polls, setPolls] = useState<ConfirmedPoll[] | null>(null);
   const [pollsError, setPollsError] = useState(false);

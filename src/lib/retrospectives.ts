@@ -1,4 +1,8 @@
-import type { Retrospective, RetrospectiveBody } from "../types";
+import type {
+  Retrospective,
+  RetrospectiveBody,
+  RetrospectiveEngagement,
+} from "../types";
 import { supabase } from "./supabase";
 
 // 글 목록은 카드·달력·프로필이 쓰는 칸만 받는다. 본문 두 칸은 빼고 미리보기 칸(#277)을 받는다 (#278)
@@ -14,6 +18,13 @@ export async function fetchRetrospectiveList(): Promise<Retrospective[]> {
     .overrideTypes<Retrospective[], { merge: false }>();
   if (error) throw new Error(error.message);
   return data;
+}
+
+export async function fetchRetrospectiveEngagement() {
+  return supabase
+    .from("checkin_retrospective_engagement")
+    .select("*")
+    .overrideTypes<RetrospectiveEngagement[], { merge: false }>();
 }
 
 // 읽기 화면이나 미리 받기가 필요한 글의 본문만 받는다

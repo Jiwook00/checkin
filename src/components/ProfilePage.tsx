@@ -9,6 +9,7 @@ import {
 import { Link } from "react-router-dom";
 import type { Member } from "../hooks/useAuth";
 import { getArticleAvatar } from "../lib/avatar";
+import { appNow } from "../lib/clock";
 import {
   getProfileFirstMonth,
   getProfileMoodRows,
@@ -117,7 +118,7 @@ export default function ProfilePage({
   const [notifyError, setNotifyError] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [now] = useState(() => new Date());
+  const [now] = useState(appNow);
 
   // 연속 참여만 확정된 모임 날짜가 필요하다. 이 화면에서만 쓰는 값이라 여기서 가져온다
   useEffect(() => {
@@ -218,7 +219,7 @@ export default function ProfilePage({
         .from("checkin-images")
         .getPublicUrl(path);
 
-      const url = `${data.publicUrl}?t=${Date.now()}`;
+      const url = `${data.publicUrl}?t=${appNow().getTime()}`;
 
       const { error: updateError } = await supabase
         .from("checkin_members")

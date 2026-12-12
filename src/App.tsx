@@ -27,6 +27,12 @@ import type {
   SessionQuestions,
   VotePoll,
 } from "./types";
+import {
+  deactivateAnnouncement,
+  fetchActiveAnnouncement,
+  saveAnnouncement,
+} from "./lib/announcements";
+import { appNow } from "./lib/clock";
 import EditArticleModal from "./components/EditArticleModal";
 import { getActivePoll } from "./lib/vote";
 import EmptyState from "./components/paper/EmptyState";
@@ -59,6 +65,7 @@ import {
 import {
   createRetrospectiveBodyCache,
   deleteRetrospective,
+  fetchRetrospectiveEngagement,
   fetchRetrospectiveList,
 } from "./lib/retrospectives";
 import {
@@ -100,7 +107,6 @@ type UploadImageResponse =
 
 const BUCKET_PREFIX = "/checkin-images/";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ANNOUNCEMENT_COLUMNS = "*, checkin_members!created_by(nickname)";
 
 function extractStorageImagePaths(
   html: string | null,
@@ -195,10 +201,7 @@ function AppSession({
 
   // 글별 참여 신호(반응·댓글 수) 집계 — 목록 카드/상세 상단용
   const fetchEngagement = async () => {
-    const { data, error } = await supabase
-      .from("checkin_retrospective_engagement")
-      .select("*")
-      .overrideTypes<RetrospectiveEngagement[], { merge: false }>();
+    const { data, error } = await fetchRetrospectiveEngagement();
     setEngagementError(Boolean(error));
     if (data) {
       const map: Record<string, RetrospectiveEngagement> = {};
@@ -210,13 +213,7 @@ function AppSession({
   };
 
   const fetchAnnouncement = async () => {
-    const { data, error } = await supabase
-      .from("checkin_announcements")
-      .select<typeof ANNOUNCEMENT_COLUMNS, Announcement>(ANNOUNCEMENT_COLUMNS)
-      .eq("is_active", true)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data, error } = await fetchActiveAnnouncement();
     setAnnouncement(error ? "error" : data);
   };
 
@@ -277,26 +274,11 @@ function AppSession({
 
   const handleSaveAnnouncement = async (content: string, id?: string) => {
     if (!memberId) throw new Error("로그인이 필요해요.");
-    const table = supabase.from("checkin_announcements");
-    const change = id
-      ? table.update({ content }).eq("id", id).eq("is_active", true)
-      : table.insert({ content, created_by: memberId });
-    const { data, error } = await change
-      .select<typeof ANNOUNCEMENT_COLUMNS, Announcement>(ANNOUNCEMENT_COLUMNS)
-      .single();
-    if (error) throw new Error(error.message);
-    setAnnouncement(data);
+    setAnnouncement(await saveAnnouncement(content, memberId, id));
   };
 
   const handleDeactivateAnnouncement = async (id: string) => {
-    const { error } = await supabase
-      .from("checkin_announcements")
-      .update({ is_active: false })
-      .eq("id", id)
-      .eq("is_active", true)
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
+    await deactivateAnnouncement(id);
     setAnnouncement(null);
   };
 
@@ -314,7 +296,7 @@ function AppSession({
 
   // 홈 배너가 가리키는 회고 회차 (제목 "N월에 하는 (N-1)월 회고"와 같은 계산)
   const bannerSession = useMemo(() => {
-    const today = new Date();
+    const today = appNow();
     const year = activePoll?.year ?? today.getFullYear();
     const month = activePoll?.month ?? today.getMonth() + 1;
     const d = new Date(year, month - 2, 1);
