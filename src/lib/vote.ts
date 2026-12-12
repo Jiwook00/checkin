@@ -55,6 +55,58 @@ export async function getActivePoll(): Promise<VotePoll | null> {
   return confirmedPoll;
 }
 
+// 열린 투표가 다른 달로 넘어가도 해당 월의 마감·확정 일정을 찾는다.
+export async function getInactivePollForMonth(
+  year: number,
+  month: number,
+  signal: AbortSignal,
+): Promise<VotePoll | null> {
+  if (IS_DEMO) {
+    const { DEMO_POLLS } = await import("../demo/polls");
+    return (
+      DEMO_POLLS.find(
+        (poll) =>
+          poll.year === year && poll.month === month && poll.status !== "open",
+      ) ?? null
+    );
+  }
+  const { data, error } = await supabase
+    .from("checkin_vote_polls")
+    .select<"*", VotePoll>("*")
+    .eq("year", year)
+    .eq("month", month)
+    .in("status", ["closed", "confirmed"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .abortSignal(signal)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function hasMemberVoted(
+  pollId: string,
+  memberId: string,
+  signal: AbortSignal,
+): Promise<boolean> {
+  if (IS_DEMO) {
+    const { DEMO_VOTE_RESPONSES } = await import("../demo/polls");
+    return DEMO_VOTE_RESPONSES.some(
+      (response) =>
+        response.poll_id === pollId && response.member_id === memberId,
+    );
+  }
+  const { data, error } = await supabase
+    .from("checkin_vote_responses")
+    .select("id")
+    .eq("poll_id", pollId)
+    .eq("member_id", memberId)
+    .abortSignal(signal)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data !== null;
+}
+
 // 기록 화면의 지난 모임 날짜에 쓰는, 날짜가 확정된 일정 전부
 export type ConfirmedPoll = Pick<
   VotePoll,
