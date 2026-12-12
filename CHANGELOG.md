@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.9.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.8.0...checkin-v1.9.0) (2026-12-12)
+
+
+### Features
+
+* 둘러보기 기반 — /demo 판별, 차단 클라이언트, 데모 인증 ([34ffa8c](https://github.com/Jiwook00/checkin/commit/34ffa8c3d53786a2f196434069f2b25a7436e3ba))
+* 둘러보기 기반 — /demo 판별, 차단 클라이언트, 데모 인증 ([4cd0bf3](https://github.com/Jiwook00/checkin/commit/4cd0bf369160139b761a9eee88dc52cec2eaf834)), closes [#292](https://github.com/Jiwook00/checkin/issues/292)
+* 둘러보기 띠·입구·출시 ([#297](https://github.com/Jiwook00/checkin/issues/297)) ([89e41ef](https://github.com/Jiwook00/checkin/commit/89e41efe7da22dce8dbfe2a0ec6a8c3dfeb38a50))
+* 둘러보기 멤버와 모임 예시 데이터 추가 ([199d996](https://github.com/Jiwook00/checkin/commit/199d996c1e03dac5faea45402b8ae4bf823b77f3))
+* 둘러보기 멤버와 모임 예시 데이터 추가 ([cbc2abc](https://github.com/Jiwook00/checkin/commit/cbc2abc52b512e981bd2c4fbbf16040be7be8004)), closes [#293](https://github.com/Jiwook00/checkin/issues/293)
+* 둘러보기 쓰기 차단 안내 창 추가 ([250cb65](https://github.com/Jiwook00/checkin/commit/250cb65db8cb3833b8d886d38b00ea4b1ce35d6c))
+* 둘러보기 쓰기 차단 안내 창 추가 ([251fb12](https://github.com/Jiwook00/checkin/commit/251fb1244d07f25a5b263e04531be075ee51df12)), closes [#296](https://github.com/Jiwook00/checkin/issues/296)
+* 둘러보기 안내 띠·로그인 입구를 붙이고 운영에서도 켠다 ([a810d25](https://github.com/Jiwook00/checkin/commit/a810d258d4033c55ceff1e0ee92fa56aa4ab10c1)), closes [#290](https://github.com/Jiwook00/checkin/issues/290) [#297](https://github.com/Jiwook00/checkin/issues/297)
+* 둘러보기 예시 데이터 B — 회고 글·댓글·반응 ([7481186](https://github.com/Jiwook00/checkin/commit/74811868cab88b99ba1814b83df26bf81ab3d2b1))
+* 둘러보기 예시 데이터 B — 회고 글·댓글·반응 ([542b6af](https://github.com/Jiwook00/checkin/commit/542b6af97124c453829ef8827b925d9fc0b92b09)), closes [#290](https://github.com/Jiwook00/checkin/issues/290) [#294](https://github.com/Jiwook00/checkin/issues/294)
+* 둘러보기 화면에 예시 데이터 연결 ([6010b64](https://github.com/Jiwook00/checkin/commit/6010b64b4c471c295a5afcdd354e376a7386e5bd))
+* 둘러보기 화면에 예시 데이터 연결 ([0716df4](https://github.com/Jiwook00/checkin/commit/0716df4270a3065f47491151d38140ab4c1d4ed9)), closes [#295](https://github.com/Jiwook00/checkin/issues/295)
+
 ## [1.8.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.7.0...checkin-v1.8.0) (2026-12-11)
 
 
