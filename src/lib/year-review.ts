@@ -47,7 +47,8 @@ export interface YearReviewMemberStats {
 export interface YearReviewTimelineRow {
   who: string;
   // months와 같은 순서. 그 달에 글이 없으면 null, 여러 편이면 먼저 올린 글
-  cells: ({ retroId: string; title: string } | null)[];
+  // heading: 제목이 "N월 회고"뿐일 때 대신 보여 줄 글의 첫 소제목
+  cells: ({ retroId: string; title: string; heading?: string } | null)[];
 }
 
 export interface YearReviewShelf {
@@ -193,6 +194,43 @@ function stripMarkdown(text: string): string {
     .replace(/^\s*(?:-{3,}|\*{3,})\s*$/gm, "")
     .replace(/\\([\\`*_{}[\]()#+\-.!>|~])/g, "$1")
     .replace(/[#*_>`~|]/g, "");
+}
+
+/** 제목이 "11월 회고"처럼 달만 알려 주는 글 */
+export function isGenericMonthTitle(title: string): boolean {
+  return /^\s*(?:\d{4}\s*년\s*)?(?:\d{1,2}\s*월\s*)?(?:모임\s*)?회고\s*$/.test(
+    title,
+  );
+}
+
+function tiptapHeading(node: unknown): string | null {
+  if (!isRecord(node)) return null;
+  if (node.type === "heading") {
+    const text = tiptapText(node, false).trim();
+    return text && !isGenericMonthTitle(text) ? text : null;
+  }
+  for (const child of Array.isArray(node.content) ? node.content : []) {
+    const found = tiptapHeading(child);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** 글의 첫 소제목. "N월 회고"뿐인 소제목은 건너뛴다. 없으면 null */
+export function firstHeading(content: string): string | null {
+  const trimmed = content.trim();
+  if (trimmed.startsWith('{"type":"doc"')) {
+    try {
+      return tiptapHeading(JSON.parse(trimmed));
+    } catch {
+      // JSON이 깨졌으면 마크다운으로 읽는다
+    }
+  }
+  for (const line of trimmed.split("\n")) {
+    const text = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line)?.[1]?.trim();
+    if (text && !isGenericMonthTitle(text)) return text;
+  }
+  return null;
 }
 
 const squash = (text: string) => stripMarkdown(text).replace(/\s/g, "");
@@ -355,7 +393,13 @@ export function computeYearStats(input: {
         const p = posts.find(
           (x) => x.memberId === memberId && monthOf(x.session) === month,
         );
-        return p ? { retroId: p.id, title: p.title } : null;
+        if (!p) return null;
+        const heading = isGenericMonthTitle(p.title)
+          ? firstHeading(p.content)
+          : null;
+        return heading
+          ? { retroId: p.id, title: p.title, heading }
+          : { retroId: p.id, title: p.title };
       }),
     })),
   };
