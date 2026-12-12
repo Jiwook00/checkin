@@ -146,11 +146,12 @@ describe("D2 데모 인증", () => {
 
   it("D2 가상 멤버 1명으로 바로 로그인된 상태이고 관리자가 아니다", () => {
     const auth = readAuth();
-    expect(auth.sessionUserId).toBe("demo");
+    expect(auth.sessionUserId).toBe("00000000-0000-4000-8000-000000000001");
     expect(auth.authState).toMatchObject({
       status: "authenticated",
       member: {
-        id: "demo",
+        id: "00000000-0000-4000-8000-000000000001",
+        nickname: "도토리",
         is_admin: false,
         discord_linked: false,
         notify_comment_dm: false,
