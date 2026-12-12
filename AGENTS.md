@@ -51,6 +51,7 @@ supabase functions deploy parse-content # Deploy
 - `supabase/functions/discord-interactions/` — 디스코드 봇 HTTP Interactions 진입점 (ADR 0011). JWT 검증 없이 Ed25519 서명이 유일한 관문이라 `--no-verify-jwt`로 배포한다. 슬래시 커맨드(type 2)는 `data.name`으로 `commands/`의 핸들러에 분기한다 (`/기여`, ADR 0015, `/회고시작` #217 — 회고 음성 채널 채팅에서 관리자가 그날 발표 순서·링크를 공개로 올린다). 커맨드를 추가·변경하면 `scripts/discord-register-commands.ts`를 다시 돌려 길드에 등록한다
 - `supabase/functions/_shared/reminder/` — 리마인더 생성 코어. 평가 하네스(`scripts/eval/`)와 Edge Function이 함께 import한다. 프롬프트·요청 객체를 바꾸면 하네스 호출 캐시와 평가 기준선이 끊긴다
 - `supabase/migrations/` — SQL migration files
+- `scripts/year-review/` — 연말 결산 "체크아웃" 초안 만들기(`build.ts`, 운영 DB 읽기 + 글마다 AI 뽑기 → `local/checkout-<연도>/draft.json`)와 올리기(`upload.ts`, owner 확인 뒤). 결과는 `checkin_year_reviews`에 있고 모양은 `src/lib/year-review.ts` (#309)
 
 **Database** (Supabase)
 
