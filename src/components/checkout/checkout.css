@@ -1,0 +1,19 @@
+@keyframes checkout-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkout-bar {
+    transform: scaleY(0);
+  }
+
+  .checkout-bar[data-visible="true"] {
+    animation: checkout-bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1)
+      var(--bar-delay) both;
+  }
+}

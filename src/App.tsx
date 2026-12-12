@@ -83,6 +83,10 @@ const UpdatesPage = lazy(loadUpdatesPage);
 const ProfilePage = lazy(loadProfilePage);
 const PhotoAlbumPage = lazy(loadPhotoAlbumPage);
 const WritePage = lazy(loadWritePage);
+// 출시 전에는 빌드에서 체크아웃 화면을 제외한다 (#316).
+const CheckoutPage = import.meta.env.DEV
+  ? lazy(() => import("./components/checkout/CheckoutPage"))
+  : null;
 const DemoApp = IS_DEMO
   ? lazy(async () => {
       const [{ useDemoAuth }, { default: DemoGuardProvider }] =
@@ -191,6 +195,7 @@ function AppSession({
     pathname === "/" || recordRoute.year !== null || recordRoute.month !== null;
   const legacyRecord = useMatch(LEGACY_RECORD_ROUTE);
   const legacyArticle = useMatch("/articles/:id");
+  const checkoutRoute = useMatch("/checkout/2026");
   const isWriting = useMatch("/write/:id?") !== null;
   const isRecordList = isRecord && !recordRoute.id;
   const isProfile = pathname === "/profile";
@@ -531,6 +536,18 @@ function AppSession({
         onLocalLogin={(email) => void signInAsLocalSeed(email)}
         error={authState.error}
       />
+    );
+  }
+
+  if (CheckoutPage && !IS_DEMO && checkoutRoute) {
+    return (
+      <Suspense
+        fallback={
+          <EmptyState kind="loading" title="체크아웃을 불러오는 중이에요" />
+        }
+      >
+        <CheckoutPage />
+      </Suspense>
     );
   }
 
