@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { checkCheckoutOg } from "./checkout-og.mjs";
 
 export const MAX_FIRST_JS_GZIP_KB = 200;
 // 첫 화면에 있으면 안 되는 코드. 번들 안의 흔적으로 찾는다
@@ -69,6 +70,8 @@ async function main() {
   try {
     const { files, kb, problems } = checkBundle(dist);
     console.log(`첫 화면 JS ${files.length}개, gzip ${kb.toFixed(0)}KB`);
+    // 같은 빌드로 링크 미리보기 HTML도 본다 (V58)
+    problems.push(...checkCheckoutOg(dist));
     if (problems.length > 0) {
       for (const problem of problems) console.error(`✗ ${problem}`);
       process.exit(1);
