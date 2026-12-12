@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.10.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.9.0...checkin-v1.10.0) (2026-12-12)
+
+
+### Features
+
+* /checkout/2026에만 링크 미리보기 og 태그를 넣는다 ([#316](https://github.com/Jiwook00/checkin/issues/316)) ([ce9ca28](https://github.com/Jiwook00/checkin/commit/ce9ca28091a590c7f779e22e03a608f7e660e100)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 2026 체크아웃 입장 화면과 시작 연출 ([fe917cf](https://github.com/Jiwook00/checkin/commit/fe917cf909b4ad0cd606170a235a1aa19e7ec39e))
+* 2026 체크아웃 입장 화면과 시작 연출 ([7f0fc82](https://github.com/Jiwook00/checkin/commit/7f0fc82f84ad7ea19889f9f9f310395b7c4e6da5)), closes [#307](https://github.com/Jiwook00/checkin/issues/307) [#314](https://github.com/Jiwook00/checkin/issues/314)
+* 2026 체크아웃 표지와 숫자 코너 추가 ([4590c2f](https://github.com/Jiwook00/checkin/commit/4590c2ffda6c5610a04797d79adbb1882233667d))
+* 2026 체크아웃 표지와 숫자 코너 추가 ([b582bf8](https://github.com/Jiwook00/checkin/commit/b582bf8fe1a2dc0addfe27cdf4fdffa4beedb676)), closes [#310](https://github.com/Jiwook00/checkin/issues/310)
+* 기록 화면 체크아웃 띠를 더하고 체크아웃 화면을 운영에 연다 ([#316](https://github.com/Jiwook00/checkin/issues/316)) ([0050675](https://github.com/Jiwook00/checkin/commit/00506755a092d8a56661506dae67f3b4cdb50d0e)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 연말 결산 데이터 모양과 숫자 계산을 정한다 ([#309](https://github.com/Jiwook00/checkin/issues/309)) ([e9d6b54](https://github.com/Jiwook00/checkin/commit/e9d6b54724d5f6df74468517b93f16514dc39a5a))
+* 연말 결산 초안 만들기·올리기 스크립트 ([#309](https://github.com/Jiwook00/checkin/issues/309)) ([50b6015](https://github.com/Jiwook00/checkin/commit/50b60155a4009151894b2d8cf77206ff3b9de682))
+* 연말 결산 표 checkin_year_reviews를 만든다 ([#309](https://github.com/Jiwook00/checkin/issues/309)) ([1423494](https://github.com/Jiwook00/checkin/commit/1423494b5878899a027398207278d6fb128bbae6))
+* 체크아웃 02 올해의 ○○ 서랍과 옆 패널·아래 시트 ([#311](https://github.com/Jiwook00/checkin/issues/311)) ([f3ce591](https://github.com/Jiwook00/checkin/commit/f3ce5917af2954184b19e62f70aeefc568d63de5))
+* 체크아웃 02 올해의 ○○ 서랍과 옆 패널·아래 시트 ([#311](https://github.com/Jiwook00/checkin/issues/311)) ([8a5a9f7](https://github.com/Jiwook00/checkin/commit/8a5a9f77e94c6df21d51d88e96981a9ab43f3bfc)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 체크아웃 05 어워드·06 열한 달·07 1월의 나 ([#313](https://github.com/Jiwook00/checkin/issues/313)) ([8b87c16](https://github.com/Jiwook00/checkin/commit/8b87c16b00b100f46b92623e0b5309592a1917d1))
+* 체크아웃 05 어워드·06 열한 달·07 1월의 나 ([#313](https://github.com/Jiwook00/checkin/issues/313)) ([14f4fe9](https://github.com/Jiwook00/checkin/commit/14f4fe9307c19ca8117f4d57660a80ce6089b427)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 체크아웃 공통 질문과 우리의 교집합 추가 ([ce8fc98](https://github.com/Jiwook00/checkin/commit/ce8fc98749c3585df7c78802f65ae7b73071b10c))
+* 체크아웃 공통 질문과 우리의 교집합 추가 ([8e17d25](https://github.com/Jiwook00/checkin/commit/8e17d255411af5c5f7746476e778351db93bb26c)), closes [#312](https://github.com/Jiwook00/checkin/issues/312)
+* 체크아웃 데이터 — 연말 결산 표와 만들기 스크립트 ([#309](https://github.com/Jiwook00/checkin/issues/309)) ([1f72448](https://github.com/Jiwook00/checkin/commit/1f724487d8b289c4f27d66cc9ea805173ec96106))
+* 체크아웃 링크 미리보기·진입 띠·출시 준비 ([#316](https://github.com/Jiwook00/checkin/issues/316)) ([65bb1be](https://github.com/Jiwook00/checkin/commit/65bb1be33ed08d19fd7543d1798f4ebe43602fdf))
+* 체크아웃 마지막 장과 1월 투표 초대장 추가 ([7542a56](https://github.com/Jiwook00/checkin/commit/7542a56deefdccdbccc7ec81ea677ea883c106a2))
+* 체크아웃 마지막 장과 1월 투표 초대장 추가 ([fac7e56](https://github.com/Jiwook00/checkin/commit/fac7e565acf320adae88a833dfb0363468c41926)), closes [#315](https://github.com/Jiwook00/checkin/issues/315)
+* 확인한 결산에 열한 달 소제목만 채우는 스크립트 ([#316](https://github.com/Jiwook00/checkin/issues/316)) ([d9ba2bd](https://github.com/Jiwook00/checkin/commit/d9ba2bda8c1a847fdc46ef5e645762ec800e1efc)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+
+
+### Bug Fixes
+
+* 일부러 옆으로 미는 줄은 가로 스크롤 검사에서 제외 ([a17f836](https://github.com/Jiwook00/checkin/commit/a17f8362b760306404fc160037052f5b13c2f120))
+* 체크아웃 초안 정리 — 중복 글 제외·발췌 원문 검사·사진 거르기 ([6b60157](https://github.com/Jiwook00/checkin/commit/6b6015704446c540c553dc6289fa73f37cb60331))
+* 체크아웃 초안 정리 — 중복 글 제외·발췌 원문 검사·사진 거르기 (Refs [#307](https://github.com/Jiwook00/checkin/issues/307)) ([8c0178f](https://github.com/Jiwook00/checkin/commit/8c0178f3d64d9d1a1fe3f1d6d2ff237e705ae434))
+* 한 줄의 미학 어워드가 비던 것을 고친다 ([#309](https://github.com/Jiwook00/checkin/issues/309)) ([68ec432](https://github.com/Jiwook00/checkin/commit/68ec432bb717bdbfa02db24f4dfb14ac26a15e50))
+
 ## [1.9.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.8.0...checkin-v1.9.0) (2026-12-12)
 
 
