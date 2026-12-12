@@ -227,7 +227,9 @@ export function firstHeading(content: string): string | null {
     }
   }
   for (const line of trimmed.split("\n")) {
-    const text = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line)?.[1]?.trim();
+    const raw = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line)?.[1];
+    // 굵게·기울임·코드 기호는 글자가 아니다
+    const text = raw?.replace(/[*_`]/g, "").trim();
     if (text && !isGenericMonthTitle(text)) return text;
   }
   return null;
@@ -467,4 +469,36 @@ export function statAwards(
       stat: shortest ? `${shortest.posts}편 평균 ${fmt(shortAvg)}자` : "",
     },
   ];
+}
+
+/**
+ * 이미 확인한 결산의 timeline에 열한 달 소제목(heading)만 더한다 (#316).
+ * 제목이 "N월 회고"뿐인 칸만 채우고, 이미 heading이 있는 칸과 다른 키(AI로 뽑은 내용)는 그대로 둔다.
+ * contents에 글이 없는 칸은 missing에 글 id를 담는다.
+ */
+export function fillTimelineHeadings<
+  T extends { timeline: YearReviewTimelineRow[] },
+>(
+  data: T,
+  contents: ReadonlyMap<string, string>,
+): { data: T; filled: number; missing: string[] } {
+  let filled = 0;
+  const missing: string[] = [];
+  const timeline = data.timeline.map((row) => ({
+    ...row,
+    cells: row.cells.map((cell) => {
+      if (!cell || cell.heading || !isGenericMonthTitle(cell.title))
+        return cell;
+      const content = contents.get(cell.retroId);
+      if (content === undefined) {
+        missing.push(cell.retroId);
+        return cell;
+      }
+      const heading = firstHeading(content);
+      if (!heading) return cell;
+      filled += 1;
+      return { ...cell, heading };
+    }),
+  }));
+  return { data: { ...data, timeline }, filled, missing };
 }
