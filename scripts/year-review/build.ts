@@ -616,7 +616,7 @@ md.push(
 );
 for (const r of data.timeline)
   md.push(
-    `| ${r.who} | ${r.cells.map((c) => (c ? cell(c.title) : "")).join(" | ")} |`,
+    `| ${r.who} | ${r.cells.map((c) => (c ? cell(c.heading ? `${c.title} → ${c.heading}` : c.title) : "")).join(" | ")} |`,
   );
 md.push("", "## 07 1월의 나에게서", "");
 for (const pl of plans) {

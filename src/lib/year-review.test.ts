@@ -3,6 +3,8 @@ import {
   computeYearStats,
   countChars,
   excerptInSource,
+  firstHeading,
+  isGenericMonthTitle,
   isNoticePost,
   pickImages,
   retroPlainText,
@@ -270,5 +272,61 @@ describe("연말 결산 발췌·사진", () => {
       ),
     ).toEqual([urls[0]]);
     expect(pickImages(urls, content)).toEqual(urls.slice(0, 4));
+  });
+});
+
+describe("연말 결산 열한 달 제목", () => {
+  it("V55 'N월 회고'뿐인 제목은 첫 소제목을 같이 담고, 그 밖의 제목은 소제목을 담지 않는다", () => {
+    const heading = JSON.stringify({
+      type: "doc",
+      content: [
+        { type: "paragraph", content: [{ type: "text", text: "머리말" }] },
+        {
+          type: "heading",
+          content: [
+            { type: "text", text: "월동 " },
+            { type: "text", text: "준비" },
+          ],
+        },
+      ],
+    });
+    expect(firstHeading(heading)).toBe("월동 준비");
+    expect(firstHeading("본문\n\n## 가을 이야기\n끝")).toBe("가을 이야기");
+    expect(firstHeading("# 10월 회고\n## 진짜 소제목")).toBe("진짜 소제목");
+    expect(firstHeading("소제목이 없는 글")).toBeNull();
+    expect(isGenericMonthTitle("10월 회고")).toBe(true);
+    expect(isGenericMonthTitle(" 2026년 11월 회고 ")).toBe(true);
+    expect(isGenericMonthTitle("짝사랑")).toBe(false);
+
+    const base = {
+      memberId: "m1",
+      nickname: "원",
+      createdAt: "2026-01-01T00:00:00Z",
+    };
+    const { timeline } = computeYearStats({
+      year: 2026,
+      posts: [
+        {
+          ...base,
+          id: "a",
+          title: "10월 회고",
+          session: "2026-10",
+          content: heading,
+        },
+        {
+          ...base,
+          id: "b",
+          title: "짝사랑",
+          session: "2026-11",
+          content: heading,
+        },
+      ],
+      comments: [],
+      reactions: [],
+    });
+    expect(timeline[0]!.cells).toEqual([
+      { retroId: "a", title: "10월 회고", heading: "월동 준비" },
+      { retroId: "b", title: "짝사랑" },
+    ]);
   });
 });

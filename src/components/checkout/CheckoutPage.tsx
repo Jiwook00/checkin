@@ -12,6 +12,9 @@ import type { CssVars } from "../record/cssVars";
 import EmptyState from "../paper/EmptyState";
 import CheckoutIntro from "./CheckoutIntro";
 import CheckoutNumbers from "./CheckoutNumbers";
+import CheckoutAwards from "./CheckoutAwards";
+import CheckoutTimeline from "./CheckoutTimeline";
+import CheckoutPlans from "./CheckoutPlans";
 import CheckoutEnding from "./CheckoutEnding";
 import CheckoutShelves from "./CheckoutShelves";
 import CheckoutHighlights from "./CheckoutHighlights";
@@ -92,7 +95,9 @@ export default function CheckoutPage({
               <CheckoutNumbers review={review} />
               <CheckoutShelves review={review} />
               <CheckoutHighlights review={review} />
-              {/* 05~07 코너 자리 */}
+              <CheckoutAwards review={review} />
+              <CheckoutTimeline review={review} />
+              <CheckoutPlans review={review} />
               <CheckoutEnding activePoll={activePoll} memberId={memberId} />
             </>
           )}
