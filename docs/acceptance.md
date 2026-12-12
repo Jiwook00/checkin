@@ -196,6 +196,7 @@
 | F33 | `src/`에 옛 기본 토큰 클래스·변수(`bg-canvas`, `bg-surface-*`, `text-ink`, `text-body`, `text-muted*`, `border-hairline*`, `bg-primary*`, `text-on-*`, `brand-accent`, `badge-*`)와 Tailwind 기본 팔레트 색(`red-*`, `emerald-*`, `text-white`, `bg-black/5` 등)이 남지 않는다. `npm run check`와 CI가 검사 스크립트(`scripts/check-design-tokens.mjs`)로 막는다. 1280px·390px 전체 e2e가 통과한다                                     |
 | F34 | `/articles/:id`·`/vote`·`VotePage`의 불러오는 중·오류와 로그인 확인 중 화면은 `EmptyState`(카드 종이 칸, 반경 16px)다. 상단 오류 토스트(로그아웃 실패 등)와 조회 경고 배너(공지·반응 수·공통 질문)는 `PaperNotice` 오류 모양(선 1px·반경 12px·그림자 없음)이다. `lottie-react`와 `dice-shake.json`은 `package.json`·`src/`에 남지 않는다. 1280px·390px                                                                                 |
 | F35 | 시드 서연 계정의 `/profile`에 "받은 댓글" 칸이 있고, 관리자가 서연 글에 단 댓글이 한 줄(댓글 쓴 사람·모임 달과 글 제목·댓글 첫 줄)로 보인다. 누르면 그 글의 `/YYYY/MM/:id#comment-<id>`가 열리고 그 댓글이 보인다. 1280px에서는 오른쪽 설정 위, 390px에서는 최근 글 아래에 놓인다 (V35)                                                                                                                                                |
+| F36 | 개발 모드의 `/checkout/2026`은 비멤버에게 데이터 조회 없이 로그인 화면을 보여 주고 로그인 뒤 같은 주소를 연다. 결산 조회 중·빈 상태를 안내한다. 움직임 줄이기 설정에서는 숫자 네 개와 달별 막대 열한 개를 최종 상태로 보여 준다. 1280px·390px·360px에서 가로 스크롤이 없다 (#310)                                                                                                                                                      |
 
 ## D. 둘러보기
 
