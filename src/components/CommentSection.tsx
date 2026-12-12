@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Comment, Reaction, ReactionTargetType } from "../types";
 import { appNow } from "../lib/clock";
+import { IS_DEMO } from "../lib/demo/mode";
+import { useDemoGuard } from "../hooks/useDemoGuard";
 import { addComment, deleteComment, fetchComments } from "../lib/comments";
 import {
   fetchReactions,
@@ -52,6 +54,7 @@ export default function CommentSection({
   currentMemberId,
   onCommentCountChange,
 }: CommentSectionProps) {
+  const guard = useDemoGuard();
   const [comments, setComments] = useState<Comment[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [draft, setDraft] = useState("");
@@ -138,6 +141,7 @@ export default function CommentSection({
   };
 
   const handleSubmit = async () => {
+    if (guard()) return;
     const body = draft.trim();
     if (!body || submitting) return;
     setSubmitting(true);
@@ -157,6 +161,7 @@ export default function CommentSection({
   };
 
   const handleDelete = async (id: string) => {
+    if (guard()) return;
     setChangeError(null);
     try {
       await deleteComment(id);
@@ -290,6 +295,20 @@ export default function CommentSection({
             as="textarea"
             label="댓글 쓰기"
             value={draft}
+            readOnly={IS_DEMO}
+            onClick={guard}
+            onKeyDown={(event) => {
+              if (
+                IS_DEMO &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                (event.key.length === 1 || event.key === "Enter")
+              ) {
+                event.preventDefault();
+                guard();
+              }
+            }}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="한마디 남기…"
             rows={2}
@@ -302,7 +321,7 @@ export default function CommentSection({
             <PaperButton
               size="sm"
               onClick={() => void handleSubmit()}
-              disabled={!draft.trim() || submitting}
+              disabled={(!IS_DEMO && !draft.trim()) || submitting}
             >
               남기기
             </PaperButton>

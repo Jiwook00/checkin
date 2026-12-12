@@ -1,5 +1,6 @@
 import type { Retrospective, RetrospectiveBody } from "../types";
 import { parseErrorMessage } from "./parse-errors";
+import { assertCanWrite } from "./demo/write-guard";
 import { supabase } from "./supabase";
 
 type RefreshedArticle = RetrospectiveBody &
@@ -39,6 +40,7 @@ function failureMessage(
 }
 
 export async function refreshArticle(id: string): Promise<RefreshResult> {
+  assertCanWrite();
   const { data, response } = await supabase.functions.invoke<RefreshResponse>(
     "parse-content",
     { body: { article_id: id } },

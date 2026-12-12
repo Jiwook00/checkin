@@ -3,6 +3,7 @@ import type {
   RetrospectiveBody,
   RetrospectiveEngagement,
 } from "../types";
+import { assertCanWrite } from "./demo/write-guard";
 import { IS_DEMO } from "./demo/mode";
 import { supabase } from "./supabase";
 
@@ -164,6 +165,7 @@ export function createRetrospectiveBodyCache() {
 export async function deleteRetrospective(
   id: string,
 ): Promise<RetrospectiveBody> {
+  assertCanWrite();
   const { data, error } = await supabase
     .from("checkin_retrospectives")
     .delete()

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useDemoGuard } from "../../hooks/useDemoGuard";
 import type { ArticleRefreshStatus } from "../../lib/article-refresh";
 import { getArticleAvatar } from "../../lib/avatar";
 import { getRecordNeighbors, type RecordMeeting } from "../../lib/record";
@@ -143,6 +144,7 @@ export default function RecordReader({
   refreshStatus,
   onRefresh,
 }: RecordReaderProps) {
+  const guard = useDemoGuard();
   const navigate = useNavigate();
   const panel = useRef<HTMLElement>(null);
   const monthPath = recordPath(meeting.month);
@@ -155,6 +157,7 @@ export default function RecordReader({
   const actionsBusy = deleting || refreshStatus?.phase === "pending";
 
   const deleteArticle = async () => {
+    if (guard()) return;
     if (!window.confirm("이 회고 글을 삭제할까요?")) return;
     setDeleting(true);
     setDeleteError(false);
@@ -304,7 +307,9 @@ export default function RecordReader({
                 type="button"
                 className={readerButton}
                 disabled={actionsBusy}
-                onClick={() => onEdit(article)}
+                onClick={() => {
+                  if (!guard()) onEdit(article);
+                }}
               >
                 글 수정
               </button>
@@ -323,7 +328,7 @@ export default function RecordReader({
                     className={`${readerButton} aria-disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper-ink`}
                     aria-disabled={actionsBusy}
                     onClick={() => {
-                      if (actionsBusy) return;
+                      if (actionsBusy || guard()) return;
                       setDeleteError(false);
                       void onRefresh(article.id);
                     }}

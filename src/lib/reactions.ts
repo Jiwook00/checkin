@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import type { Reaction, ReactionGroup, ReactionTargetType } from "../types";
+import { assertCanWrite } from "./demo/write-guard";
 import { IS_DEMO } from "./demo/mode";
 
 // 글 + 그 글의 댓글들에 달린 반응을 한 번에 가져온다.
@@ -53,6 +54,7 @@ export async function toggleReaction(
   memberId: string,
   mine: boolean,
 ): Promise<void> {
+  assertCanWrite();
   if (mine) {
     const { error } = await supabase.from("checkin_reactions").delete().match({
       target_type: targetType,

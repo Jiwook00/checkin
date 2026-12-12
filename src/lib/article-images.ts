@@ -1,3 +1,4 @@
+import { assertCanWrite } from "./demo/write-guard";
 import { supabase } from "./supabase";
 
 interface NewArticle {
@@ -19,6 +20,7 @@ export async function saveUploadedImages(
   article: NewArticle,
   urlMap: Map<string, string>,
 ): Promise<boolean> {
+  assertCanWrite();
   let content_html = article.content_html ?? "";
   let content_markdown = article.content_markdown ?? "";
   for (const [original, uploaded] of urlMap) {
