@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { fetchYearReview } from "../../lib/year-review-query";
 import type { YearReviewData } from "../../lib/year-review";
+import type { VotePoll } from "../../types";
 import type { CssVars } from "../record/cssVars";
 import EmptyState from "../paper/EmptyState";
 import CheckoutNumbers from "./CheckoutNumbers";
+import CheckoutEnding from "./CheckoutEnding";
 
-export default function CheckoutPage() {
+export default function CheckoutPage({
+  activePoll,
+  memberId,
+}: {
+  activePoll: VotePoll | null | "error" | undefined;
+  memberId: string;
+}) {
   const [review, setReview] = useState<YearReviewData | null | "error">();
 
   useEffect(() => {
@@ -34,6 +42,7 @@ export default function CheckoutPage() {
           <>
             <CheckoutCover review={review} />
             <CheckoutNumbers review={review} />
+            <CheckoutEnding activePoll={activePoll} memberId={memberId} />
           </>
         )}
       </div>

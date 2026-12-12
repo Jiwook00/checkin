@@ -546,7 +546,10 @@ function AppSession({
           <EmptyState kind="loading" title="체크아웃을 불러오는 중이에요" />
         }
       >
-        <CheckoutPage />
+        <CheckoutPage
+          activePoll={pollError ? "error" : activePoll}
+          memberId={authState.member.id}
+        />
       </Suspense>
     );
   }
