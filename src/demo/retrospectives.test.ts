@@ -1,5 +1,6 @@
 // D4 둘러보기 예시 데이터 B: 회고 글·댓글·반응 (#294, 에픽 #290)
 import { describe, expect, it } from "vitest";
+import { DEMO_NOW as DEMO_NOW_DATE } from "../lib/clock";
 import {
   getAnnualReviewYear,
   getMeetingMonth,
@@ -16,8 +17,8 @@ import {
   DEMO_RETROSPECTIVE_BODIES,
 } from "./retrospectives";
 
-// 둘러보기의 "오늘"(2027-01-20). 시계 상수는 예시 데이터 A(#293)가 들이므로 여기서는 값만 쓴다
-const DEMO_NOW = Date.parse("2027-01-20T00:00:00+09:00");
+// 둘러보기의 "오늘"(2027-01-20)
+const DEMO_NOW = DEMO_NOW_DATE.getTime();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MEMBERS = Object.entries(DEMO_MEMBER_IDS);
 const MEMBER_BY_ID = new Map<string, string>(

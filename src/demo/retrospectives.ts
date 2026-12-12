@@ -6,18 +6,26 @@ import { LATTE_DRAFTS } from "./drafts/latte";
 import { MINT_DRAFTS } from "./drafts/mint";
 import { SAEBYEOKCODER_DRAFTS } from "./drafts/saebyeokcoder";
 import type { ArticleDraft } from "./drafts/types";
+import { DEMO_MEMBERS } from "./members";
 
-// 가상 멤버 id. 예시 데이터 A(#293)의 members.ts가 같은 값을 갖는다.
-// #293이 병합되면 이 상수는 지우고 members.ts에서 가져온다 (#294)
-export const DEMO_MEMBER_IDS = {
-  도토리: "00000000-0000-4000-8000-000000000001",
-  새벽코더: "00000000-0000-4000-8000-000000000002",
-  민트: "00000000-0000-4000-8000-000000000003",
-  구름: "00000000-0000-4000-8000-000000000004",
-  라떼: "00000000-0000-4000-8000-000000000005",
-} as const;
+type DemoMemberRow = (typeof DEMO_MEMBERS)[number];
 
-export type DemoNickname = keyof typeof DEMO_MEMBER_IDS;
+export type DemoNickname = DemoMemberRow["nickname"];
+
+function memberId(nickname: DemoNickname): string {
+  const member = DEMO_MEMBERS.find((row) => row.nickname === nickname);
+  if (!member) throw new Error(`예시 멤버가 없어요: ${nickname}`);
+  return member.id;
+}
+
+// 닉네임 → 가상 멤버 id. 멤버 정보는 members.ts(#293)가 갖고 있다
+export const DEMO_MEMBER_IDS: Readonly<Record<DemoNickname, string>> = {
+  도토리: memberId("도토리"),
+  새벽코더: memberId("새벽코더"),
+  민트: memberId("민트"),
+  구름: memberId("구름"),
+  라떼: memberId("라떼"),
+};
 
 // 멤버마다 쓰는 블로그. 모두 실제로 열리지 않는 가상 주소(.example)다
 const AUTHORS: ReadonlyArray<{
