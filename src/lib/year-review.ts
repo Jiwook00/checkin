@@ -335,8 +335,10 @@ export function statAwards(
   const comments = top((m) => m.comments);
   // 짧고 굵게: 3편 이상 쓴 사람 중 평균 글자가 가장 적은 사람
   const pool = members.filter((m) => m.posts >= 3);
-  const short = top((m) => -Math.round(m.chars / m.posts), pool);
-  const shortest = pool.find((m) => short.winners.includes(m.who));
+  const avg = (m: YearReviewMemberStats) => Math.round(m.chars / m.posts);
+  const shortAvg = Math.min(...pool.map(avg));
+  const shortWinners = pool.filter((m) => avg(m) === shortAvg);
+  const shortest = shortWinners[0];
   const fmt = (n: number) => n.toLocaleString("ko-KR");
   return [
     {
@@ -371,8 +373,8 @@ export function statAwards(
       id: "short",
       name: "한 줄의 미학",
       rule: "가장 짧고 굵게 쓴 사람 (3편 이상)",
-      winners: short.winners,
-      stat: shortest ? `${shortest.posts}편 평균 ${fmt(-short.best)}자` : "",
+      winners: shortWinners.map((m) => m.who),
+      stat: shortest ? `${shortest.posts}편 평균 ${fmt(shortAvg)}자` : "",
     },
   ];
 }

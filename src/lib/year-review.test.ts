@@ -4,6 +4,7 @@ import {
   countChars,
   isNoticePost,
   retroPlainText,
+  statAwards,
   type YearReviewSourcePost,
 } from "./year-review";
 
@@ -144,5 +145,34 @@ describe("연말 결산 숫자", () => {
       { month: 3, posts: 1 },
     ]);
     expect(r.stats.firstPoster).toEqual({ who: ["벨라", "대니"], count: 1 });
+  });
+
+  it("V41 어워드는 동점이면 모두 받고, 한 줄의 미학은 3편 이상 쓴 사람 중 평균 글자가 가장 적은 사람이다", () => {
+    const m = (who: string, posts: number, chars: number, months = posts) => ({
+      who,
+      posts,
+      months,
+      chars,
+      comments: 0,
+      firsts: 0,
+    });
+    const awards = statAwards(
+      [
+        m("대니", 10, 16000),
+        m("벨라", 10, 12000),
+        m("매드", 4, 212),
+        m("케이트", 2, 10),
+      ],
+      11,
+    );
+    const byId = Object.fromEntries(awards.map((a) => [a.id, a]));
+    expect(byId.calendar).toMatchObject({
+      winners: ["대니", "벨라"],
+      stat: "11번 중 10번",
+    });
+    expect(byId.short).toMatchObject({
+      winners: ["매드"],
+      stat: "4편 평균 53자",
+    });
   });
 });
