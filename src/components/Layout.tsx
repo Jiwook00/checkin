@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import type { Member } from "../hooks/useAuth";
+import { IS_DEMO } from "../lib/demo/mode";
 import IconRail from "./record/IconRail";
 import MobileTopBar from "./record/MobileTopBar";
 import { RECORD_NAV_ITEMS } from "./record/navItems";
@@ -27,7 +28,8 @@ export default function Layout({
   const navigation = {
     activePath: record || fullBleed ? "/" : admin ? "/admin" : pathname,
     items: RECORD_NAV_ITEMS.filter(
-      (item) => member.is_admin || !item.adminOnly,
+      (item) =>
+        (!IS_DEMO || !item.hideInDemo) && (member.is_admin || !item.adminOnly),
     ),
   };
 

@@ -6,6 +6,7 @@ export interface RecordNavItem {
   to: string;
   icon: ReactNode;
   adminOnly?: boolean;
+  hideInDemo?: boolean;
 }
 
 export const RECORD_NAV_ITEMS: RecordNavItem[] = [
@@ -32,6 +33,7 @@ export const RECORD_NAV_ITEMS: RecordNavItem[] = [
   {
     label: "사진첩",
     to: "/photos",
+    hideInDemo: true,
     icon: (
       <>
         <rect x="4" y="5" width="16" height="14" rx="3" />

@@ -8,6 +8,7 @@ import type {
 } from "../types";
 import { usesHourGrid } from "../types";
 import { clockTime, parseCalendarDate } from "./calendar-date";
+import { IS_DEMO } from "./demo/mode";
 
 // 사진이 없는 멤버의 얼굴 바탕. 달 색과 짝인 글자색(`month-N-ink`)을 함께 쓴다
 const AVATAR_COLORS = [
@@ -27,6 +28,10 @@ export function memberColorClass(memberId: string): string {
 }
 
 export async function getActivePoll(): Promise<VotePoll | null> {
+  if (IS_DEMO) {
+    const { DEMO_POLLS } = await import("../demo/polls");
+    return DEMO_POLLS.find((poll) => poll.status === "open") ?? null;
+  }
   // open poll 우선, 없으면 가장 최근 confirmed
   const { data: openPoll, error: openError } = await supabase
     .from("checkin_vote_polls")
@@ -62,6 +67,10 @@ export type ConfirmedPoll = Pick<
 >;
 
 export async function getConfirmedPolls(): Promise<ConfirmedPoll[]> {
+  if (IS_DEMO) {
+    const { DEMO_POLLS } = await import("../demo/polls");
+    return DEMO_POLLS.filter((poll) => poll.status === "confirmed");
+  }
   const { data, error } = await supabase
     .from("checkin_vote_polls")
     .select(
@@ -77,6 +86,12 @@ export async function getConfirmedPolls(): Promise<ConfirmedPoll[]> {
 export async function getPendingPolls(): Promise<
   Pick<VotePoll, "year" | "month" | "status">[]
 > {
+  if (IS_DEMO) {
+    const { DEMO_POLLS } = await import("../demo/polls");
+    return DEMO_POLLS.filter(
+      (poll) => poll.status === "open" || poll.status === "closed",
+    );
+  }
   const { data, error } = await supabase
     .from("checkin_vote_polls")
     .select("year, month, status")
@@ -97,13 +112,27 @@ export async function getVoteResponses(
   pollId: string,
   dates: DateInfo[],
 ): Promise<VoteResponse[]> {
+  if (IS_DEMO) {
+    const { DEMO_VOTE_RESPONSES } = await import("../demo/polls");
+    return normalizeVoteResponses(
+      DEMO_VOTE_RESPONSES.filter((response) => response.poll_id === pollId),
+      dates,
+    );
+  }
   const { data, error } = await supabase
     .from("checkin_vote_responses")
     .select("*")
     .eq("poll_id", pollId)
     .overrideTypes<StoredVoteResponse[], { merge: false }>();
   if (error) throw new Error(error.message);
-  return data.map((response) => ({
+  return normalizeVoteResponses(data, dates);
+}
+
+function normalizeVoteResponses(
+  responses: StoredVoteResponse[],
+  dates: DateInfo[],
+): VoteResponse[] {
+  return responses.map((response) => ({
     ...response,
     selected_dates: response.selected_dates.flatMap(({ date, hours }) => {
       // 예전 응답은 '일'만 저장했다. 당시 선택 화면에서 먼저 매칭한 후보를 사용한다.
@@ -127,6 +156,7 @@ export async function getVoteResponses(
 }
 
 export async function getTotalMemberCount(): Promise<number> {
+  if (IS_DEMO) return (await import("../demo/members")).DEMO_MEMBERS.length;
   const { count, error } = await supabase
     .from("checkin_members")
     .select("*", { count: "exact", head: true });
@@ -140,6 +170,15 @@ export interface MemberInfo {
 }
 
 export async function getMemberInfo(): Promise<Record<string, MemberInfo>> {
+  if (IS_DEMO) {
+    const { DEMO_MEMBERS } = await import("../demo/members");
+    return Object.fromEntries(
+      DEMO_MEMBERS.map(({ id, nickname, avatar_url }) => [
+        id,
+        { nickname, avatarUrl: avatar_url },
+      ]),
+    );
+  }
   const { data, error } = await supabase
     .from("checkin_members")
     .select("id, nickname, avatar_url")

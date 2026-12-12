@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { IS_DEMO } from "../lib/demo/mode";
 import { IS_LOCAL_SUPABASE, LOCAL_SEED_PASSWORD } from "../lib/local-dev";
-import { useDemoAuth } from "./useDemoAuth";
 
 const OAUTH_RETURN_URL = "checkin.oauthReturnUrl";
 
@@ -35,9 +33,9 @@ type AuthState =
   | { status: "unauthenticated"; error?: string }
   | { status: "authenticated"; member: Member; error?: string };
 
-export type AuthApi = ReturnType<typeof useLiveAuth>;
+export type AuthApi = ReturnType<typeof useAuth>;
 
-function useLiveAuth() {
+export function useAuth() {
   const [authState, setAuthState] = useState<AuthState>({ status: "loading" });
 
   const signInWithGoogle = async () => {
@@ -173,6 +171,3 @@ function useLiveAuth() {
     updateMember,
   };
 }
-
-// 모듈 상수라 렌더마다 같은 훅이 불린다. 둘러보기에서는 Supabase를 구독하지 않는다
-export const useAuth = IS_DEMO ? useDemoAuth : useLiveAuth;

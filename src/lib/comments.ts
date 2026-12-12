@@ -1,9 +1,16 @@
 import { supabase } from "./supabase";
 import type { Comment } from "../types";
+import { IS_DEMO } from "./demo/mode";
 
 export async function fetchComments(
   retrospectiveId: string,
 ): Promise<Comment[]> {
+  if (IS_DEMO) {
+    const { DEMO_COMMENTS } = await import("../demo/comments");
+    return DEMO_COMMENTS.filter(
+      (row) => row.retrospective_id === retrospectiveId,
+    );
+  }
   const { data, error } = await supabase
     .from("checkin_comments")
     .select("*, checkin_members!member_id(nickname, avatar_url)")

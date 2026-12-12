@@ -1,4 +1,5 @@
 import type { ReceivedComment } from "../types";
+import { IS_DEMO } from "./demo/mode";
 import { getMeetingMonth } from "./record";
 import { recordPath } from "./record-route";
 import { supabase } from "./supabase";
@@ -10,6 +11,11 @@ export const RECEIVED_COMMENT_COUNT = 3;
 export async function fetchReceivedComments(
   memberId: string,
 ): Promise<ReceivedComment[]> {
+  if (IS_DEMO) {
+    const { getDemoReceivedComments } =
+      await import("../demo/received-comments");
+    return getDemoReceivedComments(memberId, RECEIVED_COMMENT_COUNT);
+  }
   const { data, error } = await supabase
     .from("checkin_comments")
     .select(

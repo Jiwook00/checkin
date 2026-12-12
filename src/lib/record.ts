@@ -1,5 +1,6 @@
 import type { Retrospective, VotePoll } from "../types";
 import { clockTime, parseCalendarDate } from "./calendar-date";
+import { IS_DEMO } from "./demo/mode";
 
 type RecordArticle = Pick<
   Retrospective,
@@ -24,7 +25,7 @@ export type RecordMonthStatus =
   | "past-estimated"
   | "upcoming";
 
-export const FIRST_MEETING_MONTH = "2023-02";
+export const FIRST_MEETING_MONTH = IS_DEMO ? "2026-02" : "2023-02";
 
 // #175에서 확인된 날짜. 표에서 추정으로 표시한 달은 둘째 토요일 규칙으로 계산한다.
 const KNOWN_MEETING_DAYS: Readonly<Partial<Record<string, number>>> = {

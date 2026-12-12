@@ -33,6 +33,7 @@ import {
   saveAnnouncement,
 } from "./lib/announcements";
 import { appNow } from "./lib/clock";
+import { IS_DEMO } from "./lib/demo/mode";
 import EditArticleModal from "./components/EditArticleModal";
 import { getActivePoll } from "./lib/vote";
 import EmptyState from "./components/paper/EmptyState";
@@ -48,7 +49,7 @@ import {
 import Layout from "./components/Layout";
 import AddArticleModal from "./components/AddArticleModal";
 import LoginPage from "./components/LoginPage";
-import { takeOAuthReturnPath, useAuth } from "./hooks/useAuth";
+import { takeOAuthReturnPath, useAuth, type AuthApi } from "./hooks/useAuth";
 import RecordPage from "./components/record/RecordPage";
 import { getMeetingMonth, makeRecordPreview } from "./lib/record";
 import {
@@ -80,6 +81,17 @@ const UpdatesPage = lazy(loadUpdatesPage);
 const ProfilePage = lazy(loadProfilePage);
 const PhotoAlbumPage = lazy(loadPhotoAlbumPage);
 const WritePage = lazy(loadWritePage);
+const DemoApp = IS_DEMO
+  ? lazy(async () => {
+      const { useDemoAuth } = await import("./hooks/useDemoAuth");
+      return {
+        default: function DemoSession() {
+          const auth = useDemoAuth();
+          return <AppSession key={auth.sessionUserId} {...auth} />;
+        },
+      };
+    })
+  : null;
 const AdminRemindersPage = lazy(loadAdminReminders);
 const AdminAnnouncementsPage = lazy(loadAdminAnnouncements);
 const AdminHome = lazy(() =>
@@ -137,6 +149,16 @@ function extractStorageImagePaths(
 }
 
 export default function App() {
+  return DemoApp ? (
+    <Suspense fallback={null}>
+      <DemoApp />
+    </Suspense>
+  ) : (
+    <LiveApp />
+  );
+}
+
+function LiveApp() {
   const auth = useAuth();
   // 계정이 바뀌면 이전 계정에서 가져온 데이터도 함께 버린다.
   return <AppSession key={auth.sessionUserId} {...auth} />;
@@ -149,7 +171,7 @@ function AppSession({
   signInAsLocalSeed,
   signOut,
   updateMember,
-}: ReturnType<typeof useAuth>) {
+}: AuthApi) {
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname, search, hash } = location;
@@ -221,7 +243,7 @@ function AppSession({
     authState.status === "authenticated" ? authState.member.id : null;
 
   useEffect(() => {
-    if (!memberId) return;
+    if (IS_DEMO || !memberId) return;
     const returnPath = takeOAuthReturnPath();
     if (returnPath && returnPath !== "/" && pathname === "/")
       void navigate(returnPath, { replace: true });
@@ -596,24 +618,28 @@ function AppSession({
           <Route
             path="/write/:id?"
             element={
-              <WritePage
-                key={pathname}
-                memberId={authState.member.id}
-                defaultSession={defaultSession}
-                sessionQuestions={sessionQuestions}
-                onSave={() => {
-                  // 본문을 고쳤으니 받아 둔 본문을 버린다
-                  bodyCache.clear();
-                  void fetchArticles();
-                }}
-              />
+              IS_DEMO ? (
+                <Navigate to="/" replace />
+              ) : (
+                <WritePage
+                  key={pathname}
+                  memberId={authState.member.id}
+                  defaultSession={defaultSession}
+                  sessionQuestions={sessionQuestions}
+                  onSave={() => {
+                    // 본문을 고쳤으니 받아 둔 본문을 버린다
+                    bodyCache.clear();
+                    void fetchArticles();
+                  }}
+                />
+              )
             }
           />
           <Route
             path="/admin"
             element={
               // 관리자만 들어온다. 서버(RLS · Edge Function)도 is_checkin_admin()으로 따로 막는다
-              authState.member.is_admin ? (
+              !IS_DEMO && authState.member.is_admin ? (
                 <Outlet />
               ) : (
                 <Navigate to="/" replace />
@@ -656,7 +682,10 @@ function AppSession({
             </Route>
           </Route>
           <Route path="/updates" element={<UpdatesPage />} />
-          <Route path="/photos" element={<PhotoAlbumPage />} />
+          <Route
+            path="/photos"
+            element={IS_DEMO ? <Navigate to="/" replace /> : <PhotoAlbumPage />}
+          />
           <Route
             path="/profile"
             element={
