@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./index.css";
 import App from "./App.tsx";
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
+import { ROUTER_BASENAME } from "./lib/demo/mode";
 import { LEGACY_RECORD_ROUTE } from "./lib/record-route";
 import { handleChunkLoadFailure } from "./lib/screens";
 
@@ -19,7 +20,7 @@ const DevRoutes = import.meta.env.DEV
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={ROUTER_BASENAME}>
       <ErrorBoundary>
         <Routes>
           <Route path={LEGACY_RECORD_ROUTE} element={<App />} />
