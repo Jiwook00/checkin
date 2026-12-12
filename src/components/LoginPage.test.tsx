@@ -83,4 +83,34 @@ describe("로그인 화면", () => {
     expect(after).toContain(">민지<");
     expect(render({ local: false })).not.toContain("서연");
   });
+
+  it("D8 Google 버튼 아래 '또는'과 /demo로 가는 둘러보기 링크가 카드 안에 있다", () => {
+    const inside = card(render());
+    expect(inside).toContain("또는");
+    expect(inside).toMatch(/<a [^>]*href="\/demo"[^>]*>로그인 없이 둘러보기</);
+    expect(inside.indexOf("Google로 로그인")).toBeLessThan(
+      inside.indexOf("로그인 없이 둘러보기"),
+    );
+  });
+
+  it("D8 둘러보기는 line 버튼이고 먹색 버튼은 Google 하나뿐이다", () => {
+    const inside = card(render());
+    const link = inside.match(/<a [^>]*href="\/demo"[^>]*>/)?.[0] ?? "";
+    expect(link).toContain("bg-paper-card");
+    expect(link).not.toMatch(/(?<!:)bg-paper-ink/);
+  });
+
+  it("D8 가상 멤버 다섯 명의 얼굴과 안내 문구가 보인다", () => {
+    const inside = card(render());
+    expect(inside.match(/data-demo-face/g)).toHaveLength(5);
+    expect(inside).toContain(
+      "가상 멤버 5명이 쓴 1년 치 회고를 먼저 읽어 볼 수 있어요",
+    );
+  });
+
+  it("D8 로그인 오류가 있어도 둘러보기 입구는 그대로다", () => {
+    expect(render({ error: "접근 권한이 없는 계정입니다." })).toContain(
+      'href="/demo"',
+    );
+  });
 });

@@ -256,7 +256,7 @@ export default function RecordPage({
         } as CssVars
       }
       data-reading={!!selected}
-      className="grid min-h-dvh grid-cols-1 grid-rows-[auto_auto_1fr] font-paper-ui text-paper-ink [grid-template-areas:'banner'_'left'_'cards'] max-md:data-[reading=true]:grid-rows-[1fr] max-md:data-[reading=true]:[grid-template-areas:'cards'] max-md:data-[reading=true]:[&>:not(main)]:hidden md:grid-cols-[264px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'left_banner'_'left_cards']"
+      className="grid min-h-app grid-cols-1 grid-rows-[auto_auto_1fr] font-paper-ui text-paper-ink [grid-template-areas:'banner'_'left'_'cards'] max-md:data-[reading=true]:grid-rows-[1fr] max-md:data-[reading=true]:[grid-template-areas:'cards'] max-md:data-[reading=true]:[&>:not(main)]:hidden md:grid-cols-[264px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'left_banner'_'left_cards']"
     >
       <RecordContextPanel
         month={month}

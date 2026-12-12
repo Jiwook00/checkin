@@ -94,6 +94,18 @@
   }
 }
 
+/* 둘러보기 띠(DemoBar, 36px)가 맨 위에 있을 때 Layout이 --demo-bar를 36px로 둔다.
+   화면 높이·붙는 위치는 이 변수만큼 줄어든다. 변수가 없으면(일반 화면) 0이다. */
+@utility h-app {
+  height: calc(100dvh - var(--demo-bar, 0px));
+}
+@utility min-h-app {
+  min-height: calc(100dvh - var(--demo-bar, 0px));
+}
+@utility top-app {
+  top: var(--demo-bar, 0px);
+}
+
 /* PaperDialog: 폰에서 아래에서 올라오는 시트 */
 @keyframes paper-sheet-up {
   from {

@@ -52,6 +52,97 @@ test("D2 D5 둘러보기에서 Supabase 요청 없이 기록·일정·업데이�
   expect(requests).toEqual([]);
 });
 
+test("D7 둘러보기 띠는 맨 위에 36px로 붙고 레이아웃을 밀거나 겹치지 않는다", async ({
+  page,
+  checkScreen,
+}, info) => {
+  await page.goto("/demo");
+  const bar = page.getByRole("region", { name: "둘러보기 안내" });
+  await expect(bar).toContainText("둘러보기 모드");
+  await expect(bar).toContainText("예시 데이터");
+  await expect(bar.getByRole("link", { name: "나가기" })).toHaveAttribute(
+    "href",
+    "/",
+  );
+  await expect(bar.getByRole("link", { name: "로그인" })).toHaveAttribute(
+    "href",
+    "/",
+  );
+  await expect(page.locator('head meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex",
+  );
+  await expect(page.getByTestId("record-card").first()).toBeVisible();
+
+  const box = await bar.boundingBox();
+  expect(box).toMatchObject({ x: 0, y: 0, height: 36 });
+  expect(box!.width).toBe(page.viewportSize()!.width);
+
+  // 메뉴 줄(1280)·상단바(390)는 띠 바로 아래에서 시작하고 화면 밖으로 밀리지 않는다
+  const menu = page
+    .getByRole("navigation", { name: "메뉴" })
+    .or(page.getByRole("banner"))
+    .filter({ visible: true })
+    .first();
+  const menuBox = (await menu.boundingBox())!;
+  expect(menuBox.y).toBe(36);
+  if (info.project.name === "1280px") {
+    expect(menuBox.y + menuBox.height).toBe(page.viewportSize()!.height);
+  } else {
+    // 폰은 문서가 스크롤되고, 스크롤해도 띠와 상단바가 맨 위에 차례로 붙어 있다
+    await page.mouse.wheel(0, 600);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    expect((await bar.boundingBox())!.y).toBe(0);
+    expect((await menu.boundingBox())!.y).toBe(36);
+    await page.evaluate(() => scrollTo(0, 0));
+  }
+  await checkScreen("demo-bar-record");
+});
+
+test("D7 둘러보기 띠는 일정·프로필처럼 안에서 스크롤하는 화면에서도 화면 높이에 맞는다", async ({
+  page,
+}) => {
+  await page.goto("/demo/profile");
+  const bar = page.getByRole("region", { name: "둘러보기 안내" });
+  await expect(bar).toBeVisible();
+  const { scrollHeight, innerHeight } = await page.evaluate(() => ({
+    scrollHeight: document.documentElement.scrollHeight,
+    innerHeight,
+  }));
+  expect(scrollHeight).toBe(innerHeight);
+  const bottom = (await bar.boundingBox())!.y + 36;
+  expect(bottom).toBe(36);
+});
+
+test("D8 로그인 화면에서 로그인 없이 둘러보기로 들어가고 Supabase 요청은 0건이다", async ({
+  page,
+  checkScreen,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Google로 로그인" }),
+  ).toBeVisible();
+  const entry = page.getByRole("link", { name: "로그인 없이 둘러보기" });
+  await expect(entry).toHaveAttribute("href", "/demo");
+  await expect(
+    page.getByText("가상 멤버 5명이 쓴 1년 치 회고를 먼저 읽어 볼 수 있어요"),
+  ).toBeVisible();
+  await checkScreen("demo-login-entry");
+
+  await mockReleases(page);
+  const requests = supabaseRequests(page);
+  const loaded = page.waitForRequest((request) =>
+    request.isNavigationRequest(),
+  );
+  await entry.click();
+  expect(new URL((await loaded).url()).pathname).toBe("/demo");
+  await expect(page.getByTestId("record-card").first()).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "둘러보기 안내" }),
+  ).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
 test("D5 둘러보기 연도 보기는 2026년 2월부터 기록을 보여 준다", async ({
   page,
 }) => {
@@ -213,7 +304,10 @@ test("D6 둘러보기에서 프로필 사진과 알림 변경을 막고 나가�
   const loaded = page.waitForRequest((request) =>
     request.isNavigationRequest(),
   );
-  await page.getByRole("link", { name: "나가기" }).click();
+  // 띠의 나가기(맨 위)와 프로필 설정 카드의 나가기가 둘 다 있다
+  const exits = page.getByRole("link", { name: "나가기" });
+  await expect(exits).toHaveCount(2);
+  await exits.last().click();
   expect(new URL((await loaded).url()).pathname).toBe("/");
   await expect(
     page.getByRole("button", { name: "Google로 로그인" }),

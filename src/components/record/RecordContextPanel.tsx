@@ -81,7 +81,7 @@ export default function RecordContextPanel({
     detail.push(countdown === 0 ? "D-DAY" : `D-${countdown}`);
 
   return (
-    <aside className="flex flex-col gap-[22px] border-b border-paper-line bg-paper-context px-3 pt-4 pb-[22px] text-sm [grid-area:left] md:sticky md:top-0 md:h-screen md:overflow-y-auto md:border-r md:border-b-0">
+    <aside className="flex flex-col gap-[22px] border-b border-paper-line bg-paper-context px-3 pt-4 pb-[22px] text-sm [grid-area:left] md:sticky md:top-app md:h-app md:overflow-y-auto md:border-r md:border-b-0">
       <div className="rounded-paper-card bg-paper-card p-3.5 pb-4 shadow-[0_1px_0_#0000000f]">
         <MiniCalendar
           month={month}

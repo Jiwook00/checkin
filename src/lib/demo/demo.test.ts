@@ -1,4 +1,4 @@
-// D 둘러보기 기반 (#292, 에픽 #290). D 절은 마지막 이슈(#297)에서 docs/acceptance.md로 옮긴다
+// D 둘러보기 기반 (#292, 에픽 #290). D 절은 docs/acceptance.md에 있다
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,11 +9,12 @@ import {
   createBlockedSupabaseClient,
 } from "./blocked-client";
 import { DemoBlockedError } from "./errors";
-import { detectDemo, isDemoPath } from "./mode";
+import { isDemoPath } from "./mode";
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.resetModules();
 });
 
@@ -29,10 +30,12 @@ describe("D1 /demo 경로 판별", () => {
       expect(isDemoPath(path)).toBe(false);
   });
 
-  it("D1 개발 모드가 아니면 /demo여도 켜지지 않는다 (출시 전까지 운영은 그대로)", () => {
-    expect(detectDemo("/demo", true)).toBe(true);
-    expect(detectDemo("/demo", false)).toBe(false);
-    expect(detectDemo("/", true)).toBe(false);
+  it("D1 운영 빌드(개발 모드 아님)에서도 /demo면 IS_DEMO가 켜진다", async () => {
+    vi.stubEnv("DEV", false);
+    vi.stubGlobal("location", { pathname: "/demo" });
+    const mode = await import("./mode");
+    expect(mode.IS_DEMO).toBe(true);
+    expect(mode.ROUTER_BASENAME).toBe("/demo");
   });
 
   it("D1 데모 경로에서 로드하면 IS_DEMO가 켜지고 basename이 /demo다", async () => {

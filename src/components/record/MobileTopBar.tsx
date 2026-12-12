@@ -32,7 +32,7 @@ export default function MobileTopBar({
       className={
         hidden
           ? "hidden"
-          : "sticky top-0 z-30 font-paper-title text-paper-ink md:hidden"
+          : "sticky top-app z-30 font-paper-title text-paper-ink md:hidden"
       }
     >
       <header className="flex items-center gap-2.5 border-b border-paper-line bg-paper-context py-2.5 pr-3 pl-4">
