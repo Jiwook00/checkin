@@ -14,6 +14,7 @@ import CheckoutIntro from "./CheckoutIntro";
 import CheckoutNumbers from "./CheckoutNumbers";
 import CheckoutEnding from "./CheckoutEnding";
 import CheckoutShelves from "./CheckoutShelves";
+import CheckoutHighlights from "./CheckoutHighlights";
 
 export default function CheckoutPage({
   activePoll,
@@ -90,7 +91,8 @@ export default function CheckoutPage({
               />
               <CheckoutNumbers review={review} />
               <CheckoutShelves review={review} />
-              {/* 03~07 코너 자리 */}
+              <CheckoutHighlights review={review} />
+              {/* 05~07 코너 자리 */}
               <CheckoutEnding activePoll={activePoll} memberId={memberId} />
             </>
           )}

@@ -260,7 +260,7 @@ export default function CheckoutPeek({
             onPointerDown={swipeStart}
             onPointerUp={swipeEnd}
             onPointerCancel={() => (swipe.current = null)}
-            className="flex min-h-0 flex-1 touch-pan-y flex-col gap-5 overflow-y-auto overscroll-contain px-5 pt-1.5 pb-5 lg:px-7 lg:pt-7"
+            className="flex min-h-0 flex-1 touch-pan-y flex-col gap-5 overflow-y-auto overscroll-contain px-5 pt-1.5 pb-[max(20px,env(safe-area-inset-bottom))] lg:px-7 lg:pt-7"
           >
             <h2
               ref={title}
