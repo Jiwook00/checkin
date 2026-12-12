@@ -17,7 +17,9 @@
 import { createClient } from "@supabase/supabase-js";
 import {
   computeYearStats,
+  excerptInSource,
   isNoticePost,
+  pickImages,
   retroPlainText,
   statAwards,
   type YearReviewData,
@@ -26,6 +28,7 @@ import {
   type YearReviewSourcePost,
 } from "../../src/lib/year-review.ts";
 import {
+  allExcerpts,
   apiComplete,
   cliComplete,
   EXTRACT_MODEL,
@@ -135,9 +138,17 @@ const questionRows = must(
 
 // --- 숫자 -------------------------------------------------------------------------------
 
+// 통계·뽑기에서 뺄 글. 운영 DB 글은 지우지 않는다
+const EXCLUDED_POSTS: { id: string; reason: string }[] = [
+  // 2026-07 두도 같은 글 두 번 올림: 먼저 올린 "워크트리 그는 신이야."를 빼고 고쳐 올린 글(댓글·반응 있음)을 남긴다 (owner 결정)
+  { id: "044743c6-dba0-47a8-8541-b212f427cb26", reason: "같은 글 중복 올림" },
+];
+const excludeIds = EXCLUDED_POSTS.map((x) => x.id);
+
 const computed = computeYearStats({
   year,
   posts,
+  excludeIds,
   comments: comments.map((c) => ({
     id: c.id,
     retrospectiveId: c.retrospective_id,
@@ -151,7 +162,16 @@ const computed = computeYearStats({
   })),
 });
 const warnings: string[] = [];
-const yearPosts = posts.filter((p) => !isNoticePost(p.title));
+const yearPosts = posts.filter(
+  (p) => !isNoticePost(p.title) && !excludeIds.includes(p.id),
+);
+for (const x of EXCLUDED_POSTS) {
+  const p = posts.find((q) => q.id === x.id);
+  if (p)
+    warnings.push(
+      `제외 목록이라 뺐어요 (${x.reason}): ${p.session} ${p.nickname} "${p.title}"`,
+    );
+}
 for (const p of posts.filter((p) => isNoticePost(p.title)))
   warnings.push(`공지글이라 뺐어요: ${p.session} ${p.nickname} "${p.title}"`);
 const seen = new Map<string, YearReviewSourcePost>();
@@ -199,18 +219,29 @@ async function runExtract(p: YearReviewSourcePost, janResolutions: string[]) {
     JSON.stringify({ PROMPT_VERSION, EXTRACT_MODEL, input }),
   );
   const file = `${OUT}/ai-cache/${p.id}.json`;
+  const bad = (r: PostExtract) =>
+    allExcerpts(r).filter((e) => !excerptInSource(e, p.content));
   const cached = await Deno.readTextFile(file)
     .then(JSON.parse)
     .catch(() => null);
-  if (cached?.key === key) return void extracts.set(p.id, cached.result);
+  // 캐시가 있어도 발췌가 원문에 그대로 없으면 다시 뽑는다
+  if (cached?.key === key && (!useAi || !bad(cached.result).length))
+    return void extracts.set(p.id, cached.result);
   if (!useAi)
     return void warnings.push(
       `캐시가 없어 코너 내용이 빠졌어요 (--no-ai): ${p.session} ${p.nickname}`,
     );
   try {
-    const result = await extractPost(complete!, input);
-    called += 1;
-    extracts.set(p.id, result);
+    let badExcerpts = cached?.key === key ? bad(cached.result) : [];
+    let result: PostExtract | undefined;
+    // 발췌가 원문에 그대로 없으면 그 발췌를 알려 주고 두 번까지 다시 뽑는다
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      result = await extractPost(complete!, { ...input, badExcerpts });
+      called += 1;
+      badExcerpts = bad(result);
+      if (!badExcerpts.length) break;
+    }
+    extracts.set(p.id, result!);
     await Deno.writeTextFile(file, JSON.stringify({ key, result }, null, 2));
   } catch (err) {
     warnings.push(
@@ -242,24 +273,19 @@ await inBatches(
 
 // --- 발췌 확인과 조립 ------------------------------------------------------------------------
 
-const squash = (s: string) => retroPlainText(s).replace(/\s/g, "");
+let droppedImages = 0;
 function entry(
   p: YearReviewSourcePost,
   x: Excerpted,
   where: string,
 ): YearReviewEntry {
-  if (!squash(p.content).includes(squash(x.excerpt))) {
+  if (!excerptInSource(x.excerpt, p.content)) {
     warnings.push(
       `발췌가 원문에 그대로 없어요 (${where}): ${p.session} ${p.nickname} "${x.excerpt.slice(0, 40)}…"`,
     );
   }
-  const images = x.images.filter(
-    (u) => /^https?:\/\//.test(u) && p.content.includes(u),
-  );
-  if (images.some((u) => u.includes("notion.so")))
-    warnings.push(
-      `노션 임시 사진 주소라 곧 만료돼요 (${where}): ${p.session} ${p.nickname}`,
-    );
+  const images = pickImages(x.images, p.content);
+  droppedImages += x.images.length - images.length;
   return {
     retroId: p.id,
     who: p.nickname,
@@ -470,6 +496,11 @@ const data: YearReviewData = {
 };
 
 // --- 쓰기 --------------------------------------------------------------------------------------
+
+if (droppedImages)
+  warnings.push(
+    `사진 ${droppedImages}장을 뺐어요 (원문에 없는 주소·노션 임시 주소·항목당 4장 초과)`,
+  );
 
 const draft = {
   _note:

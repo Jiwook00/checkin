@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   computeYearStats,
   countChars,
+  excerptInSource,
   isNoticePost,
+  pickImages,
   retroPlainText,
   statAwards,
   type YearReviewSourcePost,
@@ -174,5 +176,99 @@ describe("연말 결산 숫자", () => {
       winners: ["매드"],
       stat: "4편 평균 53자",
     });
+  });
+
+  it("V42 제외 목록의 글은 글 수·글자 수·댓글·반응에서 빠진다", () => {
+    const keep = post({
+      session: "2026-07",
+      createdAt: "2026-08-08T01:33:00Z",
+    });
+    const dup = post({
+      session: "2026-07",
+      createdAt: "2026-08-08T01:56:00Z",
+      content: "가나다라",
+    });
+    const r = computeYearStats({
+      year: 2026,
+      posts: [keep, dup],
+      comments: [
+        {
+          id: "c9",
+          retrospectiveId: dup.id,
+          memberId: "m1",
+          createdAt: "2026-08-09",
+        },
+      ],
+      reactions: [{ targetType: "retrospective", targetId: dup.id }],
+      excludeIds: [dup.id],
+    });
+    expect(r.stats.posts).toBe(1);
+    expect(r.stats.chars).toBe(3);
+    expect(r.stats.comments).toBe(0);
+    expect(r.stats.reactions).toBe(0);
+  });
+});
+
+describe("연말 결산 발췌·사진", () => {
+  it("V43 발췌는 원문의 부분 문자열이어야 한다 (서식·공백은 무시, 문단을 이어 붙이거나 고치면 실패)", () => {
+    const doc = JSON.stringify({
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "거품기 아주 만족하면서 쓰고 있습니다~ 🍻" },
+          ],
+        },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "-> 진지하게 퇴사" }],
+        },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "-> 강원도 속초 2박 3일 휴양" }],
+        },
+      ],
+    });
+    expect(
+      excerptInSource("거품기 아주 만족하면서 쓰고 있습니다~ 🍻", doc),
+    ).toBe(true);
+    expect(excerptInSource("-> 진지하게 퇴사", doc)).toBe(true);
+    expect(
+      excerptInSource("진지하게 퇴사\n강원도 속초 2박 3일 휴양", doc),
+    ).toBe(false);
+    expect(excerptInSource("거품기 정말 만족", doc)).toBe(false);
+    expect(excerptInSource("", doc)).toBe(false);
+    const md =
+      "## **이달의 요리**\n- 냉제육은 *정호영* 셰프 레시피를 따라했다.";
+    expect(excerptInSource("냉제육은 정호영 셰프 레시피를 따라했다.", md)).toBe(
+      true,
+    );
+  });
+
+  it("V44 사진은 원문에 있는 http(s) 주소만, 노션 임시 주소는 빼고, 항목당 4장까지 담는다", () => {
+    const urls = [1, 2, 3, 4, 5].map(
+      (n) => `https://x.supabase.co/storage/v1/object/public/a/${n}.png`,
+    );
+    const notion =
+      "https://file.notion.so/f/f/abc/1.jpg?table=block&expirationTimestamp=1";
+    const s3 =
+      "https://prod-files-secure.s3.us-west-2.amazonaws.com/a/b.png?X-Amz-Signature=abc";
+    const content = [...urls, notion, s3, "/_astro/01.webp"]
+      .map((u) => `![](${u})`)
+      .join("\n");
+    expect(
+      pickImages(
+        [
+          notion,
+          urls[0]!,
+          "/_astro/01.webp",
+          s3,
+          "https://other.invalid/z.png",
+        ],
+        content,
+      ),
+    ).toEqual([urls[0]]);
+    expect(pickImages(urls, content)).toEqual(urls.slice(0, 4));
   });
 });
