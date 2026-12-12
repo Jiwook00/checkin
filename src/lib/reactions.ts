@@ -1,9 +1,14 @@
 import { supabase } from "./supabase";
 import type { Reaction, ReactionGroup, ReactionTargetType } from "../types";
+import { IS_DEMO } from "./demo/mode";
 
 // 글 + 그 글의 댓글들에 달린 반응을 한 번에 가져온다.
 // target_id는 UUID라 테이블 간 값이 겹치지 않아 target_id in (...) 만으로 안전.
 export async function fetchReactions(targetIds: string[]): Promise<Reaction[]> {
+  if (IS_DEMO) {
+    const { DEMO_REACTIONS } = await import("../demo/reactions");
+    return DEMO_REACTIONS.filter((row) => targetIds.includes(row.target_id));
+  }
   if (targetIds.length === 0) return [];
   const { data, error } = await supabase
     .from("checkin_reactions")

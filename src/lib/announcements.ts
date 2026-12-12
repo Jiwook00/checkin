@@ -1,9 +1,19 @@
 import type { Announcement } from "../types";
+import { IS_DEMO } from "./demo/mode";
 import { supabase } from "./supabase";
 
 const ANNOUNCEMENT_COLUMNS = "*, checkin_members!created_by(nickname)";
 
 export async function fetchActiveAnnouncement() {
+  if (IS_DEMO) {
+    return {
+      data: (await import("../demo/announcement")).DEMO_ANNOUNCEMENT,
+      error: null,
+      count: null,
+      status: 200,
+      statusText: "OK",
+    };
+  }
   return supabase
     .from("checkin_announcements")
     .select<typeof ANNOUNCEMENT_COLUMNS, Announcement>(ANNOUNCEMENT_COLUMNS)

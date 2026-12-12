@@ -1,6 +1,8 @@
 // 화면별 코드 조각 (#280). 첫 화면(기록 달 보기)에 필요 없는 화면은 여기서 따로 받는다.
 // `lazy()`와 미리 받기가 같은 `import()`를 쓰므로 미리 받아 두면 화면을 열 때 기다리지 않는다.
 
+import { IS_DEMO } from "./demo/mode";
+
 export const loadWritePage = () => import("../components/WritePage");
 export const loadVotePage = () => import("../components/VotePage");
 export const loadProfilePage = () => import("../components/ProfilePage");
@@ -49,7 +51,7 @@ const IDLE_LOADERS: Loader[] = [
   loadVotePage,
   loadProfilePage,
   loadUpdatesPage,
-  loadPhotoAlbumPage,
+  ...(!IS_DEMO ? [loadPhotoAlbumPage] : []),
 ];
 
 interface SaveDataConnection {

@@ -3,6 +3,7 @@ import type {
   RetrospectiveBody,
   RetrospectiveEngagement,
 } from "../types";
+import { IS_DEMO } from "./demo/mode";
 import { supabase } from "./supabase";
 
 // 글 목록은 카드·달력·프로필이 쓰는 칸만 받는다. 본문 두 칸은 빼고 미리보기 칸(#277)을 받는다 (#278)
@@ -11,6 +12,8 @@ const LIST_COLUMNS =
 const BODY_COLUMNS = "id, content_html, content_markdown";
 
 export async function fetchRetrospectiveList(): Promise<Retrospective[]> {
+  if (IS_DEMO)
+    return (await import("../demo/retrospectives")).DEMO_RETROSPECTIVES;
   const { data, error } = await supabase
     .from("checkin_retrospectives")
     .select(LIST_COLUMNS)
@@ -21,6 +24,15 @@ export async function fetchRetrospectiveList(): Promise<Retrospective[]> {
 }
 
 export async function fetchRetrospectiveEngagement() {
+  if (IS_DEMO) {
+    return {
+      data: (await import("../demo/engagement")).DEMO_ENGAGEMENT,
+      error: null,
+      count: null,
+      status: 200,
+      statusText: "OK",
+    };
+  }
   return supabase
     .from("checkin_retrospective_engagement")
     .select("*")
@@ -31,6 +43,14 @@ export async function fetchRetrospectiveEngagement() {
 export async function fetchRetrospectiveBody(
   id: string,
 ): Promise<RetrospectiveBody> {
+  if (IS_DEMO) {
+    const { DEMO_RETROSPECTIVE_BODIES } =
+      await import("../demo/retrospectives");
+    if (!Object.hasOwn(DEMO_RETROSPECTIVE_BODIES, id)) {
+      throw new Error("글을 찾을 수 없어요.");
+    }
+    return DEMO_RETROSPECTIVE_BODIES[id]!;
+  }
   const { data, error } = await supabase
     .from("checkin_retrospectives")
     .select(BODY_COLUMNS)
