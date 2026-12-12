@@ -49,6 +49,8 @@ export interface ExtractInput {
   question: string | null;
   // 이 사람의 1월 다짐 (1월 글이면 빈 배열)
   janResolutions: string[];
+  // 앞선 시도의 발췌가 원문에 그대로 없었으면, 그 발췌들 (다시 뽑을 때만)
+  badExcerpts?: string[];
   // 사진이 `![](주소)` 줄로 남은 본문
   text: string;
 }
@@ -122,6 +124,11 @@ function userMessage(input: ExtractInput): string {
   else if (input.janResolutions.length) {
     lines.push(`이 사람의 1월 다짐: ${input.janResolutions.join(" / ")}`);
   } else lines.push("이 사람의 1월 다짐: (없음, followups는 빈 배열)");
+  if (input.badExcerpts?.length) {
+    lines.push(
+      `앞선 시도의 아래 발췌는 원문에 그대로 없었다. 문단을 이어 붙이거나 앞의 기호(->, - 등)를 빼지 말고, 원문의 한 문단 안에서 연속된 부분을 그대로 복사한다: ${input.badExcerpts.map((e) => `"${e}"`).join(", ")}`,
+    );
+  }
   return `${lines.join("\n")}\n\n<본문>\n${input.text}\n</본문>`;
 }
 
@@ -217,6 +224,17 @@ export function cliComplete(): Complete {
     }
     return body.structured_output;
   };
+}
+
+/** 결과의 모든 발췌 (검사용) */
+export function allExcerpts(r: PostExtract): string[] {
+  return [
+    ...r.shelf,
+    ...(r.answer ? [r.answer] : []),
+    ...r.topics,
+    ...r.resolutions,
+    ...r.followups,
+  ].map((x) => x.excerpt);
 }
 
 export async function extractPost(

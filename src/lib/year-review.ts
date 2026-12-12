@@ -181,7 +181,11 @@ export function retroPlainText(
     }
   }
   if (keepImages) return trimmed;
-  return trimmed
+  return stripMarkdown(trimmed);
+}
+
+function stripMarkdown(text: string): string {
+  return text
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/https?:\/\/\S+/g, "")
@@ -189,6 +193,41 @@ export function retroPlainText(
     .replace(/^\s*(?:-{3,}|\*{3,})\s*$/gm, "")
     .replace(/\\([\\`*_{}[\]()#+\-.!>|~])/g, "$1")
     .replace(/[#*_>`~|]/g, "");
+}
+
+const squash = (text: string) => stripMarkdown(text).replace(/\s/g, "");
+
+/** 발췌가 원문의 한 부분을 그대로 옮긴 것인가. 서식 기호와 공백만 무시한다 */
+export function excerptInSource(excerpt: string, content: string): boolean {
+  const needle = squash(excerpt);
+  return needle.length > 0 && squash(retroPlainText(content)).includes(needle);
+}
+
+/** 노션이 내보낸 서명 주소. 몇 시간 뒤 만료돼서 화면에 쓸 수 없다 */
+function isExpiringImageUrl(url: string): boolean {
+  try {
+    const { hostname, searchParams } = new URL(url);
+    return (
+      hostname === "notion.so" ||
+      hostname.endsWith(".notion.so") ||
+      hostname.includes("notion-static") ||
+      searchParams.has("X-Amz-Signature")
+    );
+  } catch {
+    return true;
+  }
+}
+
+export const MAX_ENTRY_IMAGES = 4;
+
+/** 항목에 담을 사진: 원문에 있는 http(s) 주소만, 만료되는 주소는 빼고, 4장까지 */
+export function pickImages(urls: string[], content: string): string[] {
+  return [...new Set(urls)]
+    .filter(
+      (u) =>
+        /^https?:\/\//.test(u) && content.includes(u) && !isExpiringImageUrl(u),
+    )
+    .slice(0, MAX_ENTRY_IMAGES);
 }
 
 /** 공백을 뺀 글자 수 (한글 한 글자 = 1) */
@@ -205,6 +244,8 @@ export function computeYearStats(input: {
   posts: YearReviewSourcePost[];
   comments: YearReviewSourceComment[];
   reactions: YearReviewSourceReaction[];
+  // 통계에서 뺄 글 id (같은 글을 두 번 올린 경우 등)
+  excludeIds?: string[];
 }): {
   stats: YearReviewStats;
   months: YearReviewMonth[];
@@ -213,7 +254,12 @@ export function computeYearStats(input: {
 } {
   const prefix = `${input.year}-`;
   const posts = input.posts
-    .filter((p) => p.session.startsWith(prefix) && !isNoticePost(p.title))
+    .filter(
+      (p) =>
+        p.session.startsWith(prefix) &&
+        !isNoticePost(p.title) &&
+        !input.excludeIds?.includes(p.id),
+    )
     .sort(
       (a, b) =>
         a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
