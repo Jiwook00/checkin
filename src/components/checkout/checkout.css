@@ -17,3 +17,171 @@
       var(--bar-delay) both;
   }
 }
+
+/* --- 입장 화면과 시작 연출 (#314) ---------------------------------------------
+   transform·opacity만 움직인다. 움직임 줄이기면 연출 자체를 건너뛰므로(introReducer) 입장 화면의 떠다니는 움직임만 끈다. */
+
+.checkout-spotlight {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-paper-bg) 16%, transparent),
+    transparent
+  );
+}
+
+.checkout-grain {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-paper-white) 5%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 4px 4px;
+}
+
+.checkout-seal {
+  box-shadow:
+    0 6px 14px color-mix(in srgb, var(--color-stage-bg) 60%, transparent),
+    inset 0 0 0 0.3em
+      color-mix(in srgb, var(--color-month-12) 85%, var(--color-paper-white));
+}
+
+.checkout-book {
+  box-shadow:
+    0 24px 48px color-mix(in srgb, var(--color-stage-bg) 70%, transparent),
+    inset 8px 0 0 var(--color-paper-menu);
+  transform: rotate(-4deg);
+}
+
+@keyframes checkout-float {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-10px);
+  }
+}
+@keyframes checkout-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+@keyframes checkout-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* 위쪽 고리를 축으로 한 장이 들려 위로 뜯겨 나간다 */
+@keyframes checkout-tear {
+  0% {
+    transform: perspective(900px) rotateX(0) translateY(0);
+    opacity: 1;
+  }
+  55% {
+    transform: perspective(900px) rotateX(88deg) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(900px) rotateX(150deg) translateY(-180px)
+      rotate(-8deg);
+    opacity: 0;
+  }
+}
+@keyframes checkout-race {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes checkout-stamp {
+  0% {
+    transform: scale(2.6) rotate(-14deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.92) rotate(-8deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.04) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes checkout-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-6px, 3px);
+  }
+  40% {
+    transform: translate(5px, -4px);
+  }
+  60% {
+    transform: translate(-3px, 2px);
+  }
+  80% {
+    transform: translate(2px, -1px);
+  }
+}
+@keyframes checkout-lift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+.checkout-stamp-ring {
+  transform: rotate(-8deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkout-book {
+    animation: checkout-float 4s ease-in-out infinite;
+  }
+  .checkout-spotlight {
+    animation: checkout-glow 3s ease-in-out infinite;
+  }
+  .checkout-rise {
+    animation: checkout-rise 0.7s ease-out var(--delay, 0s) both;
+  }
+  .checkout-tear {
+    transform-origin: top center;
+    animation: checkout-tear 0.34s cubic-bezier(0.5, 0, 0.6, 1) both;
+  }
+  .checkout-race {
+    animation: checkout-race 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay)
+      both;
+  }
+  .checkout-stamp-ring {
+    animation: checkout-stamp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .checkout-shake {
+    animation: checkout-shake 0.35s ease-out 0.3s both;
+  }
+  .checkout-lift {
+    animation: checkout-lift 0.8s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+}
+
+.checkout-drop-shadow {
+  box-shadow: 0 30px 60px
+    color-mix(in srgb, var(--color-stage-bg) 70%, transparent);
+}

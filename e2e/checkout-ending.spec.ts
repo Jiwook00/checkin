@@ -69,6 +69,8 @@ async function openEnding(page: Page, now = "2026-12-12T00:00:00+09:00") {
   );
   await page.goto("/checkout/2026");
   await page.getByRole("button", { name: "민지", exact: true }).click();
+  // 입장 화면(#314)을 지난다. 움직임 줄이기라 누르면 바로 페이지다
+  await page.getByRole("button", { name: "체크아웃 하기" }).click();
   await expect(
     page.getByRole("heading", { name: "2026년의 마지막 장이에요" }),
   ).toBeVisible();
