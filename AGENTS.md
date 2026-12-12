@@ -146,6 +146,7 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 
 - 파생 가능한 값은 state로 만들지 말고 렌더 타임에 계산 (`useMemo` 또는 인라인)
 - 하나의 사용자 액션이 여러 `setState`를 동시에 호출해야 한다면 `useReducer` 고려
+- 새 Supabase 읽기 함수를 `lib/`에 추가하면 둘러보기(`IS_DEMO`)용 예시 데이터 읽기도 첫 줄에 넣는다. 빠뜨려도 차단 클라이언트가 요청을 막지만 둘러보기 화면에는 오류가 뜬다 (ADR 0017, `e2e/demo.spec.ts`가 잡는다)
 - 공유 타입/상수는 `src/types/index.ts` 또는 해당 lib 파일에 단일 정의 — 컴포넌트 파일 내 중복 선언 금지
 
 ## 일정 투표 시스템 (VotePage)

@@ -1,6 +1,10 @@
+import { DEMO_MEMBERS } from "../demo/members";
+import { DEMO_BASENAME } from "../lib/demo/mode";
 import { IS_LOCAL_SUPABASE, LOCAL_SEED_ACCOUNTS } from "../lib/local-dev";
 import { getRecordToday } from "../lib/record";
+import EmotionBlob from "./EmotionBlob";
 import PaperButton from "./paper/PaperButton";
+import { paperButtonClass } from "./paper/paper-button";
 import type { CssVars } from "./record/cssVars";
 
 interface LoginPageProps {
@@ -87,7 +91,35 @@ export default function LoginPage({
             </span>
             Google로 로그인
           </PaperButton>
-          <p className="mt-4 text-center font-paper-ui text-[13px] text-paper-faint">
+          <div
+            aria-hidden="true"
+            className="my-3 flex items-center gap-2.5 font-paper-ui text-xs text-paper-faint before:h-px before:flex-1 before:bg-paper-line after:h-px after:flex-1 after:bg-paper-line"
+          >
+            또는
+          </div>
+          <a
+            href={DEMO_BASENAME}
+            className={`${paperButtonClass("line")} w-full min-h-12!`}
+          >
+            로그인 없이 둘러보기
+          </a>
+          <div className="mt-[18px]">
+            <div className="flex justify-center pl-2.5">
+              {DEMO_MEMBERS.map(({ id, avatar }) => (
+                <span
+                  key={id}
+                  data-demo-face
+                  className="-ml-2.5 first:ml-0 [&>svg]:size-[34px] max-md:[&>svg]:size-[30px]"
+                >
+                  <EmotionBlob avatar={avatar} size={34} outline />
+                </span>
+              ))}
+            </div>
+            <p className="mt-2 text-center font-paper-ui text-[12.5px] text-paper-soft">
+              가상 멤버 5명이 쓴 1년 치 회고를 먼저 읽어 볼 수 있어요
+            </p>
+          </div>
+          <p className="mt-5 text-center font-paper-ui text-[13px] text-paper-faint">
             회고 멤버 전용 서비스예요
           </p>
         </div>

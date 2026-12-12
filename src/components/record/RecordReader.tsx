@@ -244,9 +244,9 @@ export default function RecordReader({
         ref={panel}
         aria-label="회고 읽기"
         tabIndex={-1}
-        className="min-h-dvh min-w-0 bg-paper-card outline-none md:min-h-0 md:rounded-paper-reader"
+        className="min-h-app min-w-0 bg-paper-card outline-none md:min-h-0 md:rounded-paper-reader"
       >
-        <div className="sticky top-0 z-20 flex flex-wrap justify-between gap-2 border-b border-paper-line bg-paper-card px-4 py-3 md:static md:rounded-t-paper-reader md:border-0 md:px-6 md:pt-5">
+        <div className="sticky top-app z-20 flex flex-wrap justify-between gap-2 border-b border-paper-line bg-paper-card px-4 py-3 md:static md:rounded-t-paper-reader md:border-0 md:px-6 md:pt-5">
           <Link
             to={monthPath}
             replace

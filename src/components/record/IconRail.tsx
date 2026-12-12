@@ -14,7 +14,7 @@ export default function IconRail({
   return (
     <nav
       aria-label="메뉴"
-      className="hidden w-[76px] shrink-0 flex-col items-center gap-5 border-r border-paper-line bg-paper-menu py-4 md:sticky md:top-0 md:flex md:h-dvh"
+      className="hidden w-[76px] shrink-0 flex-col items-center gap-5 border-r border-paper-line bg-paper-menu py-4 md:sticky md:top-app md:flex md:h-app"
     >
       <Link
         to="/"

@@ -7,14 +7,8 @@ export function isDemoPath(pathname: string): boolean {
   return pathname === DEMO_BASENAME || pathname.startsWith(`${DEMO_BASENAME}/`);
 }
 
-// 출시 전까지는 개발 서버에서만 켠다. 마지막 이슈(#297)에서 `dev` 조건을 뺀다
-export function detectDemo(pathname: string, dev: boolean): boolean {
-  return dev && isDemoPath(pathname);
-}
-
-export const IS_DEMO = detectDemo(
+export const IS_DEMO = isDemoPath(
   typeof location === "undefined" ? "/" : location.pathname,
-  import.meta.env.DEV,
 );
 
 export const ROUTER_BASENAME = IS_DEMO ? DEMO_BASENAME : undefined;
