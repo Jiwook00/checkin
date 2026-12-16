@@ -6,6 +6,8 @@ import { post } from "./post.ts";
 import { scheduleStatus } from "./schedule-status.ts";
 import type { Tool } from "./shared.ts";
 import { searchPosts } from "./search-posts.ts";
+import { myActivity } from "./my-activity.ts";
+import { sessionBoard } from "./session-board.ts";
 import { submitVote } from "./submit-vote.ts";
 
 // 새 도구는 여기 한 줄만 더한다
@@ -19,4 +21,6 @@ export const tools: Tool[] = [
   listCommonQuestions,
   getCommonQuestion,
   scheduleStatus,
+  sessionBoard,
+  myActivity,
 ];
