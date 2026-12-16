@@ -55,6 +55,8 @@ Claude 채팅에 아래 요청문을 붙여넣으면 체크인 데이터로 위�
 
 **위젯 요청문**
 
+커넥터 메뉴에서 "체크인 위젯 만들기"를 골라도 같은 요청문이 입력돼요.
+
 ```text
 체크인 커넥터의 get_open_poll, list_comments_on_my_posts 도구로 "체크인 댓글·투표" 위젯을 만들어줘. Small, Medium, Large 세 크기를 모두 지원해줘.
 
