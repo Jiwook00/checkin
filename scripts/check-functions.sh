@@ -4,7 +4,7 @@
 # - 함수마다 자기 deno.json(import map)으로 검사한다. 루트 deno.json 을 두면 배포 번들러가 그 설정을 읽을 수 있어 두지 않는다
 # - --no-lock: deno.lock 을 만들지 않는다. 함수 폴더에 남은 lockfile(v5)은 `supabase functions deploy` 를 막은 적이 있다
 # - deno test 는 --allow-env 만 준다. 네트워크 권한이 없어서, 테스트의 가짜 fetch 가 받지 못한 요청은 실패한다
-# - no-import-prefix: 함수는 URL import 를 쓰기로 했다 (AGENTS.md)
+# - no-import-prefix: 함수는 URL import 와 ADR 0018의 npm: 예외를 사용한다 (AGENTS.md)
 set -euo pipefail
 
 if ! command -v deno >/dev/null 2>&1; then
