@@ -177,6 +177,7 @@ Claude Code는 슬래시 커맨드(`.claude/commands/`, `.claude/skills/`)로, C
 
 - **Member-only app** — do not remove or weaken auth guards
 - **Supabase Edge Functions use Deno**, not Node.js — imports use URL syntax (`https://deno.land/...`), not npm packages
+  - MCP SDK처럼 URL 배포본이 없는 의존성은 예외로 버전을 고정한 `npm:` 지정자를 쓴다 ([ADR 0018](docs/madr/0018-remote-mcp.md)).
 - Do not add `console.log` statements to production code
 - UI language is **Korean** — keep user-facing strings in Korean
 - **UI 대규모 변경 시** (새 페이지, 레이아웃 교체 등) `design-preview`([도구별 커맨드·스킬](#도구별-커맨드스킬))로 실물 프리뷰 먼저 생성 후 확정
