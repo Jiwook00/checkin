@@ -111,8 +111,7 @@ BREAKING CHANGE: 기존 초대 링크가 만료되며 멤버를 재초대해야 
 - 내 활동 요약: "올해 내 회고 활동을 정리해줘"
 - 투표하기: "열린 투표에 18일 19시로 응답해줘" (투표 전에 Claude가 한 번 확인해요)
 
-자세한 건 :point_right: https://github.com/Jiwook00/checkin/blob/main/docs/mcp-connector.md 
-
+자세한 건 :point_right: https://github.com/Jiwook00/checkin/blob/main/docs/mcp-connector.md
 
 ## MCP 서버
 
