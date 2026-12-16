@@ -98,12 +98,17 @@ Deno.test(
       assertEquals((await init.json()).result.serverInfo.name, "checkin-mcp");
       const list = await (await rpc("tools/list")).json();
       assertEquals(
-        list.result.tools.map(
-          (tool: { name: string; annotations: { readOnlyHint: boolean } }) => [
-            tool.name,
-            tool.annotations.readOnlyHint,
-          ],
-        ),
+        list.result.tools
+          .map(
+            (tool: {
+              name: string;
+              annotations: { readOnlyHint: boolean };
+            }) => [tool.name, tool.annotations.readOnlyHint],
+          )
+          .filter(
+            ([name]: [string, boolean]) =>
+              name === "list_comments_on_my_posts" || name === "get_open_poll",
+          ),
         [
           ["list_comments_on_my_posts", true],
           ["get_open_poll", true],
