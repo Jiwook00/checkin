@@ -177,6 +177,16 @@ test("D9 둘러보기에서 사진첩·글쓰기·관리 주소는 첫 화면으
   }
 });
 
+test("D12 둘러보기에는 OAuth 동의 화면이 없고 Supabase 요청도 없다", async ({
+  page,
+}) => {
+  const requests = supabaseRequests(page);
+  await page.goto("/demo/oauth/consent?authorization_id=auth-1");
+  await expect(page).toHaveURL("/demo", { timeout: 3000 });
+  await expect(page.getByTestId("record-card").first()).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
 const memberOnlyTitle = "멤버만 쓸 수 있어요";
 
 function supabaseRequests(page: Page) {

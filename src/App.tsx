@@ -84,6 +84,7 @@ const ProfilePage = lazy(loadProfilePage);
 const PhotoAlbumPage = lazy(loadPhotoAlbumPage);
 const WritePage = lazy(loadWritePage);
 const CheckoutPage = lazy(() => import("./components/checkout/CheckoutPage"));
+const OAuthConsentPage = lazy(() => import("./components/OAuthConsentPage"));
 const DemoApp = IS_DEMO
   ? lazy(async () => {
       const [{ useDemoAuth }, { default: DemoGuardProvider }] =
@@ -193,6 +194,7 @@ function AppSession({
   const legacyRecord = useMatch(LEGACY_RECORD_ROUTE);
   const legacyArticle = useMatch("/articles/:id");
   const checkoutRoute = useMatch("/checkout/2026");
+  const consentRoute = useMatch("/oauth/consent");
   const isWriting = useMatch("/write/:id?") !== null;
   const isRecordList = isRecord && !recordRoute.id;
   const isProfile = pathname === "/profile";
@@ -533,6 +535,18 @@ function AppSession({
         onLocalLogin={(email) => void signInAsLocalSeed(email)}
         error={authState.error}
       />
+    );
+  }
+
+  // OAuth 동의(#335): 로그인·화이트리스트 확인을 마친 멤버에게만 보인다. 둘러보기에는 없다
+  if (consentRoute) {
+    if (IS_DEMO) return <Navigate to="/" replace />;
+    return (
+      <Suspense
+        fallback={<EmptyState kind="loading" title="요청을 확인하고 있어요" />}
+      >
+        <OAuthConsentPage nickname={authState.member.nickname} />
+      </Suspense>
     );
   }
 
