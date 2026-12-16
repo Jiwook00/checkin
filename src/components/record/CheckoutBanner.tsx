@@ -4,7 +4,7 @@ import {
   bannerStorage,
   dismissCheckoutBanner,
   isCheckoutBannerDismissed,
-  isCheckoutBannerPeriod,
+  isCheckoutBannerVisible,
 } from "../../lib/checkout-banner";
 import { IS_DEMO } from "../../lib/demo/mode";
 
@@ -18,7 +18,7 @@ export default function CheckoutBanner({ now }: CheckoutBannerProps) {
   const [dismissed, setDismissed] = useState(() =>
     isCheckoutBannerDismissed(bannerStorage()),
   );
-  if (IS_DEMO || dismissed || !isCheckoutBannerPeriod(now)) return null;
+  if (IS_DEMO || dismissed || !isCheckoutBannerVisible(now)) return null;
 
   return (
     <section
