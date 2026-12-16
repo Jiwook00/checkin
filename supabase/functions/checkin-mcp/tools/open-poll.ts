@@ -4,8 +4,17 @@ import { jsonContent, SITE, type Tool } from "./shared.ts";
 type OpenPoll = {
   title: string;
   deadline: string | null;
-  votes_by_date: { date: string; count: number }[];
+  votes_by_date: { date: string; count: number; uses_hour_grid: boolean }[];
   has_responded: boolean;
+  // #348: submit_vote에 필요한 필드. 1단계 필드는 그대로 둔다 (위젯 호환)
+  poll_id: string;
+  type: "online" | "offline";
+  weekday_time: string;
+  hour_range: { start: number; end: number } | null;
+  my_response: {
+    selected_dates: { date: string | number; hours: number[] }[];
+    cannot_attend: boolean;
+  } | null;
 };
 
 type OpenPollDb = {

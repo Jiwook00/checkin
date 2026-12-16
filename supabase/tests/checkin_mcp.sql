@@ -47,8 +47,9 @@ select results_eq($$select post_title, body_preview from checkin_mcp_comments(1)
 select results_eq($$select body_preview from checkin_mcp_comments()$$,
                   $$values (repeat('가', 79) || '…'), ('이전 댓글')$$,
                   '#336 호출자 본인과 다른 글의 댓글 제외');
-select is(checkin_mcp_open_poll(),
-  '{"title":"2026년 12월 일정 투표","deadline":"2026-12-19","votes_by_date":[{"date":"2026-12-20","count":1},{"date":"2026-12-26","count":0},{"date":"2027-01-20","count":0}],"has_responded":true}'::jsonb,
+-- #348에서 더한 키(poll_id 등, 날짜마다 uses_hour_grid)는 checkin_mcp_submit_vote.sql이 본다
+select is(checkin_mcp_open_poll() - array['poll_id', 'type', 'weekday_time', 'hour_range', 'my_response'],
+  '{"title":"2026년 12월 일정 투표","deadline":"2026-12-19","votes_by_date":[{"date":"2026-12-20","count":1,"uses_hour_grid":true},{"date":"2026-12-26","count":0,"uses_hour_grid":true},{"date":"2027-01-20","count":0,"uses_hour_grid":false}],"has_responded":true}'::jsonb,
   '#336 날짜별 멤버 중복과 불참을 빼고 예전 숫자 날짜는 첫 후보로 해석');
 select pg_temp.login(:'peer');
 select results_eq($$select post_title, body_preview from checkin_mcp_comments()$$,
