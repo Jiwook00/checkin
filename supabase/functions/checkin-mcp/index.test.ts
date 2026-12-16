@@ -107,11 +107,14 @@ Deno.test(
           )
           .filter(
             ([name]: [string, boolean]) =>
-              name === "list_comments_on_my_posts" || name === "get_open_poll",
+              name === "list_comments_on_my_posts" ||
+              name === "get_open_poll" ||
+              name === "get_schedule_status",
           ),
         [
           ["list_comments_on_my_posts", true],
           ["get_open_poll", true],
+          ["get_schedule_status", true],
         ],
       );
 
