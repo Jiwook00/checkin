@@ -79,3 +79,27 @@ Claude에게 자연어로 질문하면 됩니다.
 "커피"가 언급된 회고 찾아줘
 아이리스의 올해 회고 전부 가져와줘
 ```
+
+## 원격 커넥터 연결 흐름
+
+멤버용 원격 커넥터(`checkin-mcp`, Supabase Edge Function)가 연결부터 조회까지 거치는 순서예요. 멤버 연결 방법은 [체크인 원격 커넥터](mcp-connector.md)에 있어요.
+
+```mermaid
+sequenceDiagram
+    participant C as Claude
+    participant M as checkin-mcp
+    participant A as Supabase Auth
+    participant D as Supabase DB
+    C->>M: 연결 요청
+    M-->>C: 401 및 보호 리소스 메타데이터 주소
+    C->>M: 공개 메타데이터 조회
+    M-->>C: Supabase Auth 주소
+    C->>A: 체크인 Google 로그인 및 동의
+    A-->>C: 사용자 액세스 토큰
+    C->>M: 사용자 토큰과 도구 호출
+    M->>A: 토큰 검증
+    M->>D: 같은 JWT로 읽기 함수 호출
+    D->>D: 호출자 ID와 화이트리스트 RLS 적용
+    D-->>M: 댓글 목록 또는 투표 집계
+    M-->>C: 결과와 체크인 링크
+```
