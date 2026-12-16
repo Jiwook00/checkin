@@ -3,6 +3,7 @@ import { comments } from "./comments.ts";
 import { myPosts } from "./my-posts.ts";
 import { openPoll } from "./open-poll.ts";
 import { post } from "./post.ts";
+import { scheduleStatus } from "./schedule-status.ts";
 import type { Tool } from "./shared.ts";
 import { searchPosts } from "./search-posts.ts";
 import { submitVote } from "./submit-vote.ts";
@@ -17,4 +18,5 @@ export const tools: Tool[] = [
   post,
   listCommonQuestions,
   getCommonQuestion,
+  scheduleStatus,
 ];
