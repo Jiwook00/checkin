@@ -4,7 +4,9 @@ import {
   CHECKOUT_BANNER_KEY,
   dismissCheckoutBanner,
   isCheckoutBannerDismissed,
+  CHECKOUT_ENTRY_ENABLED,
   isCheckoutBannerPeriod,
+  isCheckoutBannerVisible,
 } from "./checkout-banner";
 
 describe("띠 기간", () => {
@@ -51,5 +53,21 @@ describe("띠 닫기", () => {
     expect(() => dismissCheckoutBanner(broken)).not.toThrow();
     expect(isCheckoutBannerDismissed(undefined)).toBe(false);
     expect(() => dismissCheckoutBanner(undefined)).not.toThrow();
+  });
+});
+
+describe("진입점 스위치", () => {
+  const inPeriod = new Date("2026-12-20T12:00:00+09:00");
+
+  it("V61 지금은 꺼져 있어 기간 안이어도 띠가 보이지 않는다", () => {
+    expect(CHECKOUT_ENTRY_ENABLED).toBe(false);
+    expect(isCheckoutBannerVisible(inPeriod)).toBe(false);
+  });
+
+  it("V61 켜면 기간 안에서만 보인다", () => {
+    expect(isCheckoutBannerVisible(inPeriod, true)).toBe(true);
+    expect(
+      isCheckoutBannerVisible(new Date("2026-12-11T12:00:00+09:00"), true),
+    ).toBe(false);
   });
 });
