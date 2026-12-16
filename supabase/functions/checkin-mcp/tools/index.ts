@@ -1,3 +1,4 @@
+import { getCommonQuestion, listCommonQuestions } from "./common-questions.ts";
 import { comments } from "./comments.ts";
 import { myPosts } from "./my-posts.ts";
 import { openPoll } from "./open-poll.ts";
@@ -14,4 +15,6 @@ export const tools: Tool[] = [
   submitVote,
   myPosts,
   post,
+  listCommonQuestions,
+  getCommonQuestion,
 ];
