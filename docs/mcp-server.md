@@ -80,6 +80,27 @@ Claude에게 자연어로 질문하면 됩니다.
 아이리스의 올해 회고 전부 가져와줘
 ```
 
+## 원격 커넥터 도구와 권한 근거
+
+멤버용 원격 커넥터(`supabase/functions/checkin-mcp/tools/`)가 내놓는 도구예요. 도구마다 파일 하나이고 `tools/index.ts` 목록에 등록돼요. 모든 도구는 서비스 롤 키 없이 호출한 멤버의 JWT와 기존 RLS로만 읽고 쓴다 ([ADR 0018](madr/0018-remote-mcp.md), 쓰기는 [ADR 0019](madr/0019-remote-mcp-writes.md)).
+
+| 도구                        | 하는 일                                             | 입력                                                     | 종류 | 권한 근거                                                                                    |
+| --------------------------- | --------------------------------------------------- | -------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------- |
+| `list_comments_on_my_posts` | 내 글에 달린 최근 댓글                              | `limit`                                                  | 읽기 | DB 함수 `checkin_mcp_comments`, 호출자 ID 기준                                               |
+| `get_open_poll`             | 열린 투표, 날짜별 득표, 내 응답 여부                | 없음                                                     | 읽기 | DB 함수 `checkin_mcp_open_poll`                                                              |
+| `get_schedule_status`       | 다음 모임 상태(confirmed·voting·closed·none)와 공지 | 없음                                                     | 읽기 | DB 함수 `checkin_mcp_schedule_status`                                                        |
+| `list_my_posts`             | 내 회고를 회차 순으로(본문 포함 기본)               | `session_from`, `session_to`, `include_body`             | 읽기 | `checkin_retrospectives` 직접 조회, RLS와 작성자 조건                                        |
+| `get_post`                  | 글 ID로 글 하나의 전체 본문                         | `post_id`                                                | 읽기 | `checkin_retrospectives` 직접 조회, 화이트리스트 RLS                                         |
+| `search_posts`              | 멤버·회차·키워드로 글 검색                          | `member`, `session_from`, `session_to`, `query`, `limit` | 읽기 | DB 함수 `checkin_mcp_search_posts`                                                           |
+| `list_common_questions`     | 회차별 공통 질문 목록                               | `session_from`, `session_to`                             | 읽기 | `checkin_session_questions` 직접 조회, RLS                                                   |
+| `get_common_question`       | 한 회차의 공통 질문과 글 본문                       | `session`, `member`                                      | 읽기 | `checkin_session_questions`·`checkin_retrospectives` 직접 조회, RLS                          |
+| `get_session_board`         | 회차별 글·발표 순서·미작성 멤버                     | `session`                                                | 읽기 | DB 함수 `checkin_mcp_get_session_board`                                                      |
+| `get_my_activity`           | 연도별 내 활동 요약                                 | `year`                                                   | 읽기 | DB 함수 `checkin_mcp_get_my_activity`                                                        |
+| `submit_vote`               | 열린 투표에 내 응답 저장                            | `poll_id`, `cannot_attend`, `selections`                 | 쓰기 | `SECURITY INVOKER` 함수 `checkin_mcp_submit_vote`가 후보 날짜·시간·열린 투표를 검증하고 저장 |
+
+- 읽기 도구는 `readOnlyHint: true`다. `submit_vote`만 쓰기이고(`readOnlyHint: false`, 이전 응답을 통째로 바꾸므로 `destructiveHint: true`) Claude가 사용자 확인을 묻는다.
+- 위젯 요청문(prompts)은 `prompts.ts`가 기준이고 [멤버 안내](mcp-connector.md#6-아이폰-위젯-만들기)에 같은 내용을 옮겨 둔다.
+
 ## 원격 커넥터 연결 흐름
 
 멤버용 원격 커넥터(`checkin-mcp`, Supabase Edge Function)가 연결부터 조회까지 거치는 순서예요. 멤버 연결 방법은 [체크인 원격 커넥터](mcp-connector.md)에 있어요.
