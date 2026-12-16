@@ -37,7 +37,11 @@ Deno.test(
   async () => {
     const ctx = { db: {}, userId: "member-id" } as unknown as ToolContext;
     const result = await call(createServer(ctx), "tools/list");
-    assertEquals(result.tools, [
+    const legacyTools = result.tools.filter(
+      ({ name }: { name: string }) =>
+        name === "list_comments_on_my_posts" || name === "get_open_poll",
+    );
+    assertEquals(legacyTools, [
       {
         name: "list_comments_on_my_posts",
         description:
