@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.10.1](https://github.com/Jiwook00/checkin/compare/checkin-v1.10.0...checkin-v1.10.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* 2026 체크아웃 진입점을 스위치로 숨긴다 ([daf925c](https://github.com/Jiwook00/checkin/commit/daf925c17291e9a3ef3a874299a29a8d3da52dae))
+* 2026 체크아웃 진입점을 스위치로 숨긴다 ([695f0c1](https://github.com/Jiwook00/checkin/commit/695f0c1186df542f4d8ae25e29cfc3ca0808c9d2)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+
 ## [1.10.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.9.0...checkin-v1.10.0) (2026-12-16)
 
 
