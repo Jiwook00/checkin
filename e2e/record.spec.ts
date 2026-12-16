@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Page } from "@playwright/test";
 import { expect, goToDecember, test } from "./screen";
 
 // 시드: 10월 회고 2편(11월 모임), 11월 회고 2편(12월 모임). 오늘은 12월 2일이라 12월 12일 모임이 다가온다.
@@ -13,6 +14,10 @@ const december = "/2026/12";
 const november = "/2026/11";
 const articleId = (number: number) =>
   `00000000-0000-4000-b000-00000000000${number}`;
+// beforeEach가 연 페이지는 진짜 requestIdleCallback으로 본문을 미리 받는다. 새로고침 전에 요청을
+// 세기 시작하면 그 요청이 섞인다(#365, CI처럼 느릴 때). 요청 세기·가로채기는 새 문서가 확정된
+// 뒤(`commit`, 새 문서의 스크립트가 돌기 전)에 건다.
+const reloadPage = (page: Page) => page.reload({ waitUntil: "commit" });
 const isBodyRequest = (url: string) => {
   const { pathname, searchParams } = new URL(url);
   return (
@@ -38,12 +43,12 @@ test("#282 열린 달을 먼저 미리 받고 이웃 달로 넘어가며 읽을 
       callbacks.clear();
     });
   });
+  await reloadPage(page);
   const ids: (string | null)[] = [];
   page.on("request", (request) => {
     if (isBodyRequest(request.url()))
       ids.push(new URL(request.url()).searchParams.get("id"));
   });
-  await page.reload();
   const card = page.getByTestId("record-card").first();
   await expect(card).toContainText("11월 회고: 읽은 책 정리");
   expect(ids).toEqual([]);
@@ -82,6 +87,7 @@ for (const event of ["hover", "touchstart"] as const) {
       window.requestIdleCallback = () => 1;
       window.cancelIdleCallback = () => {};
     });
+    await reloadPage(page);
     const release = Promise.withResolvers<void>();
     let requests = 0;
     await page.route(
@@ -94,7 +100,6 @@ for (const event of ["hover", "touchstart"] as const) {
         await route.continue();
       },
     );
-    await page.reload();
     const card = page.getByTestId("record-card").first();
     try {
       if (event === "hover") await card.hover();
@@ -171,16 +176,16 @@ test("P8 P9 #282 데이터 절약 모드에서는 목록과 카드 접근 시 �
       value: { saveData: true },
     });
   });
-  const requests: string[] = [];
-  page.on("request", (request) => {
-    if (isBodyRequest(request.url())) requests.push(request.url());
-  });
   const listResponse = page.waitForResponse((response) =>
     /\/rest\/v1\/checkin_retrospectives\?.*select=[^&]*preview/.test(
       response.url(),
     ),
   );
-  await page.reload();
+  await reloadPage(page);
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (isBodyRequest(request.url())) requests.push(request.url());
+  });
   const rows = (await (await listResponse).json()) as Record<string, unknown>[];
   expect(rows.length).toBeGreaterThan(0);
   for (const row of rows) {
