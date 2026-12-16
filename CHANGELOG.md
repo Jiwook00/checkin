@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.11.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.10.1...checkin-v1.11.0) (2026-12-16)
+
+
+### Features
+
+* MCP 회고 검색 도구 추가 ([cdfbb3e](https://github.com/Jiwook00/checkin/commit/cdfbb3e63e85bd6068382eb1bc7695d2cf1b0c21))
+* MCP 회고 검색 도구 추가 ([192fc27](https://github.com/Jiwook00/checkin/commit/192fc27656c7b5ab8f1cf418061e68deddddfaf1)), closes [#345](https://github.com/Jiwook00/checkin/issues/345)
+* **mcp:** get_schedule_status 도구 ([#346](https://github.com/Jiwook00/checkin/issues/346)) ([0e53694](https://github.com/Jiwook00/checkin/commit/0e53694ca426fa553ec77a6b5bebe5e6b4167b2d))
+* **mcp:** get_schedule_status 도구 추가 ([#346](https://github.com/Jiwook00/checkin/issues/346)) ([b0ad05b](https://github.com/Jiwook00/checkin/commit/b0ad05b6cfa6ec74ed25f8cc28de5f497cbdee56))
+* **mcp:** list_common_questions·get_common_question 도구 ([#347](https://github.com/Jiwook00/checkin/issues/347)) ([b3ba787](https://github.com/Jiwook00/checkin/commit/b3ba787ee23254f8f75ae21c8e25caf7b10d8a34))
+* **mcp:** list_common_questions·get_common_question 도구 ([#347](https://github.com/Jiwook00/checkin/issues/347)) ([04822c3](https://github.com/Jiwook00/checkin/commit/04822c335fe8f481d3f8b0619f5a6b4de908651e)), closes [#341](https://github.com/Jiwook00/checkin/issues/341)
+* **mcp:** submit_vote 쓰기 도구와 get_open_poll 응답 필드 추가 ([7532532](https://github.com/Jiwook00/checkin/commit/75325323f72eaaf8c097c24d2932cbb0781ad638))
+* **mcp:** submit_vote 쓰기 도구와 get_open_poll 응답 필드 추가 ([a58dc3d](https://github.com/Jiwook00/checkin/commit/a58dc3d108d60dc31c184010fad4a1ccc3d3c556)), closes [#341](https://github.com/Jiwook00/checkin/issues/341) [#348](https://github.com/Jiwook00/checkin/issues/348)
+* MCP에 회차 현황판과 내 활동 요약 추가 ([294f966](https://github.com/Jiwook00/checkin/commit/294f9663f75aa8a34b6ae2bb328417c616636389))
+* MCP에 회차 현황판과 내 활동 요약 추가 ([daae292](https://github.com/Jiwook00/checkin/commit/daae2925a6591a5e4d319c3290fd405585c14894)), closes [#350](https://github.com/Jiwook00/checkin/issues/350)
+* **mcp:** 위젯 요청문(prompts)과 서버 instructions 추가 ([6eb1f60](https://github.com/Jiwook00/checkin/commit/6eb1f60907f9ffc301948a20e88c23a83cf0b530))
+* **mcp:** 위젯 요청문(prompts)과 서버 instructions 추가 ([f604e7a](https://github.com/Jiwook00/checkin/commit/f604e7a8d573c949e36af3950a4dfbf9d17603ec))
+* **mcp:** 회고 목록과 글 본문 읽기 도구 추가 ([c9d10b7](https://github.com/Jiwook00/checkin/commit/c9d10b7e4d5979991532c85053011994dc0f55f1))
+* **mcp:** 회고 목록과 글 본문 읽기 도구 추가 ([5a89162](https://github.com/Jiwook00/checkin/commit/5a891627ebcbccbfdf0cdab5be26ca59960842c9)), closes [#344](https://github.com/Jiwook00/checkin/issues/344)
+* 회고 본문을 마크다운으로 변환 ([7ab01ec](https://github.com/Jiwook00/checkin/commit/7ab01ec28ff79d252f9d1e82eae5046c1cd16e25))
+* 회고 본문을 마크다운으로 변환 ([5db8d77](https://github.com/Jiwook00/checkin/commit/5db8d7719a7c98c77e772e73319bd81da052b8aa)), closes [#343](https://github.com/Jiwook00/checkin/issues/343)
+
 ## [1.10.1](https://github.com/Jiwook00/checkin/compare/checkin-v1.10.0...checkin-v1.10.1) (2026-12-16)
 
 
