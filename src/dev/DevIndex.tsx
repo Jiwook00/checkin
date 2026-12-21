@@ -1,6 +1,11 @@
 // 열려 있는 프리뷰 목록. 프리뷰를 만들 때 { path, label, desc }를 더한다.
 const PREVIEWS: { path: string; label: string; desc: string }[] = [
   {
+    path: "/dev/checkout-story",
+    label: "체크아웃 장 틀 (#327)",
+    desc: "탭해서 넘기는 개인 체크아웃의 틀. 제목만 있는 빈 장으로 넘기기·건너뛰기·진행 막대를 본다.",
+  },
+  {
     path: "/dev/vote-time",
     label: "1월 16일 시간 고르기 (#367)",
     desc: "체크아웃 마지막 장(#332)에 들어갈 부품. 먼저 /에서 로그인해 두세요.",

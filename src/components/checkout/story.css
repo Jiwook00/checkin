@@ -1,0 +1,77 @@
+/* 체크아웃 장 틀 (#327). transform·opacity만 움직인다.
+   장 안 움직임은 `.rv` 요소에 `--d`(지연)·`--from`(시작 위치)을 주고 틀이 붙이는 `.play`/`.done`으로 켠다. */
+:root {
+  --checkout-slide: 360ms;
+}
+
+.story-scene .rv {
+  opacity: 0;
+}
+
+.story-scene.play .rv {
+  animation: story-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+
+.story-scene.done .rv {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes story-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, 12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.story-in-next {
+  animation: story-in-next var(--checkout-slide) ease-out both;
+}
+.story-in-prev {
+  animation: story-in-prev var(--checkout-slide) ease-out both;
+}
+.story-out-next {
+  animation: story-out-next var(--checkout-slide) ease-out both;
+}
+.story-out-prev {
+  animation: story-out-prev var(--checkout-slide) ease-out both;
+}
+
+@keyframes story-in-next {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes story-in-prev {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes story-out-next {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes story-out-prev {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-scene .rv {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+  .story-in-next,
+  .story-in-prev,
+  .story-out-next,
+  .story-out-prev {
+    animation: none;
+  }
+}

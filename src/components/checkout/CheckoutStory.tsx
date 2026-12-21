@@ -1,0 +1,262 @@
+import {
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent,
+} from "react";
+import {
+  SEEN_KEY,
+  SLIDE_MS,
+  SUMMARY_ID,
+  chapterHash,
+  openingIndex,
+  skipIndex,
+  storyReducer,
+  swipeIntent,
+  tapZone,
+  type ChapterDef,
+} from "../../lib/checkout-story";
+import EmptyState from "../paper/EmptyState";
+import "./story.css";
+
+// 장 안의 조작(시간 칸 드래그, 버튼, 링크)에서 시작한 손짓·탭은 장 넘김으로 보지 않는다
+const IGNORE = "[data-gesture-ignore],button,a,input,textarea,select";
+
+const prefersReduced = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const within = (t: EventTarget | null, selector: string) =>
+  t instanceof Element && t.closest(selector) !== null;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * 탭해서 넘기는 개인 체크아웃의 틀. `chapters`는 `pickChapters`로 이 사람에게 있는 장만 추린 목록이다.
+ * 데이터 읽기·로그인은 부르는 쪽이 맡는다.
+ */
+export default function CheckoutStory<D>(props: {
+  chapters: ChapterDef<D>[];
+  data: D;
+}) {
+  return props.chapters.length === 0 ? (
+    <EmptyState kind="empty" title="아직 보여 줄 장이 없어요" />
+  ) : (
+    <Story {...props} />
+  );
+}
+
+function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
+  const [opening] = useState(() =>
+    openingIndex(
+      chapters,
+      location.hash,
+      localStorage.getItem(SEEN_KEY) === "1",
+    ),
+  );
+  const [state, dispatch] = useReducer(storyReducer, undefined, () => {
+    const reduced = prefersReduced();
+    return {
+      index: opening.index,
+      phase: reduced ? ("done" as const) : ("play" as const),
+      dir: 0 as const,
+      from: null,
+      count: chapters.length,
+      reduced,
+    };
+  });
+  const stage = useRef<HTMLDivElement>(null);
+  const gesture = useRef({
+    startX: 0,
+    startY: 0,
+    tracking: false,
+    swiped: false,
+  });
+  const chapter = chapters[state.index] ?? chapters[0]!;
+  const summaryAt = skipIndex(chapters);
+  const onSummary = chapter.id === SUMMARY_ID;
+
+  // 지금 장 번호를 해시에 덮어쓴다. 장마다 기록을 쌓지 않는다
+  useEffect(() => {
+    history.replaceState(
+      history.state,
+      "",
+      `${location.pathname}${location.search}${chapterHash(state.index)}`,
+    );
+  }, [state.index]);
+
+  useEffect(() => {
+    if (onSummary) localStorage.setItem(SEEN_KEY, "1");
+  }, [onSummary]);
+
+  useEffect(() => {
+    if (state.phase !== "play") return;
+    const t = setTimeout(() => dispatch({ type: "finish" }), chapter.duration);
+    return () => clearTimeout(t);
+  }, [state.index, state.phase, chapter.duration]);
+
+  useEffect(() => {
+    if (state.from === null) return;
+    const t = setTimeout(() => dispatch({ type: "settle" }), SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [state.from]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (within(e.target, "input,textarea,select")) return;
+      if (e.key === "ArrowRight") dispatch({ type: "next" });
+      if (e.key === "ArrowLeft") dispatch({ type: "prev" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    gesture.current = {
+      startX: e.clientX - r.left,
+      startY: e.clientY,
+      tracking: !within(e.target, IGNORE),
+      swiped: false,
+    };
+  };
+  const up = (e: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (!g.tracking) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const intent = swipeIntent({
+      startX: g.startX,
+      dx: e.clientX - r.left - g.startX,
+      dy: e.clientY - g.startY,
+      width: r.width,
+    });
+    if (!intent) return;
+    g.swiped = true;
+    dispatch({ type: intent === "next" ? "advance" : "prev" });
+  };
+  const click = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (gesture.current.swiped) {
+      gesture.current.swiped = false;
+      return;
+    }
+    if (within(e.target, IGNORE)) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    dispatch({ type: tapZone(e.clientX - r.left, r.width) });
+  };
+  // 키보드로 장을 여는 사람을 위한 같은 조작. 스테이지에 초점이 있을 때 Enter·Space는 다음 장이다
+  const stageKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      dispatch({ type: "next" });
+    }
+  };
+
+  const leaving = state.from === null ? null : chapters[state.from];
+  const dirName = state.dir === -1 ? "prev" : "next";
+
+  return (
+    <main className="mx-auto flex h-svh max-w-[480px] flex-col bg-paper-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-paper-ink">
+      <header className="flex shrink-0 items-center gap-2 px-4 pt-2">
+        <ol
+          aria-label={`${chapters.length}장 중 ${state.index + 1}장`}
+          className="flex flex-1 gap-1"
+        >
+          {chapters.map((c, i) => (
+            <li
+              key={c.id}
+              aria-hidden="true"
+              className={`h-[3px] flex-1 rounded-paper-pill ${i <= state.index ? "bg-paper-ink" : "bg-paper-line"}`}
+            />
+          ))}
+        </ol>
+        {state.index < summaryAt && (
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "goto", index: summaryAt })}
+            className="h-11 shrink-0 px-2 text-sm font-bold text-paper-soft"
+          >
+            건너뛰기
+          </button>
+        )}
+      </header>
+
+      <div
+        ref={stage}
+        tabIndex={0}
+        role="group"
+        aria-roledescription="장"
+        aria-label={chapter.title}
+        onPointerDown={down}
+        onPointerUp={up}
+        onClick={click}
+        onKeyDown={stageKey}
+        className="relative min-h-0 flex-1 touch-pan-y overflow-hidden outline-none select-none"
+      >
+        {leaving && (
+          <Page
+            key={leaving.id + "-out"}
+            def={leaving}
+            data={data}
+            index={state.from!}
+            phase="done"
+            className={`story-out-${dirName} pointer-events-none`}
+            hidden
+          />
+        )}
+        <Page
+          key={chapter.id}
+          def={chapter}
+          data={data}
+          index={state.index}
+          phase={state.phase}
+          className={state.dir === 0 ? "" : `story-in-${dirName}`}
+        />
+      </div>
+
+      {onSummary && (
+        <div className="flex shrink-0 justify-center pb-3">
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "goto", index: 0 })}
+            className="h-11 rounded-paper-pill border border-paper-ink px-5 text-sm font-bold"
+          >
+            처음부터 다시 보기
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function Page<D>({
+  def,
+  data,
+  index,
+  phase,
+  className,
+  hidden,
+}: {
+  def: ChapterDef<D>;
+  data: D;
+  index: number;
+  phase: "play" | "done";
+  className: string;
+  hidden?: boolean;
+}) {
+  return (
+    <section
+      aria-hidden={hidden || undefined}
+      className={`story-scene ${phase} absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto bg-paper-bg px-5 py-4 ${className}`}
+    >
+      {!def.bare && (
+        <p className="rv mb-4 text-[15px] font-bold text-paper-soft">
+          <span className="mr-2 text-paper-ink">{pad(index + 1)}</span>
+          {def.title}
+        </p>
+      )}
+      <def.Scene data={data} phase={phase} />
+    </section>
+  );
+}
