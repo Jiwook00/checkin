@@ -12,6 +12,7 @@
 // - 다시 돌려도 된다. 12월 회고가 들어오면 다시 돌리면 새 글만 AI를 부른다. 단, draft.json을 덮어쓰므로
 //   손으로 고친 draft는 다른 이름으로 옮겨 두고 고친 내용을 새 초안에 옮긴다
 // - --cli: API 키 대신 Claude Code 구독(`claude -p`)으로 뽑는다 (모델·프롬프트는 같다)
+// - --cover: 표지 사진을 검사하고 로컬 검토 파일을 만든다 (macOS sips·ffmpeg 필요). --recheck-photos로 캐시 갱신
 // - --no-ai: AI를 부르지 않고 캐시에 있는 결과만 쓴다 (숫자만 다시 볼 때)
 
 import { createClient } from "@supabase/supabase-js";
@@ -38,6 +39,7 @@ import {
   type PostExtract,
   type ShelfKey,
 } from "./extract.ts";
+import { buildCoverDraft } from "./cover-draft.ts";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const args = Deno.args;
@@ -85,7 +87,7 @@ const rows = must(
   await sb
     .from("checkin_retrospectives")
     .select(
-      "id, member_id, title, session, created_at, content_markdown, checkin_members(nickname)",
+      "id, member_id, title, session, created_at, content_markdown, source_url, checkin_members(nickname)",
     )
     .like("session", `${year}-%`)
     .order("created_at"),
@@ -96,9 +98,10 @@ const rows = must(
   session: string;
   created_at: string;
   content_markdown: string | null;
+  source_url: string | null;
   checkin_members: { nickname: string } | null;
 }[];
-const posts: YearReviewSourcePost[] = rows.map((r) => ({
+const posts = rows.map((r) => ({
   id: r.id,
   memberId: r.member_id,
   nickname: r.checkin_members?.nickname ?? "?",
@@ -106,6 +109,7 @@ const posts: YearReviewSourcePost[] = rows.map((r) => ({
   session: r.session,
   createdAt: r.created_at,
   content: r.content_markdown ?? "",
+  sourceUrl: r.source_url,
 }));
 const ids = posts.map((p) => p.id);
 const comments = must(
@@ -270,6 +274,23 @@ await inBatches(
   yearPosts.filter((p) => monthOf(p) !== 1),
   (p) => runExtract(p, janOf(p.memberId)),
 );
+
+if (args.includes("--cover")) {
+  // 개인 체크아웃에 합칠 표지 데이터와 업로드 목록은 별도 로컬 초안이다.
+  await buildCoverDraft(
+    OUT,
+    year,
+    yearPosts,
+    (id) => {
+      const extracted = extracts.get(id);
+      return {
+        topics: extracted?.topics.map((topic) => topic.theme) ?? [],
+        shelves: extracted?.shelf.map((item) => item.name) ?? [],
+      };
+    },
+    args.includes("--recheck-photos"),
+  );
+}
 
 // --- 발췌 확인과 조립 ------------------------------------------------------------------------
 
