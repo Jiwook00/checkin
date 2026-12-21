@@ -1,5 +1,68 @@
 # Changelog
 
+## [1.11.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.10.1...checkin-v1.11.0) (2026-12-21)
+
+
+### Features
+
+* 1월 오프라인 회고 시간 고르기 부품 ([#367](https://github.com/Jiwook00/checkin/issues/367), 체크아웃 장 전용) ([99f06c4](https://github.com/Jiwook00/checkin/commit/99f06c4350a00cc096c3917ad551054e3d280a0b))
+* 1월 오프라인 회고 시간을 그어서 고르는 화면을 /vote에 붙인다 ([#367](https://github.com/Jiwook00/checkin/issues/367)) ([372d625](https://github.com/Jiwook00/checkin/commit/372d62578fdb91a1ced22bfd6751930f777a5bd9)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* MCP 회고 검색 도구 추가 ([cdfbb3e](https://github.com/Jiwook00/checkin/commit/cdfbb3e63e85bd6068382eb1bc7695d2cf1b0c21))
+* MCP 회고 검색 도구 추가 ([192fc27](https://github.com/Jiwook00/checkin/commit/192fc27656c7b5ab8f1cf418061e68deddddfaf1)), closes [#345](https://github.com/Jiwook00/checkin/issues/345)
+* **mcp:** get_schedule_status 도구 ([#346](https://github.com/Jiwook00/checkin/issues/346)) ([0e53694](https://github.com/Jiwook00/checkin/commit/0e53694ca426fa553ec77a6b5bebe5e6b4167b2d))
+* **mcp:** get_schedule_status 도구 추가 ([#346](https://github.com/Jiwook00/checkin/issues/346)) ([b0ad05b](https://github.com/Jiwook00/checkin/commit/b0ad05b6cfa6ec74ed25f8cc28de5f497cbdee56))
+* **mcp:** list_common_questions·get_common_question 도구 ([#347](https://github.com/Jiwook00/checkin/issues/347)) ([b3ba787](https://github.com/Jiwook00/checkin/commit/b3ba787ee23254f8f75ae21c8e25caf7b10d8a34))
+* **mcp:** list_common_questions·get_common_question 도구 ([#347](https://github.com/Jiwook00/checkin/issues/347)) ([04822c3](https://github.com/Jiwook00/checkin/commit/04822c335fe8f481d3f8b0619f5a6b4de908651e)), closes [#341](https://github.com/Jiwook00/checkin/issues/341)
+* **mcp:** submit_vote 쓰기 도구와 get_open_poll 응답 필드 추가 ([7532532](https://github.com/Jiwook00/checkin/commit/75325323f72eaaf8c097c24d2932cbb0781ad638))
+* **mcp:** submit_vote 쓰기 도구와 get_open_poll 응답 필드 추가 ([a58dc3d](https://github.com/Jiwook00/checkin/commit/a58dc3d108d60dc31c184010fad4a1ccc3d3c556)), closes [#341](https://github.com/Jiwook00/checkin/issues/341) [#348](https://github.com/Jiwook00/checkin/issues/348)
+* MCP에 회차 현황판과 내 활동 요약 추가 ([294f966](https://github.com/Jiwook00/checkin/commit/294f9663f75aa8a34b6ae2bb328417c616636389))
+* MCP에 회차 현황판과 내 활동 요약 추가 ([daae292](https://github.com/Jiwook00/checkin/commit/daae2925a6591a5e4d319c3290fd405585c14894)), closes [#350](https://github.com/Jiwook00/checkin/issues/350)
+* **mcp:** 위젯 요청문(prompts)과 서버 instructions 추가 ([6eb1f60](https://github.com/Jiwook00/checkin/commit/6eb1f60907f9ffc301948a20e88c23a83cf0b530))
+* **mcp:** 위젯 요청문(prompts)과 서버 instructions 추가 ([f604e7a](https://github.com/Jiwook00/checkin/commit/f604e7a8d573c949e36af3950a4dfbf9d17603ec))
+* **mcp:** 회고 목록과 글 본문 읽기 도구 추가 ([c9d10b7](https://github.com/Jiwook00/checkin/commit/c9d10b7e4d5979991532c85053011994dc0f55f1))
+* **mcp:** 회고 목록과 글 본문 읽기 도구 추가 ([5a89162](https://github.com/Jiwook00/checkin/commit/5a891627ebcbccbfdf0cdab5be26ca59960842c9)), closes [#344](https://github.com/Jiwook00/checkin/issues/344)
+* 개인 체크아웃의 표지·첫 문장·숫자 장을 연다 ([7f1edea](https://github.com/Jiwook00/checkin/commit/7f1edea893efaa3e675f2f8c6d115229fe24eecc)), closes [#307](https://github.com/Jiwook00/checkin/issues/307) [#329](https://github.com/Jiwook00/checkin/issues/329)
+* 개인 체크아웃의 표지·첫 문장·숫자 장을 연다 ([#329](https://github.com/Jiwook00/checkin/issues/329)) ([8b3bb3b](https://github.com/Jiwook00/checkin/commit/8b3bb3b3285ae983745a4127040445cb57c0b961))
+* 다른 멤버의 체크아웃을 주소와 멤버 고르기 장으로 본다 ([fa78420](https://github.com/Jiwook00/checkin/commit/fa784201fdd6013c80f09eb8f47911f93802e383))
+* 다른 멤버의 체크아웃을 주소와 멤버 고르기 장으로 본다 ([#371](https://github.com/Jiwook00/checkin/issues/371)) ([0f0af45](https://github.com/Jiwook00/checkin/commit/0f0af457821617ce1eea1807f9e869942aadaf70)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 사람별 체크아웃 데이터 모양과 표, 올리기 전 검사 ([#328](https://github.com/Jiwook00/checkin/issues/328) 1/4) ([d00c107](https://github.com/Jiwook00/checkin/commit/d00c1075d3e48da8522cc51ec468f51123eb5de9))
+* 사람별 체크아웃 데이터 모양과 표, 올리기 전 검사를 더한다 ([#328](https://github.com/Jiwook00/checkin/issues/328) 1/4) ([4f04c69](https://github.com/Jiwook00/checkin/commit/4f04c691a3919e59678037957bf592f4f11c2211))
+* 연말 결산 만들기에 사람별 단계와 검토 문서 ([#328](https://github.com/Jiwook00/checkin/issues/328) 4/4) ([b3d1ea7](https://github.com/Jiwook00/checkin/commit/b3d1ea766089a53d058ffdf61ec8dee311b767b3))
+* 연말 결산 만들기에 사람별 단계와 검토 문서를 더한다 ([#328](https://github.com/Jiwook00/checkin/issues/328) 4/4) ([44311ad](https://github.com/Jiwook00/checkin/commit/44311ad4e2983de383ad986b7ea79c75a6071d8c))
+* 체크아웃 공유 이미지 ([#369](https://github.com/Jiwook00/checkin/issues/369)) ([cccd986](https://github.com/Jiwook00/checkin/commit/cccd98601284de55aec28b30dda20b20fd1ecd34))
+* 체크아웃 나의 기록·모임·한 장 요약·1월 시간 장 ([#332](https://github.com/Jiwook00/checkin/issues/332)) ([c867103](https://github.com/Jiwook00/checkin/commit/c8671039321b4a47e594f9efe5c5a241a719ff47))
+* 체크아웃 나의 기록·모임·한 장 요약·1월 시간 장 ([#332](https://github.com/Jiwook00/checkin/issues/332)) ([97047d1](https://github.com/Jiwook00/checkin/commit/97047d1dfb72cf20a0b4bb5e531de2d806c07f98)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 체크아웃 서랍·질문·겹친 사람 장 추가 ([8eb623f](https://github.com/Jiwook00/checkin/commit/8eb623fe098c4d83a0c43c10aea3cc01db54d334)), closes [#307](https://github.com/Jiwook00/checkin/issues/307) [#331](https://github.com/Jiwook00/checkin/issues/331)
+* 체크아웃 서랍·질문·겹친 사람 장 추가 ([#331](https://github.com/Jiwook00/checkin/issues/331)) ([1ad6181](https://github.com/Jiwook00/checkin/commit/1ad61815d16468d65d45a839de7c66a4aeca9f8f))
+* 체크아웃 자주 쓴 말·많이 쓴 주제·나의 한 줄들·이어진 이야기 장 ([#330](https://github.com/Jiwook00/checkin/issues/330)) ([86cc8fe](https://github.com/Jiwook00/checkin/commit/86cc8fe4033876a63ea56f6e9c3f08290f1e901e))
+* 체크아웃 자주 쓴 말·주제·한 줄들·이어진 이야기 장 ([#330](https://github.com/Jiwook00/checkin/issues/330)) ([8006a58](https://github.com/Jiwook00/checkin/commit/8006a588dc03539d7b07b7022be30fa92d007b36))
+* 체크아웃 자주 쓴 말·첫 문장·두드러진 숫자·주제·겹친 사람을 코드로 ([#328](https://github.com/Jiwook00/checkin/issues/328) 2/4) ([9813423](https://github.com/Jiwook00/checkin/commit/98134232a627003a923425d74be7fbbc366b5720))
+* 체크아웃 자주 쓴 말·첫 문장·두드러진 숫자·주제·겹친 사람을 코드로 만든다 ([#328](https://github.com/Jiwook00/checkin/issues/328) 2/4) ([945e4b2](https://github.com/Jiwook00/checkin/commit/945e4b2245516c6c189d0deeea9e8723098a6ce2))
+* 체크아웃 장 틀 — 탭해서 넘기는 개인 체크아웃 ([#327](https://github.com/Jiwook00/checkin/issues/327)) ([038dbd1](https://github.com/Jiwook00/checkin/commit/038dbd18cddb481e660224bac965bfa5ec9ebe05))
+* 체크아웃 진입 띠를 기록 화면 왼쪽 칸 카드로 바꾼다 ([74966bf](https://github.com/Jiwook00/checkin/commit/74966bf8838177f3ca236c9468c06b4699fba306))
+* 체크아웃 진입 띠를 기록 화면 왼쪽 칸 카드로 바꾼다 ([#371](https://github.com/Jiwook00/checkin/issues/371)) ([1c0f898](https://github.com/Jiwook00/checkin/commit/1c0f898ebe5833b643e5b3c0e3d3c53a4636d417)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 체크아웃 표지 조각과 사진 검토 초안 생성 ([8f15429](https://github.com/Jiwook00/checkin/commit/8f154297a77d283b11e9a1e88f4fc62c164937af))
+* 체크아웃 표지 조각과 사진 검토 초안 생성 ([5c66d34](https://github.com/Jiwook00/checkin/commit/5c66d34b5a13124992bacf37ec6b6b63b5470b6f)), closes [#368](https://github.com/Jiwook00/checkin/issues/368)
+* 체크아웃 한 장 요약을 공유 이미지 시트로 띄운다 ([fdf63cd](https://github.com/Jiwook00/checkin/commit/fdf63cd5bf038fe8598f3728e7f37fa2ce3e6ad8)), closes [#307](https://github.com/Jiwook00/checkin/issues/307) [#369](https://github.com/Jiwook00/checkin/issues/369)
+* 체크아웃 한 줄들·이어진 이야기·주제 대표 문장 AI 뽑기 프롬프트와 검사 ([#328](https://github.com/Jiwook00/checkin/issues/328) 3/4) ([71cbc61](https://github.com/Jiwook00/checkin/commit/71cbc61bd1192a0dad438ff5857acd78e6bf6620))
+* 체크아웃 한 줄들·이어진 이야기·주제 대표 문장을 사람마다 AI로 뽑는 프롬프트와 검사를 더한다 ([#328](https://github.com/Jiwook00/checkin/issues/328) 3/4) ([68f0f09](https://github.com/Jiwook00/checkin/commit/68f0f09584a3bc313df252c20cb1bbb853bf2445))
+* 체크아웃에 개인 회고 네 장을 연결한다 ([#329](https://github.com/Jiwook00/checkin/issues/329)) ([48d15e6](https://github.com/Jiwook00/checkin/commit/48d15e624259ac52ddea7e47dcb76307003ecf75))
+* 탭해서 넘기는 체크아웃 장 틀을 더하고 /dev/checkout-story 미리보기로 확인한다 ([#327](https://github.com/Jiwook00/checkin/issues/327)) ([7f245e3](https://github.com/Jiwook00/checkin/commit/7f245e33c15eded29d3568557d12bde4581a3e59))
+* 회고 본문을 마크다운으로 변환 ([7ab01ec](https://github.com/Jiwook00/checkin/commit/7ab01ec28ff79d252f9d1e82eae5046c1cd16e25))
+* 회고 본문을 마크다운으로 변환 ([5db8d77](https://github.com/Jiwook00/checkin/commit/5db8d7719a7c98c77e772e73319bd81da052b8aa)), closes [#343](https://github.com/Jiwook00/checkin/issues/343)
+
+
+### Bug Fixes
+
+* 둘러보기에는 체크아웃 카드를 두지 않는다 ([#371](https://github.com/Jiwook00/checkin/issues/371)) ([3ecb625](https://github.com/Jiwook00/checkin/commit/3ecb6253da7dd4dac7356d9c05f4246792759177))
+* 멤버 고르기 장을 공유 이미지에서 뺀다 ([#371](https://github.com/Jiwook00/checkin/issues/371)) ([7b9f0d2](https://github.com/Jiwook00/checkin/commit/7b9f0d2cb734fc70dd9041ee87c6a7d19aedac67))
+* 체크아웃 e2e가 불러오는 시드에서 supabase 클라이언트를 떼어 낸다 ([#329](https://github.com/Jiwook00/checkin/issues/329)) ([ade8af6](https://github.com/Jiwook00/checkin/commit/ade8af639fcff0af2f6a5dd59543f4824c9886be))
+* 체크아웃 표지 조각을 위·아래에 고르게 나눈다 ([#329](https://github.com/Jiwook00/checkin/issues/329) 후속) ([b807964](https://github.com/Jiwook00/checkin/commit/b807964f14f56dc3504e9faea03f6f52a299a1f4))
+* 체크아웃 표지 조각이 모자라면 위·아래에 고르게 나누고 시안 말을 일반 예시로 바꾼다 ([#329](https://github.com/Jiwook00/checkin/issues/329)) ([0854816](https://github.com/Jiwook00/checkin/commit/0854816989ac148d44692a798a6ba8643c64c4f0)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 체크아웃 표지를 시안처럼 고친다 ([#329](https://github.com/Jiwook00/checkin/issues/329) 후속) ([b47b331](https://github.com/Jiwook00/checkin/commit/b47b331c2601e7219b5f2c74afe3049aca0a2bd1))
+* 체크아웃 표지를 시안처럼 되풀이 없는 다양한 조각과 큰 제목으로 고친다 ([#329](https://github.com/Jiwook00/checkin/issues/329)) ([edbb36e](https://github.com/Jiwook00/checkin/commit/edbb36eb9f08642006ea58c627533f03461cc19d)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+* 체크아웃 프롬프트·테스트 예시를 멤버 글과 상관없는 일반 예시로 바꾼다 ([#328](https://github.com/Jiwook00/checkin/issues/328)) ([cd66b7d](https://github.com/Jiwook00/checkin/commit/cd66b7d208f627a84340d3bf37e56f8ba73753ae))
+
 ## [1.10.1](https://github.com/Jiwook00/checkin/compare/checkin-v1.10.0...checkin-v1.10.1) (2026-12-16)
 
 
