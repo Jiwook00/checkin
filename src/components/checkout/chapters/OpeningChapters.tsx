@@ -3,6 +3,7 @@ import {
   coverPieces,
   fitCoverPieces,
   getCheckoutFace,
+  type CoverPiece,
 } from "../../../lib/checkout-cover";
 import type { Phase, SceneProps } from "../../../lib/checkout-story";
 import EmotionBlob from "../../EmotionBlob";
@@ -47,37 +48,157 @@ const monthColor = (month: number): CssVars => ({
   "--month-ink": `var(--color-month-${month}-ink)`,
 });
 
+const tile =
+  "@container flex size-full overflow-hidden rounded border p-2 break-words";
+const quiet = "border-paper-line bg-paper-card";
+
+// 자리 높이에 들어가는 줄 수만큼만 보여 줘서 글줄이 반쯤 잘리지 않게 한다.
+const clamp = (height: number, line: number, top: number): CssVars => ({
+  "--lines": String(Math.max(1, Math.floor((height - top - 10) / line))),
+});
+
+function CoverTile({
+  piece,
+  photoUrl,
+  height,
+}: {
+  piece: CoverPiece;
+  photoUrl: (path: string) => string;
+  height: number;
+}) {
+  switch (piece.kind) {
+    case "photo":
+      return (
+        <div className={`${tile} border-0 p-0`}>
+          <img
+            src={photoUrl(piece.src)}
+            alt=""
+            className="size-full object-cover"
+          />
+        </div>
+      );
+    case "month":
+      return (
+        <div
+          className={`${tile} items-end border-0 bg-(--month) text-(--month-ink)`}
+          style={monthColor(piece.month)}
+        >
+          <span className="font-paper-display text-[clamp(22px,42cqmin,54px)] leading-none">
+            {piece.month}
+            <small className="ml-0.5 text-[11px] opacity-85">월</small>
+          </span>
+        </div>
+      );
+    case "number": {
+      const [, figure = piece.text, unit = ""] =
+        piece.text.match(/^([\d,.]+)(.*)$/) ?? [];
+      return (
+        <div className={`${tile} ${quiet} items-end gap-1 pb-1.5`}>
+          <b className="font-paper-display text-[min(clamp(22px,34cqmin,60px),19cqw)] leading-[0.95] font-normal">
+            {figure}
+          </b>
+          <span className="pb-0.5 text-[11px] text-paper-soft">
+            {piece.label ?? unit}
+          </span>
+        </div>
+      );
+    }
+    case "word":
+      return (
+        <div
+          className={`${tile} ${quiet} items-center justify-center text-center font-paper-display text-[clamp(14px,20cqmin,30px)] whitespace-nowrap`}
+        >
+          {piece.text}
+        </div>
+      );
+    case "topic":
+      return (
+        <div
+          className={`${tile} relative items-end border-paper-ink bg-paper-ink px-2.5 text-[clamp(12px,14cqmin,16px)] leading-tight font-semibold text-paper-card`}
+        >
+          <span className="absolute top-2 left-2.5 text-[10px] font-normal opacity-60">
+            주제
+          </span>
+          <span className="line-clamp-(--lines)" style={clamp(height, 19, 22)}>
+            {piece.text}
+          </span>
+        </div>
+      );
+    case "quote":
+      return (
+        <div
+          className={`${tile} ${quiet} relative items-start pt-5 text-[clamp(11px,11.5cqmin,15px)] leading-snug`}
+        >
+          {piece.month ? (
+            <i
+              className="absolute top-2 right-2 size-[7px] rounded-[2px] bg-(--month)"
+              style={monthColor(piece.month)}
+            />
+          ) : null}
+          <span className="line-clamp-(--lines)" style={clamp(height, 17, 20)}>
+            {piece.text}
+          </span>
+        </div>
+      );
+    default:
+      return (
+        <div
+          className={`${tile} ${quiet} relative flex-col justify-end pt-5 text-[clamp(12px,15cqmin,17px)] leading-tight font-bold`}
+        >
+          <span className="absolute top-2 left-2.5 text-[10px] font-normal text-paper-soft">
+            {piece.label ?? (piece.kind === "story" ? "이어진 이야기" : "서랍")}
+          </span>
+          <span className="line-clamp-(--lines)" style={clamp(height, 19, 22)}>
+            {piece.text}
+          </span>
+        </div>
+      );
+  }
+}
+
 export function Cover({
   data: { person, shelves, photoUrl },
 }: SceneProps<CheckoutData>) {
-  const { year, who, numbers, first, words, themes, lines } = person;
-  const { months, posts, chars } = numbers;
-  const fallback = coverPieces(
+  const { year, who, numbers, first, words, themes, lines, stories } = person;
+  const { months, posts, chars, meetings } = numbers;
+  const photos = (person.cover ?? []).flatMap((piece) =>
+    piece.kind === "photo"
+      ? [{ src: piece.src, size: piece.size === "small" ? "small" : "use" }]
+      : [],
+  ) as { src: string; size: "use" | "small" }[];
+  const monthOf = new Map(lines.map(({ month, text }) => [text, month]));
+  const comments = person.standout.comments?.count;
+  const built = coverPieces(
     {
       months,
-      numbers: [`${posts}편`, `${fmt.format(chars)}자`, `${months.length}번`],
-      quotes: [first?.text ?? "", ...lines.map(({ text }) => text)],
+      numbers: [
+        `${posts}편`,
+        `${fmt.format(chars)}자`,
+        { text: `${meetings}번`, label: "번 모임" },
+        ...(comments ? [{ text: `${comments}댓글`, label: "댓글" }] : []),
+      ],
+      quotes: [first, ...lines].flatMap((line) =>
+        line
+          ? [{ text: line.text, month: monthOf.get(line.text) ?? line.month }]
+          : [],
+      ),
       words: words?.list.map(({ word }) => word) ?? [],
       topics: themes.map(({ title }) => title),
-      shelves: shelves
-        .filter(({ items }) => items.some((item) => item.entry.who === who))
-        .map(({ title }) => title),
+      stories: stories.map(({ title }) => title),
+      shelves: shelves.flatMap((shelf) =>
+        shelf.items
+          .filter(({ entry }) => entry.who === who)
+          .map(({ name }) => ({ text: name, label: shelf.title })),
+      ),
     },
-    [],
+    photos,
   );
-  const monthPieces = slots.map((_, index) => ({
-    kind: "month" as const,
-    month: months[index % months.length]!,
-  }));
-  const pieces = fitCoverPieces(
-    [...(person.cover?.length ? person.cover : fallback), ...monthPieces],
-    slots,
-  );
+  const pieces = fitCoverPieces(built, slots);
   const from = Math.min(...months);
   const to = Math.max(...months);
 
   return (
-    <div className="relative isolate -mx-4 -my-2 min-h-[530px] flex-1">
+    <div className="@container relative isolate -mx-4 -my-2 min-h-[530px] flex-1">
       <div aria-hidden="true">
         {layout.map(([x, y, width, height, angle], i) => {
           const piece = pieces[i];
@@ -99,39 +220,24 @@ export function Cover({
                 } as CssVars
               }
             >
-              <div
-                className={`flex size-full items-center justify-center overflow-hidden rounded border border-paper-line p-1 text-center font-bold break-words ${piece.kind === "month" ? "bg-(--month) text-(--month-ink) font-paper-display text-xl" : "bg-paper-card text-sm"} ${piece.kind === "photo" ? "p-0" : ""}`}
-                style={
-                  {
-                    ...(piece.kind === "month" ? monthColor(piece.month) : {}),
-                    rotate: `${angle}deg`,
-                  } as CssVars
-                }
-              >
-                {piece.kind === "photo" ? (
-                  <img
-                    src={photoUrl(piece.src)}
-                    alt=""
-                    className="size-full object-cover"
-                  />
-                ) : piece.kind === "month" ? (
-                  `${piece.month}월`
-                ) : (
-                  <span className="line-clamp-3">{piece.text}</span>
-                )}
+              <div className="size-full" style={{ rotate: `${angle}deg` }}>
+                <CoverTile piece={piece} photoUrl={photoUrl} height={height} />
               </div>
             </div>
           );
         })}
       </div>
       <header
-        className="rv absolute top-[47%] left-[19%] w-[62%] border-y border-paper-line bg-paper-bg px-1 py-3 text-center"
+        className="rv pointer-events-none absolute inset-x-0 top-[38.6%] z-10 flex h-[17.8%] flex-col items-center justify-center text-center"
         style={delay(580)}
       >
-        <h1 className="text-[clamp(26px,8vw,39px)] leading-none font-black tracking-tight">
-          {year} 체크아웃
+        <h1 className="flex flex-col items-center font-paper-display leading-none">
+          <span className="text-[24cqw] tracking-tight">{year}</span>
+          <span className="mt-1 text-[clamp(22px,6.8cqw,30px)] tracking-[0.18em]">
+            체크아웃
+          </span>
         </h1>
-        <p className="mt-2 text-xs font-bold text-paper-soft">
+        <p className="mt-1 text-xs font-bold text-paper-soft">
           {who} · {from}월–{to}월
         </p>
       </header>

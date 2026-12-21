@@ -13,10 +13,39 @@ for (const profile of ["many", "few", "no-photo"]) {
       await expect(
         page.getByRole("heading", { name: "2026 체크아웃" }),
       ).toBeVisible();
-      await expect(page.locator("[data-cover-piece]")).toHaveCount(22);
+      // V104 달 조각은 쓴 달마다 한 번, V105 달 말고 그 사람 데이터 조각도 있다
+      const months = await page
+        .locator("[data-cover-piece='month']")
+        .allTextContents();
+      expect(new Set(months).size).toBe(months.length);
+      const kinds = new Set(
+        await page
+          .locator("[data-cover-piece]")
+          .evaluateAll((els) =>
+            els.map((el) => el.getAttribute("data-cover-piece")),
+          ),
+      );
+      for (const kind of profile === "many"
+        ? ["quote", "number", "word", "topic"]
+        : ["quote", "number", "word"])
+        expect(kinds).toContain(kind);
       await expect(
-        page.locator("[data-cover-flank][data-cover-piece='month']"),
-      ).toHaveCount(2);
+        page.locator("[data-cover-flank]:not([data-cover-piece='month'])"),
+      ).toHaveCount(0);
+      // V106 제목 칸에는 조각이 올라오지 않는다
+      const title = await page
+        .getByRole("heading", { name: "2026 체크아웃" })
+        .boundingBox();
+      for (const box of await page
+        .locator("[data-cover-piece]:not([data-cover-flank])")
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().toJSON()),
+        )) {
+        expect(
+          box.bottom <= title!.y + 6 || // 기울기 몫
+            box.top >= title!.y + title!.height,
+        ).toBe(true);
+      }
       await expect(page.locator("[data-cover-piece='photo']")).toHaveCount(
         profile === "no-photo" ? 0 : 2,
       );

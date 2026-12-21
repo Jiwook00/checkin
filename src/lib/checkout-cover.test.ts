@@ -12,24 +12,46 @@ describe("#368", () => {
     expect(getCheckoutFace({ avatar: custom })).toBe(custom);
   });
 
-  it("사진 없이도 20개 이상이고 낮은 자리에는 짧은 조각만 놓는다", () => {
+  it("V104 조각은 되풀이하지 않고, 모자라면 자리를 비워 둔다", () => {
     const pieces = coverPieces(
       {
-        months: [5],
-        numbers: ["1편"],
-        quotes: ["회고 한 줄"],
+        months: [1, 6],
+        numbers: ["2편"],
+        quotes: ["회고 한 줄", "회고 한 줄"],
         words: [],
         topics: ["주제"],
         shelves: [],
       },
       [],
     );
-    expect(pieces.length).toBeGreaterThanOrEqual(20);
-    const slots = [
-      { width: 200, height: 100 },
-      { width: 200, height: 45 },
-    ];
-    expect(fitCoverPieces(pieces, slots)[1]?.kind).toMatch(/month|word|number/);
+    const keys = pieces.map((p) => JSON.stringify(p));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(pieces.filter((p) => p.kind === "month")).toHaveLength(2);
+    const slots = Array.from({ length: 8 }, () => ({ width: 120, height: 90 }));
+    const placed = fitCoverPieces(pieces, slots);
+    expect(placed.filter(Boolean)).toHaveLength(pieces.length);
+    expect(placed.some((p) => p === null)).toBe(true);
+  });
+
+  it("V105 그 사람 데이터의 여러 조각(숫자·말·주제·이야기·서랍)이 달보다 앞서 섞인다", () => {
+    const pieces = coverPieces(
+      {
+        months: [1, 2, 3, 4, 5, 6, 7, 8],
+        numbers: ["3편", { text: "1,200자" }],
+        quotes: ["한 줄 하나", "한 줄 둘"],
+        words: ["방어"],
+        topics: ["내 집 찾기"],
+        shelves: [{ text: "서더리탕", label: "맛집" }],
+        stories: ["이어진 이야기"],
+      },
+      [],
+    );
+    const kinds = new Set(pieces.map((p) => p.kind));
+    for (const kind of ["quote", "number", "word", "topic", "story", "shelf"])
+      expect(kinds).toContain(kind);
+    expect(pieces.slice(0, 5).filter((p) => p.kind === "month")).toHaveLength(
+      0,
+    );
   });
 
   it("큰 사진은 두 장만 지정하고 작은 사진까지 여덟 장으로 제한한다", () => {
