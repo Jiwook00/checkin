@@ -89,16 +89,19 @@ describe("빌드 결과 검사", () => {
 });
 
 describe("vercel.json", () => {
-  it("V58 /checkout/2026만 checkout-2026.html로 먼저 보내고 나머지는 index.html로 보낸다", () => {
+  it("V58 /checkout/2026과 멤버 주소만 checkout-2026.html로 먼저 보내고 나머지는 index.html로 보낸다", () => {
     const { rewrites } = vercel;
-    expect(rewrites[0]).toEqual({
-      source: "/checkout/2026",
-      destination: "/checkout-2026.html",
-    });
+    expect(rewrites.slice(0, 2)).toEqual([
+      { source: "/checkout/2026", destination: "/checkout-2026.html" },
+      {
+        source: "/checkout/2026/:memberId",
+        destination: "/checkout-2026.html",
+      },
+    ]);
     expect(rewrites.at(-1)).toEqual({
       source: "/(.*)",
       destination: "/index.html",
     });
-    expect(rewrites).toHaveLength(2);
+    expect(rewrites).toHaveLength(3);
   });
 });

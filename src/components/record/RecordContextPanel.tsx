@@ -8,6 +8,7 @@ import {
 import type { ConfirmedPoll } from "../../lib/vote";
 import type { Announcement } from "../../types";
 import AnnouncementCard from "./AnnouncementCard";
+import CheckoutEntryCard from "./CheckoutEntryCard";
 import MiniCalendar from "./MiniCalendar";
 import QuestionBubble from "./QuestionBubble";
 
@@ -24,6 +25,8 @@ interface RecordContextPanelProps {
   poll: ConfirmedPoll | null;
   question: string | undefined;
   announcement: Announcement | null;
+  // 체크아웃 카드를 보일지 (기간·스위치, V56·V61)
+  checkout: boolean;
   onMonthChange: (delta: number) => void;
   onCurrentMonth: () => void;
   onYearOpen: () => void;
@@ -58,7 +61,7 @@ function describeMeeting(
   };
 }
 
-// 기록 탭의 맥락 칸: 달력 · 모임 정보 · 공통 질문 · 공지.
+// 기록 탭의 맥락 칸: 달력 · 모임 정보 · 공통 질문 · 체크아웃 카드 · 공지.
 export default function RecordContextPanel({
   month,
   currentMonth,
@@ -71,6 +74,7 @@ export default function RecordContextPanel({
   poll,
   question,
   announcement,
+  checkout,
   onMonthChange,
   onCurrentMonth,
   onYearOpen,
@@ -113,6 +117,7 @@ export default function RecordContextPanel({
         </div>
       </div>
       {question && <QuestionBubble question={question} />}
+      {checkout && <CheckoutEntryCard />}
       {announcement && (
         <AnnouncementCard
           content={announcement.content}

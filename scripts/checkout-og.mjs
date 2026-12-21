@@ -1,7 +1,7 @@
 // `/checkout/2026` 링크 미리보기 (#316, V58)
 //
 // 카카오톡 같은 미리보기 수집기는 JS를 실행하지 않아서, 이 주소를 요청하면 og 태그가 든 HTML이 바로 나와야 한다.
-// 빌드 결과의 index.html에 태그를 넣은 사본 `checkout-2026.html`을 만들고, vercel.json이 이 주소만 그 파일로 보낸다.
+// 빌드 결과의 index.html에 태그를 넣은 사본 `checkout-2026.html`을 만들고, vercel.json이 이 주소와 멤버 주소(`/checkout/2026/:memberId`)만 그 파일로 보낸다.
 // 다른 주소 응답(index.html)에는 og 태그가 없다.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
