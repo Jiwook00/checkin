@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { CONNECTION_CHAPTERS } from "../components/checkout/chapters/connection-chapters";
+import type { CheckoutConnectionData } from "../components/checkout/chapters/connection-data";
+import { connectionFixtures } from "./checkout-connection-fixtures";
 import type { CssVars } from "../components/record/cssVars";
 import CheckoutStory from "../components/checkout/CheckoutStory";
 import {
@@ -10,7 +13,7 @@ import {
 
 // 체크아웃 장 틀(#327)의 개발용 미리보기. 제목만 있는 빈 장으로 넘기기·건너뛰기·진행 막대를 확인한다.
 // 장 이슈(#329~#332)가 진짜 장을 `CHAPTERS`에 끼워 넣으면 이 빈 장은 지운다. 운영 빌드에는 마운트되지 않는다 (ADR 0016)
-type Demo = { withWords: boolean };
+type Demo = CheckoutConnectionData & { withWords: boolean };
 
 const delay: CssVars = { "--d": "200ms" };
 
@@ -31,12 +34,18 @@ const CHAPTERS: ChapterDef<Demo>[] = [
   blank("first", "첫 문장"),
   blank("words", "자주 쓴 말", (d) => d.withWords),
   blank("topics", "많이 쓴 주제"),
+  ...CONNECTION_CHAPTERS,
   blank(SUMMARY_ID, "한 장 요약"),
 ];
 
 export default function CheckoutStoryPreview() {
   const [withWords, setWithWords] = useState(true);
-  const data = { withWords };
+  const mode = new URLSearchParams(window.location.search).get("connections");
+  const fixture =
+    mode === "many" || mode === "few"
+      ? connectionFixtures[mode]
+      : connectionFixtures.none;
+  const data = { withWords, ...fixture };
   return (
     <>
       <CheckoutStory
@@ -44,13 +53,15 @@ export default function CheckoutStoryPreview() {
         chapters={pickChapters(CHAPTERS, data)}
         data={data}
       />
-      <button
-        type="button"
-        onClick={() => setWithWords((v) => !v)}
-        className="fixed bottom-2 left-2 h-11 rounded-paper-pill border border-paper-line bg-paper-card px-4 text-sm"
-      >
-        자주 쓴 말 장 {withWords ? "빼기" : "넣기"}
-      </button>
+      {fixture === connectionFixtures.none && (
+        <button
+          type="button"
+          onClick={() => setWithWords((v) => !v)}
+          className="fixed bottom-2 left-2 h-11 rounded-paper-pill border border-paper-line bg-paper-card px-4 text-sm"
+        >
+          자주 쓴 말 장 {withWords ? "빼기" : "넣기"}
+        </button>
+      )}
     </>
   );
 }
