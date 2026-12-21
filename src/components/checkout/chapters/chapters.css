@@ -1,0 +1,76 @@
+/* 체크아웃 자주 쓴 말·주제·한 줄들·이어진 이야기 장의 움직임 (#330). transform·opacity·clip-path만 움직인다.
+   틀(story.css)이 붙이는 .play/.done 상태와 `--d`(지연)를 따른다. */
+
+/* 자주 쓴 말: 문장 속 낱말에 밑칠이 깔리고, 위의 낱말이 그 자리에서 떠오른다 */
+.hl {
+  position: relative;
+  isolation: isolate;
+  font-weight: 700;
+}
+.hl::before {
+  content: "";
+  position: absolute;
+  inset: 52% -1px 0 -1px;
+  z-index: -1;
+  background: var(--hc);
+  opacity: 0.35;
+  transform-origin: left;
+}
+.story-scene.play .hl::before {
+  animation: chapter-underlay 320ms ease-out var(--d, 0ms) backwards;
+}
+.story-scene.play .fly {
+  animation: chapter-fly 620ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms)
+    backwards;
+  transform-origin: 0 0;
+}
+@keyframes chapter-underlay {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes chapter-fly {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(var(--fs, 1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 나의 한 줄들: 달마다 얼굴이 놓이고 한 줄이 써진다 */
+.story-scene.play .write {
+  animation: chapter-write 520ms steps(14, end) var(--d, 0ms) backwards;
+}
+@keyframes chapter-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* 이어진 이야기: 카드 → 선 → 카드 */
+.story-scene .vline {
+  transform-origin: top;
+}
+.story-scene.play .vline {
+  animation: chapter-line var(--dur, 900ms) linear var(--d, 0ms) backwards;
+}
+@keyframes chapter-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-scene .hl::before,
+  .story-scene .fly,
+  .story-scene .write,
+  .story-scene .vline {
+    animation: none !important;
+  }
+}

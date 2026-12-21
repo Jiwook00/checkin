@@ -16,6 +16,11 @@ const PREVIEWS: { path: string; label: string; desc: string }[] = [
     desc: "사진 없이 달과 글 조각을 배치한 표지를 본다.",
   },
   {
+    path: "/dev/checkout-person",
+    label: "체크아웃 자주 쓴 말·주제·한 줄들·이어진 이야기 (#330)",
+    desc: "시드 데이터(지어낸 글)로 네 장을 본다. 많이 쓴 사람·적게 쓴 사람을 버튼으로 바꾼다.",
+  },
+  {
     path: "/dev/vote-time",
     label: "1월 16일 시간 고르기 (#367)",
     desc: "체크아웃 마지막 장(#332)에 들어갈 부품. 먼저 /에서 로그인해 두세요.",
