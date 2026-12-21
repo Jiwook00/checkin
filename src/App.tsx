@@ -551,7 +551,8 @@ function AppSession({
     );
   }
 
-  if (!IS_DEMO && checkoutRoute) {
+  // 둘러보기는 예시 멤버의 지어낸 체크아웃을 읽는다 (V144)
+  if (checkoutRoute) {
     return (
       <Suspense
         fallback={

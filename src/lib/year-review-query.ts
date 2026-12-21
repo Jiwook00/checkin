@@ -26,7 +26,10 @@ export async function fetchYearReviewPerson(
   memberId: string,
   signal: AbortSignal,
 ) {
-  if (IS_DEMO) return null;
+  if (IS_DEMO) {
+    const { DEMO_CHECKOUT_PEOPLE } = await import("../demo/checkout");
+    return DEMO_CHECKOUT_PEOPLE.find((p) => p.memberId === memberId) ?? null;
+  }
   const { data, error } = await supabase
     .from("checkin_year_review_people")
     .select<"data", { data: YearReviewPerson }>("data")
@@ -44,7 +47,7 @@ export async function fetchYearReviewRows(
   year: number,
   signal: AbortSignal,
 ): Promise<YearReviewRow[]> {
-  if (IS_DEMO) return [];
+  if (IS_DEMO) return (await import("../demo/checkout")).DEMO_CHECKOUT_ROWS;
   const { data, error } = await supabase
     .from("checkin_year_review_people")
     .select("member_id,who:data->>who,record:data->record")
