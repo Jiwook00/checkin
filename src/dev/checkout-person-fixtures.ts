@@ -32,6 +32,10 @@ const wordSentences = [
 
 const heavy: PersonData["person"] = {
   ...base,
+  numbers: {
+    ...base.numbers,
+    months: Array.from({ length: 11 }, (_, i) => i + 1),
+  },
   words: {
     list: [
       { word: "산책", count: 14 },

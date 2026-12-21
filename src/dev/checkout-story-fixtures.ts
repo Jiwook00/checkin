@@ -1,5 +1,9 @@
+import { SEED_HEAVY, SEED_LIGHT } from "./checkout-person-fixtures";
 import { getArticleAvatar } from "../lib/avatar";
-import type { CheckoutData } from "../components/checkout/checkout-chapters";
+import {
+  checkoutFaces,
+  type CheckoutData,
+} from "../components/checkout/checkout-chapters";
 
 export function checkoutFixture(profile: string | null): CheckoutData {
   const many = profile === "many" || profile === null;
@@ -12,7 +16,7 @@ export function checkoutFixture(profile: string | null): CheckoutData {
           { kind: "photo", size: "large", src: "/galpi/peeking-out.png" },
         ] as const);
   const memberId = "seed";
-  return {
+  const data: CheckoutData = {
     memberId,
     activePoll: null,
     group: null,
@@ -78,4 +82,28 @@ export function checkoutFixture(profile: string | null): CheckoutData {
         : undefined,
     },
   };
+  const personSeed =
+    profile === "person-many"
+      ? SEED_HEAVY
+      : profile === "person-few"
+        ? SEED_LIGHT
+        : null;
+  if (personSeed) return { ...data, ...personSeed };
+
+  // 기본 프로필에서도 뒤 장을 이어서 볼 수 있게, 같은 달의 시드만 사용한다.
+  const seed = many ? SEED_HEAVY.person : SEED_LIGHT.person;
+  data.person.words = {
+    ...seed.words!,
+    sentences: seed.words!.sentences.filter(({ month }) =>
+      months.includes(month),
+    ),
+  };
+  data.person.themes = seed.themes.filter(
+    ({ quote }) => quote && months.includes(quote.month),
+  );
+  data.person.lines = seed.lines.filter(({ month }) => months.includes(month));
+  data.person.stories = seed.stories.filter(
+    ({ from, to }) => months.includes(from.month) && months.includes(to.month),
+  );
+  return { ...data, faces: checkoutFaces(data.person, data.articles) };
 }

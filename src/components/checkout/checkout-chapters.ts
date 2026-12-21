@@ -1,16 +1,33 @@
 import type { YearReviewData, YearReviewPerson } from "../../lib/year-review";
 import type { Retrospective, VotePoll } from "../../types";
 import type { ChapterDef } from "../../lib/checkout-story";
+import { PERSON_STORY_CHAPTERS, type PersonData } from "./chapters";
 import { Cover, First, Numbers } from "./chapters/OpeningChapters";
 
-export type CheckoutData = {
-  person: YearReviewPerson;
+export type CheckoutData = PersonData & {
   group: YearReviewData | null;
   articles: Retrospective[];
   photoUrl: (objectPath: string) => string;
   activePoll: VotePoll | null | "error" | undefined;
   memberId: string;
 };
+
+// App의 목록은 최근 글부터 오므로 같은 달이면 가장 먼저 올린 글을 남긴다.
+export function checkoutFaces(
+  person: YearReviewPerson,
+  articles: Retrospective[],
+) {
+  const faces: NonNullable<PersonData["faces"]> = {};
+  for (const article of articles) {
+    if (
+      article.member_id === person.memberId &&
+      article.session.startsWith(`${person.year}-`)
+    ) {
+      faces[Number(article.session.slice(5))] = article.avatar;
+    }
+  }
+  return faces;
+}
 
 export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
   {
@@ -35,4 +52,5 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
     duration: 1480,
     Scene: Numbers,
   },
+  ...PERSON_STORY_CHAPTERS,
 ];

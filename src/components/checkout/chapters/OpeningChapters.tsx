@@ -66,10 +66,12 @@ export function Cover({
     },
     [],
   );
+  const monthPieces = slots.map((_, index) => ({
+    kind: "month" as const,
+    month: months[index % months.length]!,
+  }));
   const pieces = fitCoverPieces(
-    person.cover?.length
-      ? [...person.cover, ...fallback.filter((piece) => piece.kind === "month")]
-      : fallback,
+    [...(person.cover?.length ? person.cover : fallback), ...monthPieces],
     slots,
   );
   const from = Math.min(...months);
@@ -215,7 +217,7 @@ function Count({
 }
 
 export function Numbers({
-  data: { person, articles },
+  data: { person, faces },
   phase,
 }: SceneProps<CheckoutData>) {
   const {
@@ -224,11 +226,6 @@ export function Numbers({
   } = person;
   const cells = Array.from({ length: 11 }, (_, i) => i + 1);
   const missing = cells.filter((month) => !months.includes(month));
-  const ownPosts = new Map(
-    articles
-      .filter((article) => article.member_id === person.memberId)
-      .map((article) => [article.session, article]),
-  );
   return (
     <div className="space-y-5">
       <div className="divide-y divide-paper-line border-y border-paper-line font-bold">
@@ -254,15 +251,14 @@ export function Numbers({
         className="grid grid-cols-11 gap-0.5 text-center"
       >
         {cells.map((month) => {
-          const session = `${person.year}-${String(month).padStart(2, "0")}`;
-          const post = ownPosts.get(session);
+          const avatar = faces?.[month] ?? null;
           const face = getCheckoutFace(
-            months.includes(month) ? { avatar: post?.avatar ?? null } : null,
+            months.includes(month) ? { avatar } : null,
           );
           return (
             <li
               key={month}
-              aria-label={`${month}월 · ${face ? (post?.avatar ? "이달의 얼굴" : "기본 얼굴") : "글 없음"}`}
+              aria-label={`${month}월 · ${face ? (avatar ? "이달의 얼굴" : "기본 얼굴") : "글 없음"}`}
               className="rv min-w-0 text-[11px] font-bold text-paper-soft"
               style={delay(430 + month * 55)}
             >

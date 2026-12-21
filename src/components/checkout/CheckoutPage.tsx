@@ -7,7 +7,11 @@ import {
 } from "../../lib/year-review-query";
 import EmptyState from "../paper/EmptyState";
 import CheckoutStory from "./CheckoutStory";
-import { CHECKOUT_CHAPTERS, type CheckoutData } from "./checkout-chapters";
+import {
+  CHECKOUT_CHAPTERS,
+  checkoutFaces,
+  type CheckoutData,
+} from "./checkout-chapters";
 
 const YEAR = 2026;
 const photoUrl = (path: string) =>
@@ -42,7 +46,14 @@ export default function CheckoutPage({
   if (review) {
     if (review === "error")
       return <EmptyState kind="error" title="체크아웃을 불러오지 못했어요" />;
-    const data = { ...review, articles, activePoll, memberId, photoUrl };
+    const data = {
+      ...review,
+      articles,
+      activePoll,
+      memberId,
+      photoUrl,
+      faces: checkoutFaces(review.person, articles),
+    };
     return (
       <CheckoutStory
         chapters={pickChapters(CHECKOUT_CHAPTERS, data)}
