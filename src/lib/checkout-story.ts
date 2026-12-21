@@ -16,6 +16,8 @@ export type ChapterDef<D> = {
   title: string;
   /** true면 장 머리(번호·이름)를 그리지 않는다. 표지처럼 틀 없이 꽉 차는 장 */
   bare?: boolean;
+  /** false면 다른 사람 이름이 나와 공유 이미지에서 제외하는 장 */
+  shareImage?: false;
   /** 이 사람에게 이 장이 있는지. false면 목록에서 빠진다 */
   has: (data: D) => boolean;
   /** 장 안 움직임이 끝나는 시각(ms). 지나면 `.done` */

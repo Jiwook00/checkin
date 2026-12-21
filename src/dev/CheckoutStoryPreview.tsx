@@ -1,6 +1,9 @@
 import { CHECKOUT_CHAPTERS } from "../components/checkout/checkout-chapters";
 import { checkoutFixture } from "./checkout-story-fixtures";
 import { useState } from "react";
+import { CONNECTION_CHAPTERS } from "../components/checkout/chapters/connection-chapters";
+import type { CheckoutConnectionData } from "../components/checkout/chapters/connection-data";
+import { connectionFixtures } from "./checkout-connection-fixtures";
 import type { CssVars } from "../components/record/cssVars";
 import CheckoutStory from "../components/checkout/CheckoutStory";
 import {
@@ -10,9 +13,8 @@ import {
   type SceneProps,
 } from "../lib/checkout-story";
 
-// 체크아웃 장 틀(#327)의 개발용 미리보기. 제목만 있는 빈 장으로 넘기기·건너뛰기·진행 막대를 확인한다.
-// 장 이슈(#329~#332)가 진짜 장을 `CHAPTERS`에 끼워 넣으면 이 빈 장은 지운다. 운영 빌드에는 마운트되지 않는다 (ADR 0016)
-type Demo = { withWords: boolean };
+// 장 틀(#327)과 연결 장(#331)의 경계 조건을 가짜 데이터로 확인한다.
+type Demo = CheckoutConnectionData & { withWords: boolean };
 
 const delay: CssVars = { "--d": "200ms" };
 
@@ -33,12 +35,15 @@ const CHAPTERS: ChapterDef<Demo>[] = [
   blank("first", "첫 문장"),
   blank("words", "자주 쓴 말", (d) => d.withWords),
   blank("topics", "많이 쓴 주제"),
+  ...CONNECTION_CHAPTERS,
   blank(SUMMARY_ID, "한 장 요약"),
 ];
 
 export default function CheckoutStoryPreview() {
   const params = new URLSearchParams(location.search);
-  if (params.has("shell")) return <ShellPreview />;
+  if (params.has("shell") || params.has("connections")) {
+    return <ShellPreview mode={params.get("connections")} />;
+  }
   const data = checkoutFixture(params.get("profile"));
   return (
     <CheckoutStory
@@ -48,9 +53,13 @@ export default function CheckoutStoryPreview() {
   );
 }
 
-function ShellPreview() {
+function ShellPreview({ mode }: { mode: string | null }) {
   const [withWords, setWithWords] = useState(true);
-  const data = { withWords };
+  const fixture =
+    mode === "many" || mode === "few"
+      ? connectionFixtures[mode]
+      : connectionFixtures.none;
+  const data = { withWords, ...fixture };
   return (
     <>
       <CheckoutStory
@@ -58,13 +67,15 @@ function ShellPreview() {
         chapters={pickChapters(CHAPTERS, data)}
         data={data}
       />
-      <button
-        type="button"
-        onClick={() => setWithWords((v) => !v)}
-        className="fixed bottom-2 left-2 h-11 rounded-paper-pill border border-paper-line bg-paper-card px-4 text-sm"
-      >
-        자주 쓴 말 장 {withWords ? "빼기" : "넣기"}
-      </button>
+      {fixture === connectionFixtures.none && (
+        <button
+          type="button"
+          onClick={() => setWithWords((v) => !v)}
+          className="fixed bottom-2 left-2 h-11 rounded-paper-pill border border-paper-line bg-paper-card px-4 text-sm"
+        >
+          자주 쓴 말 장 {withWords ? "빼기" : "넣기"}
+        </button>
+      )}
     </>
   );
 }

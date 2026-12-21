@@ -48,7 +48,7 @@ const monthColor = (month: number): CssVars => ({
 });
 
 export function Cover({
-  data: { person, group, photoUrl },
+  data: { person, shelves, photoUrl },
 }: SceneProps<CheckoutData>) {
   const { year, who, numbers, first, words, themes, lines } = person;
   const { months, posts, chars } = numbers;
@@ -59,10 +59,9 @@ export function Cover({
       quotes: [first?.text ?? "", ...lines.map(({ text }) => text)],
       words: words?.list.map(({ word }) => word) ?? [],
       topics: themes.map(({ title }) => title),
-      shelves:
-        group?.shelves
-          .filter(({ items }) => items.some((item) => item.entry.who === who))
-          .map(({ title }) => title) ?? [],
+      shelves: shelves
+        .filter(({ items }) => items.some((item) => item.entry.who === who))
+        .map(({ title }) => title),
     },
     [],
   );

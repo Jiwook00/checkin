@@ -53,6 +53,8 @@ export default function CheckoutPage({
       memberId,
       photoUrl,
       faces: checkoutFaces(review.person, articles),
+      shelves: review.group?.shelves ?? [],
+      questions: review.group?.questions ?? [],
     };
     return (
       <CheckoutStory

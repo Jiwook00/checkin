@@ -2,15 +2,18 @@ import type { YearReviewData, YearReviewPerson } from "../../lib/year-review";
 import type { Retrospective, VotePoll } from "../../types";
 import type { ChapterDef } from "../../lib/checkout-story";
 import { PERSON_STORY_CHAPTERS, type PersonData } from "./chapters";
+import { CONNECTION_CHAPTERS } from "./chapters/connection-chapters";
+import type { CheckoutConnectionData } from "./chapters/connection-data";
 import { Cover, First, Numbers } from "./chapters/OpeningChapters";
 
-export type CheckoutData = PersonData & {
-  group: YearReviewData | null;
-  articles: Retrospective[];
-  photoUrl: (objectPath: string) => string;
-  activePoll: VotePoll | null | "error" | undefined;
-  memberId: string;
-};
+export type CheckoutData = PersonData &
+  Pick<CheckoutConnectionData, "shelves" | "questions"> & {
+    group: YearReviewData | null;
+    articles: Retrospective[];
+    photoUrl: (objectPath: string) => string;
+    activePoll: VotePoll | null | "error" | undefined;
+    memberId: string;
+  };
 
 // App의 목록은 최근 글부터 오므로 같은 달이면 가장 먼저 올린 글을 남긴다.
 export function checkoutFaces(
@@ -53,4 +56,5 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
     Scene: Numbers,
   },
   ...PERSON_STORY_CHAPTERS,
+  ...CONNECTION_CHAPTERS,
 ];

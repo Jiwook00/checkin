@@ -1,3 +1,4 @@
+import { connectionFixtures } from "./checkout-connection-fixtures";
 import { SEED_HEAVY, SEED_LIGHT } from "./checkout-person-fixtures";
 import { getArticleAvatar } from "../lib/avatar";
 import {
@@ -16,10 +17,13 @@ export function checkoutFixture(profile: string | null): CheckoutData {
           { kind: "photo", size: "large", src: "/galpi/peeking-out.png" },
         ] as const);
   const memberId = "seed";
+  const connections = many ? connectionFixtures.many : connectionFixtures.few;
   const data: CheckoutData = {
     memberId,
     activePoll: null,
     group: null,
+    shelves: connections.shelves,
+    questions: connections.questions,
     photoUrl: (path) => path,
     articles: months.map((month) => ({
       id: String(month),
@@ -40,7 +44,7 @@ export function checkoutFixture(profile: string | null): CheckoutData {
     person: {
       year: 2026,
       memberId,
-      who: many ? "도토리" : "새싹",
+      who: connections.person.who,
       first: {
         month: 1,
         retroId: "1",
@@ -68,7 +72,7 @@ export function checkoutFixture(profile: string | null): CheckoutData {
         },
       ],
       stories: [],
-      overlap: [],
+      overlap: connections.person.overlap,
       record: null,
       cover: photos
         ? [
@@ -88,7 +92,7 @@ export function checkoutFixture(profile: string | null): CheckoutData {
       : profile === "person-few"
         ? SEED_LIGHT
         : null;
-  if (personSeed) return { ...data, ...personSeed };
+  if (personSeed) return { ...data, ...personSeed, shelves: [], questions: [] };
 
   // 기본 프로필에서도 뒤 장을 이어서 볼 수 있게, 같은 달의 시드만 사용한다.
   const seed = many ? SEED_HEAVY.person : SEED_LIGHT.person;
