@@ -80,5 +80,6 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
     has: ({ members }) => members.length > 1,
     duration: 1100,
     Scene: MembersChapter,
+    shareImage: false,
   },
 ];
