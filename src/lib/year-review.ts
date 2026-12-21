@@ -502,3 +502,58 @@ export function fillTimelineHeadings<
   }));
   return { data: { ...data, timeline }, filled, missing };
 }
+
+// --- 사람별 체크아웃 (#328) ---------------------------------------------------------
+//
+// 운영 DB checkin_year_review_people(year, member_id, data)의 data. 한 사람 한 줄이고, 화면은 로그인한 멤버(또는 고른 멤버)의 줄을 읽는다.
+// 장마다 값이 없으면 null이나 빈 배열이고, 그 장은 건너뛴다. 만드는 규칙은 year-review-person.ts, 뽑기는 scripts/year-review/person.ts.
+
+/** 그 사람 글의 한 문장. text는 원문 그대로이거나(첫 문장·대표 문장) 한 줄로 줄인 말(한 줄들) */
+export interface YearReviewSentence {
+  month: number;
+  retroId: string;
+  text: string;
+}
+
+export interface YearReviewPerson {
+  year: number;
+  memberId: string;
+  who: string;
+  /** 첫 문장: 그해 첫 글의 첫 줄. 줄이 하나도 없으면 null */
+  first: (YearReviewSentence & { title: string }) | null;
+  /** 숫자 장: 글 수·공백 뺀 글자 수·글을 쓴 달·그해 모임 수 */
+  numbers: { posts: number; chars: number; months: number[]; meetings: number };
+  /** 두드러진 숫자. 기준(STANDOUT_*)을 넘을 때만 값이 있다 */
+  standout: {
+    firsts: { count: number; meetings: number } | null;
+    // since: 댓글이 처음 생긴 달 ("2026-08")
+    comments: { count: number; since: string | null } | null;
+  };
+  /** 자주 쓴 말: 상위 3개와 실제 횟수, 그 말이 든 내 문장(mark는 밑줄 칠 글자). 2번 넘게 쓴 말이 없으면 null */
+  words: {
+    list: { word: string; count: number }[];
+    sentences: (YearReviewSentence & { word: string; mark: string })[];
+  } | null;
+  /** 많이 쓴 주제: 쓴 달이 많은 순. quote는 그 주제의 대표 문장(원문) */
+  themes: {
+    title: string;
+    months: number[];
+    quote: YearReviewSentence | null;
+  }[];
+  /** 나의 한 줄들: 글을 쓴 달마다 하나(같은 달 두 편이면 먼저 올린 글). 글이 없는 달은 없다 */
+  lines: (YearReviewSentence & {
+    // summary: 줄인 말 · original: 짧은 글이라 원문 그대로 · title: 본문이 비어 제목
+    source: "summary" | "original" | "title";
+  })[];
+  /** 이어진 이야기 0~2개. 단계는 달 순서, from·to는 첫 달·끝 달 글의 원문 한 문장(두 장 잇기) */
+  stories: {
+    title: string;
+    steps: { month: number; text: string }[];
+    from: YearReviewSentence;
+    to: YearReviewSentence;
+  }[];
+  /** 나와 겹친 사람: 주제마다 같은 주제를 쓴 다른 멤버 전부 (줄이기는 화면에서) */
+  overlap: { theme: string; people: { memberId: string; who: string }[] }[];
+  /** 나의 기록: 이름과 이유 한 줄. 둘을 받은 사람은 두 개 */
+  record: { name: string; reason: string }[] | null;
+}
