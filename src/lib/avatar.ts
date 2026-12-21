@@ -8,7 +8,7 @@ import type {
   AvatarMouth,
   AvatarNose,
   AvatarShape,
-} from "../types";
+} from "../types/index.ts";
 
 // 고를 수 있는 파츠와 이름. 적힌 순서가 고르기 화면의 순서다.
 export const AVATAR_LABELS = {
