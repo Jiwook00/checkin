@@ -1,3 +1,4 @@
+import { SEED_MANY, SEED_FEW } from "./checkout-end-seed";
 import { connectionFixtures } from "./checkout-connection-fixtures";
 import { SEED_HEAVY, SEED_LIGHT } from "./checkout-person-fixtures";
 import { getArticleAvatar } from "../lib/avatar";
@@ -16,12 +17,13 @@ export function checkoutFixture(profile: string | null): CheckoutData {
           { kind: "photo", size: "large", src: "/galpi/holding-pencil.png" },
           { kind: "photo", size: "large", src: "/galpi/peeking-out.png" },
         ] as const);
-  const memberId = "seed";
+  const end = many ? SEED_MANY : SEED_FEW;
+  const memberId = end.me.memberId;
   const connections = many ? connectionFixtures.many : connectionFixtures.few;
   const data: CheckoutData = {
     memberId,
     activePoll: null,
-    group: null,
+    ...end,
     shelves: connections.shelves,
     questions: connections.questions,
     photoUrl: (path) => path,
@@ -109,5 +111,26 @@ export function checkoutFixture(profile: string | null): CheckoutData {
   data.person.stories = seed.stories.filter(
     ({ from, to }) => months.includes(from.month) && months.includes(to.month),
   );
-  return { ...data, faces: checkoutFaces(data.person, data.articles) };
+  const faces = checkoutFaces(data.person, data.articles);
+  const groupMonths = data.group.months.map((posts, i) => [
+    ...posts.filter((post) => post.memberId !== memberId),
+    ...(months.includes(i + 1)
+      ? [{ memberId, avatar: faces[i + 1] ?? null }]
+      : []),
+  ]);
+  return {
+    ...data,
+    me: data.person,
+    records: data.records.map((record) =>
+      record.memberId === memberId
+        ? { ...record, who: data.person.who }
+        : record,
+    ),
+    group: {
+      ...data.group,
+      months: groupMonths,
+      posts: groupMonths.flat().length,
+    },
+    faces,
+  };
 }

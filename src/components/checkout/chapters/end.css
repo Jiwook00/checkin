@@ -1,0 +1,38 @@
+/* 체크아웃 마지막 네 장 (#332). transform·opacity·색만 움직이고 prefers-reduced-motion이면 끝 상태 */
+
+/* 나의 기록: 여덟 장이 먼저 놓이고, 내 장만 진하게 바뀐다 */
+.end-me {
+  background: var(--color-paper-ink);
+  color: var(--color-paper-white);
+}
+.story-scene.play .end-me {
+  animation: end-me-on 360ms ease-out var(--on, 1400ms) both;
+}
+@keyframes end-me-on {
+  from {
+    background: var(--color-paper-card);
+    color: var(--color-paper-ink);
+  }
+}
+
+/* 한 장 요약: 흩어진 줄이 모여 한 장이 된다 */
+.story-scene.play .rv.end-gather {
+  animation: end-gather 560ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+@keyframes end-gather {
+  from {
+    opacity: 0;
+    transform: translate(var(--sx, 0), var(--sy, 0)) rotate(var(--sr, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-scene.play .end-me,
+  .story-scene.play .rv.end-gather {
+    animation: none;
+  }
+}

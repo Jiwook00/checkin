@@ -32,3 +32,33 @@ export async function fetchYearReviewPerson(
   if (error) throw error;
   return data?.data ?? null;
 }
+
+export async function fetchYearReviewRecords(
+  year: number,
+  signal: AbortSignal,
+) {
+  if (IS_DEMO) return [];
+  const { data, error } = await supabase
+    .from("checkin_year_review_people")
+    .select("member_id,who:data->>who,record:data->record")
+    .eq("year", year)
+    .order("member_id")
+    .abortSignal(signal)
+    .overrideTypes<
+      {
+        member_id: string;
+        who: string;
+        record: YearReviewPerson["record"];
+      }[],
+      { merge: false }
+    >();
+  if (error) throw error;
+  return data.flatMap(({ member_id, who, record }) =>
+    (record ?? []).map(({ name, reason }) => ({
+      memberId: member_id,
+      who,
+      name,
+      reason,
+    })),
+  );
+}

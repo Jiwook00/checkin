@@ -1,14 +1,19 @@
 import type { YearReviewData, YearReviewPerson } from "../../lib/year-review";
 import type { Retrospective, VotePoll } from "../../types";
 import type { ChapterDef } from "../../lib/checkout-story";
-import { PERSON_STORY_CHAPTERS, type PersonData } from "./chapters";
+import type { EndData, GroupData } from "../../lib/checkout-end";
+import {
+  PERSON_STORY_CHAPTERS,
+  endChapters,
+  type PersonData,
+} from "./chapters";
 import { CONNECTION_CHAPTERS } from "./chapters/connection-chapters";
 import type { CheckoutConnectionData } from "./chapters/connection-data";
 import { Cover, First, Numbers } from "./chapters/OpeningChapters";
 
-export type CheckoutData = PersonData &
+export type CheckoutData = EndData &
+  PersonData &
   Pick<CheckoutConnectionData, "shelves" | "questions"> & {
-    group: YearReviewData | null;
     articles: Retrospective[];
     photoUrl: (objectPath: string) => string;
     activePoll: VotePoll | null | "error" | undefined;
@@ -30,6 +35,28 @@ export function checkoutFaces(
     }
   }
   return faces;
+}
+
+export function checkoutGroup(
+  person: YearReviewPerson,
+  shared: YearReviewData | null,
+  articles: Retrospective[],
+): GroupData {
+  const months = Array.from({ length: 11 }, (_, i) => {
+    const session = `${person.year}-${String(i + 1).padStart(2, "0")}`;
+    return articles
+      .filter((article) => article.session === session)
+      .map(({ member_id, avatar }) => ({ memberId: member_id, avatar }));
+  });
+  const posts = months.flat();
+  return {
+    meetings: shared?.stats.meetings ?? person.numbers.meetings,
+    posts: shared?.stats.posts ?? posts.length,
+    members:
+      shared?.stats.members ??
+      new Set(posts.map(({ memberId }) => memberId)).size,
+    months,
+  };
 }
 
 export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
@@ -57,4 +84,5 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
   },
   ...PERSON_STORY_CHAPTERS,
   ...CONNECTION_CHAPTERS,
+  ...endChapters<CheckoutData>(),
 ];

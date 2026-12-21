@@ -2,7 +2,9 @@ import { checkoutFixture } from "../src/dev/checkout-story-fixtures";
 import { expect, test } from "./screen";
 
 const checkoutPath = "/checkout/2026";
-const yearReviewRequest = "**/rest/v1/checkin_year_review_people?*";
+const yearReviewRequest = (url: URL) =>
+  url.pathname.endsWith("/checkin_year_review_people") &&
+  url.searchParams.get("select") === "data";
 const title = "2026 체크아웃";
 const yearReview = checkoutFixture("no-photo").person;
 

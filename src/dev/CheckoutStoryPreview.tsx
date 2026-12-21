@@ -1,3 +1,5 @@
+import type { VoteResponse } from "../types";
+import { seedResponse, seedVote } from "./checkout-end-seed";
 import { CHECKOUT_CHAPTERS } from "../components/checkout/checkout-chapters";
 import { checkoutFixture } from "./checkout-story-fixtures";
 import { useState } from "react";
@@ -44,7 +46,33 @@ export default function CheckoutStoryPreview() {
   if (params.has("shell") || params.has("connections")) {
     return <ShellPreview mode={params.get("connections")} />;
   }
-  const data = checkoutFixture(params.get("profile"));
+  return (
+    <FullPreview
+      profile={params.get("profile")}
+      owner={params.get("viewer") !== "guest"}
+    />
+  );
+}
+
+function FullPreview({
+  profile,
+  owner,
+}: {
+  profile: string | null;
+  owner: boolean;
+}) {
+  const [responses, setResponses] = useState<VoteResponse[]>([]);
+  const fixture = checkoutFixture(profile);
+  const data = {
+    ...fixture,
+    owner,
+    vote: owner
+      ? seedVote(fixture.memberId, responses, async (hours) => {
+          setResponses([seedResponse(fixture.memberId, hours)]);
+          return { error: null };
+        })
+      : null,
+  };
   return (
     <CheckoutStory
       chapters={pickChapters(CHECKOUT_CHAPTERS, data)}
