@@ -10,6 +10,7 @@ import { usesHourGrid } from "../types";
 import { clockTime, parseCalendarDate } from "./calendar-date";
 import { assertCanWrite } from "./demo/write-guard";
 import { IS_DEMO } from "./demo/mode";
+import { mergeHours } from "./vote-time";
 
 // 사진이 없는 멤버의 얼굴 바탕. 달 색과 짝인 글자색(`month-N-ink`)을 함께 쓴다
 const AVATAR_COLORS = [
@@ -437,5 +438,48 @@ export async function upsertVoteResponse(
     { onConflict: "poll_id,member_id" },
   );
 
+  return { error: error?.message ?? null };
+}
+
+/**
+ * 시간 고르기(#367): 내 응답 줄을 읽어 그 날짜의 hours만 바꿔 같은 줄을 고친다.
+ * 다른 날짜 항목은 그대로 둔다. 읽기에 실패하면 덮어쓰지 않고 오류만 돌려준다
+ */
+export async function saveVoteHours(
+  pollId: string,
+  memberId: string,
+  date: string,
+  hours: number[],
+): Promise<{ error: string | null }> {
+  assertCanWrite();
+  const { data, error: readError } = await supabase
+    .from("checkin_vote_responses")
+    .select("selected_dates")
+    .eq("poll_id", pollId)
+    .eq("member_id", memberId)
+    .maybeSingle()
+    .overrideTypes<
+      { selected_dates: { date: string | number; hours: number[] }[] },
+      { merge: false }
+    >();
+  if (readError) return { error: readError.message };
+
+  // 예전 숫자 날짜 항목은 어느 달 날짜인지 몰라 바꾸지 않고 그대로 둔다
+  const raw = data?.selected_dates ?? [];
+  const current = raw.filter(
+    (s): s is VoteDateSelection => typeof s.date === "string",
+  );
+  const legacy = raw.filter((s) => typeof s.date !== "string");
+  const merged = mergeHours(current, date, hours);
+  const { error } = await supabase.from("checkin_vote_responses").upsert(
+    {
+      poll_id: pollId,
+      member_id: memberId,
+      selected_dates: [...merged.selected_dates, ...legacy],
+      cannot_attend: merged.cannot_attend && legacy.length === 0,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "poll_id,member_id" },
+  );
   return { error: error?.message ?? null };
 }

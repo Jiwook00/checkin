@@ -4,6 +4,7 @@ import type {
   VotePoll,
   VoteResponse,
   PollFormData,
+  DateInfo,
 } from "../types";
 import { usesHourGrid } from "../types";
 import {
@@ -11,6 +12,7 @@ import {
   getTotalMemberCount,
   getMemberInfo,
   upsertVoteResponse,
+  saveVoteHours,
   createPoll,
   confirmPoll,
   updatePollMeta,
@@ -28,6 +30,7 @@ import {
 } from "../lib/vote-tally";
 import { voteFaces } from "../lib/vote-faces";
 import { voteSelectionSummary } from "../lib/vote-select";
+import { TIME_PICK_DATE } from "../lib/vote-time";
 import { useDemoGuard } from "../hooks/useDemoGuard";
 import { usePhoneWidth } from "../hooks/usePhoneWidth";
 import { clockTime, parseCalendarDate } from "../lib/calendar-date";
@@ -39,6 +42,7 @@ import TallyPopup, { type ClosePhase } from "./vote/TallyPopup";
 import VoteResult from "./vote/VoteResult";
 import VoteSelectPanel, { type VoteSelectProps } from "./vote/VoteSelectPanel";
 import VoteSelectPhone from "./vote/VoteSelectPhone";
+import VoteTimePicker from "./vote/VoteTimePicker";
 import {
   PollCreateDialog,
   EditPollDialog,
@@ -158,6 +162,28 @@ const initialVoteState: VoteState = {
   cannotAttend: false,
 };
 
+// 내 응답을 날짜 고르기 화면의 상태로 되돌린다
+function restoreAction(
+  mine: VoteResponse,
+  dates: DateInfo[],
+  pollType: VotePoll["type"],
+): VoteAction {
+  const weekendHours: Record<string, Set<number>> = {};
+  for (const s of mine.selected_dates) {
+    const info = dates.find((d) => d.date === s.date);
+    if (info && usesHourGrid(info.isWeekend, pollType) && s.hours.length > 0) {
+      weekendHours[s.date] = new Set(s.hours);
+    }
+  }
+  return {
+    type: "RESTORE",
+    selectedDates: new Set(mine.selected_dates.map((s) => s.date)),
+    weekendHours,
+    activeDate: null,
+    cannotAttend: mine.cannot_attend,
+  };
+}
+
 // ---
 
 type CreateStep = "preset" | "form";
@@ -257,27 +283,7 @@ export default function VotePage({
           initializedRef.current = true;
           const mine = allResponses.find((r) => r.member_id === memberId);
           if (mine) {
-            const restoredDates = new Set(
-              mine.selected_dates.map((s) => s.date),
-            );
-            const restoredHours: Record<string, Set<number>> = {};
-            for (const s of mine.selected_dates) {
-              const info = dates.find((d) => d.date === s.date);
-              if (
-                info &&
-                usesHourGrid(info.isWeekend, poll.type) &&
-                s.hours.length > 0
-              ) {
-                restoredHours[s.date] = new Set(s.hours);
-              }
-            }
-            dispatch({
-              type: "RESTORE",
-              selectedDates: restoredDates,
-              weekendHours: restoredHours,
-              activeDate: null,
-              cannotAttend: mine.cannot_attend,
-            });
+            dispatch(restoreAction(mine, dates, poll.type));
           }
         }
       } catch {
@@ -481,6 +487,31 @@ export default function VotePage({
     setSaving(false);
   };
 
+  // 시간 고르기(#367): 그 날짜 hours만 바꿔 보내고, 날짜 고르기 화면도 새 응답으로 맞춘다
+  const timePickDate =
+    poll.type === "offline" && dates.some((d) => d.date === TIME_PICK_DATE)
+      ? TIME_PICK_DATE
+      : null;
+  const handleSendHours = async (hours: number[]) => {
+    if (guard()) return { error: null };
+    const { error } = await saveVoteHours(
+      poll.id,
+      memberId,
+      TIME_PICK_DATE,
+      hours,
+    );
+    if (error) return { error };
+    try {
+      const fresh = await getVoteResponses(poll.id, dates);
+      setResponses(fresh);
+      const mine = fresh.find((r) => r.member_id === memberId);
+      if (mine) dispatch(restoreAction(mine, dates, poll.type));
+    } catch {
+      return { error: "응답은 보냈지만 현황을 불러오지 못했어요." };
+    }
+    return { error: null };
+  };
+
   const handleConfirm = async () => {
     if (!confirmedDate) return;
     setConfirming(true);
@@ -603,6 +634,21 @@ export default function VotePage({
             : undefined
         }
       />
+
+      {timePickDate && (
+        <div className="pt-6">
+          <VoteTimePicker
+            key={poll.id}
+            poll={poll}
+            date={timePickDate}
+            memberId={memberId}
+            memberIds={Object.keys(memberNicknames)}
+            members={memberNicknames}
+            responses={responses}
+            onSend={handleSendHours}
+          />
+        </div>
+      )}
 
       <div>
         {poll.status === "confirmed" ? (
