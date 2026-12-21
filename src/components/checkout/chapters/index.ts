@@ -8,6 +8,7 @@ import { SUMMARY_ID, type ChapterDef } from "../../../lib/checkout-story";
 import {
   hasGroup,
   hasJanuary,
+  hasOwnPosts,
   hasRecord,
   type EndData,
 } from "../../../lib/checkout-end";
@@ -81,7 +82,7 @@ export const END_CHAPTERS: ChapterDef<EndData>[] = [
   {
     id: SUMMARY_ID,
     title: "한 장 요약",
-    has: () => true,
+    has: (d) => hasOwnPosts(d),
     duration: 1500,
     Scene: SummaryChapter,
   },

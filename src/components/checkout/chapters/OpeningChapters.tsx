@@ -172,12 +172,14 @@ export function Cover({
   const built = coverPieces(
     {
       months,
-      numbers: [
-        `${posts}편`,
-        `${fmt.format(chars)}자`,
-        { text: `${meetings}번`, label: "번 모임" },
-        ...(comments ? [{ text: `${comments}댓글`, label: "댓글" }] : []),
-      ],
+      numbers: !posts
+        ? []
+        : [
+            `${posts}편`,
+            `${fmt.format(chars)}자`,
+            { text: `${meetings}번`, label: "번 모임" },
+            ...(comments ? [{ text: `${comments}댓글`, label: "댓글" }] : []),
+          ],
       quotes: [first, ...lines].flatMap((line) =>
         line
           ? [{ text: line.text, month: monthOf.get(line.text) ?? line.month }]
@@ -195,8 +197,9 @@ export function Cover({
     photos,
   );
   const pieces = fitCoverPieces(built, slots);
-  const from = Math.min(...months);
-  const to = Math.max(...months);
+  const range = months.length
+    ? ` · ${Math.min(...months)}월–${Math.max(...months)}월`
+    : "";
 
   return (
     <div className="@container relative isolate -mx-4 -my-2 min-h-[530px] flex-1">
@@ -239,7 +242,8 @@ export function Cover({
           </span>
         </h1>
         <p className="mt-1 text-xs font-bold text-paper-soft">
-          {who} · {from}월–{to}월
+          {who}
+          {range}
         </p>
       </header>
     </div>
