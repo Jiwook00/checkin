@@ -2,6 +2,7 @@
 import type { AvatarConfig, VotePoll, VoteResponse } from "../types";
 import type { EndData, GroupPost, RecordEntry } from "../lib/checkout-end";
 import type { YearReviewPerson } from "../lib/year-review";
+import type { CheckoutMember } from "../lib/checkout-members";
 
 export const SEED_NAMES = [
   "가온",
@@ -123,6 +124,13 @@ const person = (
     .filter((r) => r.memberId === id(index))
     .map(({ name, reason }) => ({ name, reason })),
 });
+
+/** 멤버 고르기 장의 여덟 명 (#371) */
+export const SEED_MEMBERS: CheckoutMember[] = SEED_NAMES.map((who, i) => ({
+  memberId: id(i),
+  who,
+  records: records.filter((r) => r.memberId === id(i)).map((r) => r.name),
+}));
 
 const base = {
   owner: true,

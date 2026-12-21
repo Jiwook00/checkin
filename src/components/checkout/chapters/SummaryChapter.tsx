@@ -126,7 +126,8 @@ export default function SummaryChapter({ data }: SceneProps<EndData>) {
             </ul>
           </>,
         )}
-        {rows.record && row("나의 기록", <b>{rows.record}</b>)}
+        {rows.record &&
+          row(owner ? "나의 기록" : `${me.who}의 기록`, <b>{rows.record}</b>)}
       </div>
 
       {owner && (

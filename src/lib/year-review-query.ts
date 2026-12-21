@@ -2,6 +2,13 @@ import { IS_DEMO } from "./demo/mode";
 import { supabase } from "./supabase";
 import type { YearReviewData, YearReviewPerson } from "./year-review";
 
+/** 사람별 표의 한 줄에서 멤버 고르기·나의 기록 장이 쓰는 칸 */
+export type YearReviewRow = {
+  memberId: string;
+  who: string;
+  record: NonNullable<YearReviewPerson["record"]>;
+};
+
 export async function fetchYearReview(year: number, signal: AbortSignal) {
   if (IS_DEMO) return null;
   const { data, error } = await supabase
@@ -33,10 +40,10 @@ export async function fetchYearReviewPerson(
   return data?.data ?? null;
 }
 
-export async function fetchYearReviewRecords(
+export async function fetchYearReviewRows(
   year: number,
   signal: AbortSignal,
-) {
+): Promise<YearReviewRow[]> {
   if (IS_DEMO) return [];
   const { data, error } = await supabase
     .from("checkin_year_review_people")
@@ -53,12 +60,9 @@ export async function fetchYearReviewRecords(
       { merge: false }
     >();
   if (error) throw error;
-  return data.flatMap(({ member_id, who, record }) =>
-    (record ?? []).map(({ name, reason }) => ({
-      memberId: member_id,
-      who,
-      name,
-      reason,
-    })),
-  );
+  return data.map(({ member_id, who, record }) => ({
+    memberId: member_id,
+    who,
+    record: record ?? [],
+  }));
 }

@@ -1,4 +1,4 @@
-import { SEED_MANY, SEED_FEW } from "./checkout-end-seed";
+import { SEED_MANY, SEED_FEW, SEED_MEMBERS } from "./checkout-end-seed";
 import { connectionFixtures } from "./checkout-connection-fixtures";
 import { SEED_HEAVY, SEED_LIGHT } from "./checkout-person-fixtures";
 import { getArticleAvatar } from "../lib/avatar";
@@ -20,6 +20,8 @@ export function checkoutFixture(profile: string | null): CheckoutData {
   const connections = many ? connectionFixtures.many : connectionFixtures.few;
   const data: CheckoutData = {
     memberId,
+    viewerId: memberId,
+    members: SEED_MEMBERS,
     activePoll: null,
     ...end,
     shelves: connections.shelves,

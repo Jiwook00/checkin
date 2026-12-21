@@ -28,6 +28,9 @@ export type ChapterDef<D> = {
 /** 한 장 요약 장의 id. 건너뛰기와 다시 열기가 여기로 간다 */
 export const SUMMARY_ID = "summary";
 
+/** 마지막 "다른 멤버의 체크아웃" 장의 id. 위 "멤버" 버튼이 이 장으로 간다 (#371) */
+export const MEMBERS_ID = "members";
+
 export const EDGE_PX = 24;
 export const SWIPE_PX = 44;
 /** 장 사이 가로 전환 시간(ms). CSS `--checkout-slide`와 같다 */

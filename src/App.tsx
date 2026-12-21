@@ -44,6 +44,7 @@ import { fetchSessionQuestions } from "./lib/session-questions";
 import { parseErrorMessage } from "./lib/parse-errors";
 import { detectSourceType } from "./lib/source-type";
 import { saveUploadedImages } from "./lib/article-images";
+import { CHECKOUT_PATH } from "./lib/checkout-members";
 import {
   refreshArticle,
   type ArticleRefreshStatus,
@@ -193,7 +194,7 @@ function AppSession({
     pathname === "/" || recordRoute.year !== null || recordRoute.month !== null;
   const legacyRecord = useMatch(LEGACY_RECORD_ROUTE);
   const legacyArticle = useMatch("/articles/:id");
-  const checkoutRoute = useMatch("/checkout/2026");
+  const checkoutRoute = useMatch("/checkout/2026/:memberId?");
   const consentRoute = useMatch("/oauth/consent");
   const isWriting = useMatch("/write/:id?") !== null;
   const isRecordList = isRecord && !recordRoute.id;
@@ -557,12 +558,17 @@ function AppSession({
           <EmptyState kind="loading" title="체크아웃을 불러오는 중이에요" />
         }
       >
-        <CheckoutPage
-          key={authState.member.id}
-          articles={articles}
-          activePoll={pollError ? "error" : activePoll}
-          memberId={authState.member.id}
-        />
+        {checkoutRoute.params.memberId === authState.member.id ? (
+          <Navigate to={{ pathname: CHECKOUT_PATH, hash }} replace />
+        ) : (
+          <CheckoutPage
+            key={`${authState.member.id}-${checkoutRoute.params.memberId ?? ""}`}
+            articles={articles}
+            activePoll={pollError ? "error" : activePoll}
+            viewerId={authState.member.id}
+            memberId={checkoutRoute.params.memberId}
+          />
+        )}
       </Suspense>
     );
   }
