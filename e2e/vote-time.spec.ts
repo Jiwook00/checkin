@@ -1,7 +1,7 @@
 import { expect, test } from "./screen";
 
-// #367 1월 오프라인 회고 시간 고르기 (V62~V65, F44)
-test("F44 1월 16일 시간을 그어 고르고 보내면 내 응답에 그 날짜만 들어가고, 그은 뒤·보낸 뒤 화면이 바뀐다", async ({
+// #367 1월 오프라인 회고 시간 고르기 (V62~V65, F44). 체크아웃 장(#332)이 없어서 개발 전용 미리보기 경로에 부품을 띄운다
+test("F44 /dev/vote-time에서 1월 16일 시간을 그어 고르고 보내면 내 응답에 그 날짜만 들어가고, 그은 뒤·보낸 뒤 화면이 바뀐다", async ({
   page,
   checkScreen,
 }) => {
@@ -32,7 +32,12 @@ test("F44 1월 16일 시간을 그어 고르고 보내면 내 응답에 그 날�
   expect(created.ok()).toBe(true);
   const [poll] = (await created.json()) as { id: string }[];
   try {
+    // 기존 /vote 화면은 그대로다: 시간 고르기가 없다
     await page.goto("/vote");
+    await expect(page.getByTestId("vote-banner")).toBeVisible();
+    await expect(page.getByText("몇 시에 올 수 있어요?")).toHaveCount(0);
+
+    await page.goto("/dev/vote-time");
     const picker = page.getByRole("region", { name: "1월 16일 시간 고르기" });
     await expect(picker.getByText("토요일")).toBeVisible();
     await expect(picker.getByText("날짜 확정")).toBeVisible();

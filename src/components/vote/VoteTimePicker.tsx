@@ -33,8 +33,8 @@ const sameHours = (a: number[], b: Set<number>) =>
   a.length === b.size && a.every((h) => b.has(h));
 
 /**
- * 날짜 하나의 시간 고르기. 체크아웃 틀에 기대지 않는 독립 부품이라
- * 지금은 /vote 위에, 나중에는 체크아웃 마지막 장(#332)에 같은 모양으로 들어간다.
+ * 날짜 하나의 시간 고르기. 체크아웃 마지막 장(#332)이 가져다 쓰는 독립 부품이다.
+ * 기존 /vote 화면에는 붙이지 않는다. 지금은 개발용 `/dev/vote-time`에서만 볼 수 있다.
  * 칸 위의 손짓은 `touch-none`과 `data-gesture-ignore`로 스크롤·장 넘김에서 떼어 놓는다
  */
 export default function VoteTimePicker({
