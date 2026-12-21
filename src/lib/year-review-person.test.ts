@@ -5,6 +5,7 @@ import {
   LINE_MAX,
   SHORT_POST_MAX,
   STANDOUT_COMMENTS,
+  cachedExtract,
   firstSentence,
   linePosts,
   lineMode,
@@ -43,14 +44,14 @@ describe("나의 한 줄들", () => {
   });
 
   it("V81 글이 기준 글자 수 이하면 요약하지 않고 원문을 쓴다. 한 줄 안에 들면 글 전체를 그대로", () => {
-    expect(lineMode("마지막 날 넷플릭스 보기")).toBe("original");
+    expect(lineMode("주말에는 산책하기")).toBe("original");
     expect(lineMode("가".repeat(SHORT_POST_MAX))).toBe("original");
     expect(lineMode("가".repeat(SHORT_POST_MAX + 1))).toBe("summary");
     expect(lineMode("  ")).toBe("title");
 
     const short = post({
       session: "2026-09",
-      content: "마지막 날 넷플릭스 보기",
+      content: "주말에는 산책하기",
     });
     const long = post({ session: "2026-10", content: "가".repeat(300) });
     const empty = post({ session: "2026-11", content: "", title: "바쁜 달" });
@@ -66,7 +67,7 @@ describe("나의 한 줄들", () => {
       {
         month: 9,
         retroId: short.id,
-        text: "마지막 날 넷플릭스 보기",
+        text: "주말에는 산책하기",
         source: "original",
       },
       {
@@ -82,12 +83,12 @@ describe("나의 한 줄들", () => {
   it("V81 원문 달의 한 줄은 본문이나 제목의 연속된 부분이면 된다", () => {
     const short = post({
       session: "2026-11",
-      title: "재앙은 선명하고, 희망은 희미하다",
-      content: `${"왜 비관적인 사람은 더 똑똑해 보일까요".repeat(2)}?`,
+      title: "봄은 짧고, 할 일은 길다",
+      content: `${"왜 봄은 이렇게 빨리 지나갈까요".repeat(2)}?`,
     });
     const ok = reviewPersonExtract(
       {
-        lines: [{ month: 11, line: "재앙은 선명하고, 희망은 희미하다" }],
+        lines: [{ month: 11, line: "봄은 짧고, 할 일은 길다" }],
         stories: [],
         themes: [],
       },
@@ -95,7 +96,7 @@ describe("나의 한 줄들", () => {
     );
     expect(ok.problems).toEqual([]);
     expect(personLines([short], ok.kept)[0]).toMatchObject({
-      text: "재앙은 선명하고, 희망은 희미하다",
+      text: "봄은 짧고, 할 일은 길다",
       source: "original",
     });
   });
@@ -123,20 +124,20 @@ describe("나의 한 줄들", () => {
 describe("이어진 이야기", () => {
   const jan = post({
     session: "2026-01",
-    content: "운동을 1세트만이라도 하기로 했다.",
+    content: "운동을 주 3회 하기로 했다.",
   });
   const apr = post({
     session: "2026-04",
-    content: "이번 달 달리기 50km를 채웠다.",
+    content: "이번 달 10km를 완주했다.",
   });
   const story = {
     title: "운동",
     steps: [
-      { month: 1, text: "1세트만이라도" },
-      { month: 4, text: "달리기 50km" },
+      { month: 1, text: "주 3회 시작" },
+      { month: 4, text: "10km 완주" },
     ],
-    from: { month: 1, sentence: "운동을 1세트만이라도 하기로 했다." },
-    to: { month: 4, sentence: "이번 달 달리기 50km를 채웠다." },
+    from: { month: 1, sentence: "운동을 주 3회 하기로 했다." },
+    to: { month: 4, sentence: "이번 달 10km를 완주했다." },
   };
   const extract = (stories: PersonExtract["stories"]) => ({
     lines: [],
@@ -230,19 +231,23 @@ describe("많이 쓴 주제와 나와 겹친 사람", () => {
   it("V83 대표 문장은 그 주제의 달 글에 있는 원문이어야 한다", () => {
     const p = post({
       session: "2026-03",
-      content: "해피해킹을 두 대째 들였다.",
+      content: "새 키보드를 하나 더 들였다.",
     });
     const { kept, problems } = reviewPersonExtract(
       {
         lines: [],
         stories: [],
         themes: [
-          { theme: "키보드", month: 3, sentence: "해피해킹을 두 대째 들였다." },
+          {
+            theme: "키보드",
+            month: 3,
+            sentence: "새 키보드를 하나 더 들였다.",
+          },
           { theme: "AI와 같이 일하기", month: 3, sentence: "AI를 썼다." },
           {
             theme: "없는 주제",
             month: 3,
-            sentence: "해피해킹을 두 대째 들였다.",
+            sentence: "새 키보드를 하나 더 들였다.",
           },
         ],
       },
@@ -367,6 +372,22 @@ describe("모으기·검사·캐시", () => {
         (p) => p.id,
       ),
     ).toEqual([early.id, late.id]);
+  });
+
+  it("V88 같은 키면 AI를 다시 부르지 않고 같은 결과를 돌려주고, 키가 바뀌면 다시 부른다", async () => {
+    const store = new Map<string, string>();
+    let calls = 0;
+    const io = {
+      read: async (file: string) => store.get(file) ?? null,
+      write: async (file: string, text: string) => void store.set(file, text),
+      call: async () => ({ n: ++calls }),
+    };
+    const a = await cachedExtract({ ...io, file: "f", key: "k1" });
+    const b = await cachedExtract({ ...io, file: "f", key: "k1" });
+    expect(a).toEqual({ result: { n: 1 }, cached: false });
+    expect(b).toEqual({ result: { n: 1 }, cached: true });
+    const c = await cachedExtract({ ...io, file: "f", key: "k2" });
+    expect(c).toEqual({ result: { n: 2 }, cached: false });
   });
 
   it("V89 올리기 전 검사: 해·멤버·글 id가 맞지 않거나 나의 기록이 없으면 올리지 않는다", () => {

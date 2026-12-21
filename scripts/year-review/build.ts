@@ -14,6 +14,10 @@
 // - --cli: API 키 대신 Claude Code 구독(`claude -p`)으로 뽑는다 (모델·프롬프트는 같다)
 // - --cover: 표지 사진을 검사하고 로컬 검토 파일을 만든다 (macOS sips·ffmpeg 필요). --recheck-photos로 캐시 갱신
 // - --no-ai: AI를 부르지 않고 캐시에 있는 결과만 쓴다 (숫자만 다시 볼 때)
+// - 사람별 단계(#328, people.ts): 글마다 뽑기 뒤에 사람마다 글 전체를 읽혀 뽑는다. 결과는
+//     local/checkout-<year>/people.json         YearReviewPerson[] (+ _로 시작하는 검토용 키)
+//     local/checkout-<year>/people-review.md    사람별 검토 문서 (장마다 나온 값, 비어 있는 장)
+//   나의 기록 문구는 local/checkout-<year>/records.json에서 읽는다 (people.ts 맨 위 참고)
 
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -40,6 +44,7 @@ import {
   type ShelfKey,
 } from "./extract.ts";
 import { buildCoverDraft } from "./cover-draft.ts";
+import { buildPeople, peopleReview } from "./people.ts";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const args = Deno.args;
@@ -653,7 +658,59 @@ md.push(
 );
 await Deno.writeTextFile(`${OUT}/draft-review.md`, md.join("\n"));
 
+// --- 사람별 (#328) -----------------------------------------------------------------------------
+
+const yearPostIds = new Set(yearPosts.map((p) => p.id));
+const commentsSince =
+  comments
+    .filter((c) => yearPostIds.has(c.retrospective_id))
+    .map((c) => c.created_at)
+    .sort()[0]
+    ?.slice(0, 7) ?? null;
+const personStage = await buildPeople({
+  year,
+  out: OUT,
+  posts,
+  excludeIds,
+  topicsOf: (id) => extracts.get(id)?.topics,
+  members: computed.members,
+  meetings: computed.stats.meetings,
+  commentsSince,
+  questionOf,
+  complete,
+  sha256,
+});
+called += personStage.calls;
+const peopleGeneratedAt = new Date().toISOString();
+await Deno.writeTextFile(
+  `${OUT}/people.json`,
+  JSON.stringify(
+    {
+      _note:
+        "_로 시작하는 키는 검토용이라 올릴 때 빠집니다. people의 값을 고친 뒤 upload.ts --people로 올립니다",
+      _generatedAt: peopleGeneratedAt,
+      _model: EXTRACT_MODEL,
+      _warnings: personStage.warnings,
+      year,
+      people: personStage.people,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+await Deno.writeTextFile(
+  `${OUT}/people-review.md`,
+  peopleReview(personStage.people, {
+    generatedAt: peopleGeneratedAt,
+    model: EXTRACT_MODEL,
+    warnings: personStage.warnings,
+  }),
+);
+
 console.log(
   `글 ${s.posts}편 · 글자 ${s.chars} · AI 호출 ${called}건 · 경고 ${warnings.length}건`,
 );
 console.log(`→ ${OUT}/draft.json\n→ ${OUT}/draft-review.md`);
+console.log(
+  `사람별 ${personStage.people.length}명 · 경고 ${personStage.warnings.length}건\n→ ${OUT}/people.json\n→ ${OUT}/people-review.md`,
+);

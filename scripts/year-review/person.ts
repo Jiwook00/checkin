@@ -23,7 +23,7 @@ import { QUOTE_MAX } from "../../src/lib/year-review-words.ts";
 import { EXTRACT_MODEL, SEED_THEMES, type Complete } from "./extract.ts";
 
 // 프롬프트·스키마를 바꾸면 올린다. 캐시 키에 들어가서 다음 실행에 모든 사람을 다시 뽑는다
-export const PERSON_PROMPT_VERSION = 2;
+export const PERSON_PROMPT_VERSION = 3;
 export { EXTRACT_MODEL as PERSON_MODEL };
 
 const str = { type: "string" };
@@ -71,8 +71,8 @@ const SYSTEM = `너는 개발자 월간 회고 모임의 연말 결산 "체크�
    - 같은 대상(같은 프로젝트·습관·책·게임·이사·이직·몸 상태 등)이 두 달 이상의 글에 나오고, 그 사이에 변화(시작→진행→결과, 계획→실행, 걱정→해결)가 보여야 한다.
    - 같은 주제를 따로따로 쓴 것(3월엔 이 맛집, 9월엔 다른 맛집)이나 매달 반복되는 일상(매달 쓴 회고 형식)은 이어진 이야기가 아니다.
    - 확실한 것만. 없으면 빈 배열로 둔다. 억지로 채우지 않는다.
-   - title: 그 일의 이름 (${STORY_TITLE_MAX}자 안쪽, 예: "운동", "이사", "드래곤 라자").
-   - steps: 그 일이 나온 달마다 하나, 달 순서대로. text는 그달 그 일이 어땠는지 (${STORY_STEP_MAX}자 안쪽, 예: "1세트만이라도", "달리기 50km", "마지막 권을 덮었다").
+   - title: 그 일의 이름 (${STORY_TITLE_MAX}자 안쪽, 예: "운동", "이사", "독서").
+   - steps: 그 일이 나온 달마다 하나, 달 순서대로. text는 그달 그 일이 어땠는지 (${STORY_STEP_MAX}자 안쪽, 예: "주 3회 시작", "10km 완주", "끝까지 읽었다").
    - from / to: 첫 단계 달과 마지막 단계 달의 글에서, 그 일을 가장 잘 보여 주는 원문 한 문장(40자 안팎이 좋다). 두 문장만 나란히 놓아도 "그때 그랬던 일이 이렇게 됐다"가 읽히게 고른다.
    - 이야기가 둘이면 서로 다른 일이어야 한다. 시작과 끝의 차이가 분명한 것, 단계가 많은 것을 먼저 놓는다.
 3. themes (많이 쓴 주제): 아래 "주제"마다 하나. 그 주제가 나온 달의 글 중에서 그 주제를 가장 잘 보여 주는 원문 한 문장과 그 달.
