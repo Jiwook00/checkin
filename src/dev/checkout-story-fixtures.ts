@@ -76,16 +76,7 @@ export function checkoutFixture(profile: string | null): CheckoutData {
       stories: [],
       overlap: connections.person.overlap,
       record: null,
-      cover: photos
-        ? [
-            ...photos,
-            { kind: "quote", text: "창가에 새 잎이 났다." },
-            { kind: "word", text: "물주기" },
-            { kind: "number", text: many ? "12편" : "2편" },
-            { kind: "topic", text: "식물 돌보기" },
-            { kind: "shelf", text: "주말의 수프" },
-          ]
-        : undefined,
+      cover: photos ? [...photos] : undefined,
     },
   };
   const personSeed =

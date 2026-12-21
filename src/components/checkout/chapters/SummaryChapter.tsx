@@ -1,14 +1,16 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import EmotionBlob from "../../EmotionBlob";
 import type { CssVars } from "../../record/cssVars";
 import { getArticleAvatar } from "../../../lib/avatar";
 import {
+  otherNames,
   ownMonthFaces,
   summaryRows,
   type EndData,
 } from "../../../lib/checkout-end";
 import type { SceneProps } from "../../../lib/checkout-story";
-import { saveSummaryImage } from "../../../lib/checkout-summary-image";
+import { makeSummaryImage } from "../../../lib/checkout-summary-image";
+import ShareSheet from "./ShareSheet";
 import "./end.css";
 
 // 줄마다 흩어진 자리. 매번 같아야 하니 고정 값이다
@@ -24,9 +26,12 @@ const SCATTER: readonly (readonly [string, string, string])[] = [
 /** 한 장 요약: 공유 이미지가 되는 한 장. 다른 사람 이름은 넣지 않는다 */
 export default function SummaryChapter({ data }: SceneProps<EndData>) {
   const { me, group, owner } = data;
-  const rows = summaryRows(me);
+  const rows = summaryRows(me, otherNames(data));
   const faces = ownMonthFaces(group, me.memberId);
   const [notice, setNotice] = useState("");
+  const [image, setImage] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+  const cells = useRef<HTMLDivElement>(null);
 
   let i = 0;
   const row = (label: string, children: ReactNode) => {
@@ -52,16 +57,27 @@ export default function SummaryChapter({ data }: SceneProps<EndData>) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(location.href.replace(/#.*$/, ""));
+      // 받은 사람도 로그인하면 자기 체크아웃을 본다
+      await navigator.clipboard.writeText(
+        `${location.origin}/checkout/${me.year}`,
+      );
       setNotice("링크를 복사했어요");
     } catch {
       setNotice("복사하지 못했어요");
     }
   };
+  // 화면에 그린 얼굴 SVG를 그대로 이미지에 옮긴다
   const save = async () => {
-    setNotice(
-      (await saveSummaryImage(me.who, rows)) ? "" : "이미지를 만들지 못했어요",
-    );
+    setMaking(true);
+    const xml = new XMLSerializer();
+    const svgs = faces.map((_, m) => {
+      const svg = cells.current?.querySelector(`[data-cell="${m + 1}"] svg`);
+      return svg ? xml.serializeToString(svg) : null;
+    });
+    const url = await makeSummaryImage(me.who, rows, svgs);
+    setMaking(false);
+    setImage(url);
+    setNotice(url ? "" : "이미지를 만들지 못했어요");
   };
   const n = rows.numbers;
 
@@ -88,7 +104,7 @@ export default function SummaryChapter({ data }: SceneProps<EndData>) {
             <p className="mt-0.5 text-[13px] text-paper-soft">
               {n.meetings}번 모임 중 {n.monthsWritten}번
             </p>
-            <div className="mt-2 grid grid-cols-11 gap-0.5">
+            <div ref={cells} className="mt-2 grid grid-cols-11 gap-0.5">
               {faces.map((f, m) => (
                 <span
                   key={m}
@@ -138,9 +154,10 @@ export default function SummaryChapter({ data }: SceneProps<EndData>) {
           <button
             type="button"
             onClick={() => void save()}
-            className="h-11 flex-1 rounded-paper-pill bg-paper-ink text-sm font-bold text-paper-white"
+            disabled={making}
+            className="h-11 flex-1 rounded-paper-pill bg-paper-ink text-sm font-bold text-paper-white disabled:opacity-60"
           >
-            이미지로 저장
+            {making ? "만드는 중" : "이미지로 저장"}
           </button>
           <button
             type="button"
@@ -157,6 +174,7 @@ export default function SummaryChapter({ data }: SceneProps<EndData>) {
       >
         {notice}
       </p>
+      {image && <ShareSheet image={image} onClose={() => setImage(null)} />}
     </div>
   );
 }
