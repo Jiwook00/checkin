@@ -122,7 +122,7 @@ describe("로그인 화면", () => {
     );
   });
 
-  it("V145 체크아웃 주소로 온 비로그인은 한 장 안내와 로그인 버튼만 본다", () => {
+  it("V147 체크아웃 주소로 온 비로그인은 한 장 안내와 로그인 버튼만 본다", () => {
     const inside = card(render({ checkout: true }));
     expect(inside).toContain("2026 체크아웃");
     expect(inside).toContain("모임 멤버만 자기 체크아웃을 볼 수 있어요");
@@ -131,7 +131,7 @@ describe("로그인 화면", () => {
     expect(inside).not.toContain("data-demo-face");
   });
 
-  it("V145 체크아웃이 아니면 안내 문구가 없다", () => {
+  it("V147 체크아웃이 아니면 안내 문구가 없다", () => {
     expect(render()).not.toContain("2026 체크아웃");
   });
 });

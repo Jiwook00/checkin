@@ -11,7 +11,7 @@ interface LoginPageProps {
   onLogin: () => void;
   onLocalLogin: (email: string) => void;
   error?: string;
-  /** 체크아웃 주소로 들어온 비로그인(#370, V145) */
+  /** 체크아웃 주소로 들어온 비로그인(#370, V147) */
   checkout?: boolean;
   /** 이번 달 색을 정하는 시각. 테스트에서만 넘긴다 */
   now?: Date;
