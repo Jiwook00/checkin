@@ -9,6 +9,7 @@ import {
 import {
   SEEN_KEY,
   SLIDE_MS,
+  SWIPE_PX,
   SUMMARY_ID,
   chapterHash,
   openingIndex,
@@ -71,7 +72,7 @@ function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
     startX: 0,
     startY: 0,
     tracking: false,
-    swiped: false,
+    dragged: false,
   });
   const chapter = chapters[state.index] ?? chapters[0]!;
   const summaryAt = skipIndex(chapters);
@@ -118,26 +119,24 @@ function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
       startX: e.clientX - r.left,
       startY: e.clientY,
       tracking: !within(e.target, IGNORE),
-      swiped: false,
+      dragged: false,
     };
   };
   const up = (e: PointerEvent<HTMLDivElement>) => {
     const g = gesture.current;
     if (!g.tracking) return;
     const r = e.currentTarget.getBoundingClientRect();
-    const intent = swipeIntent({
-      startX: g.startX,
-      dx: e.clientX - r.left - g.startX,
-      dy: e.clientY - g.startY,
-      width: r.width,
-    });
+    const dx = e.clientX - r.left - g.startX;
+    const dy = e.clientY - g.startY;
+    // 가장자리에서 시작하거나 세로로 그은 손짓도 뒤따르는 click을 탭으로 보지 않는다.
+    g.dragged = Math.max(Math.abs(dx), Math.abs(dy)) > SWIPE_PX;
+    const intent = swipeIntent({ startX: g.startX, dx, dy, width: r.width });
     if (!intent) return;
-    g.swiped = true;
     dispatch({ type: intent === "next" ? "advance" : "prev" });
   };
   const click = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (gesture.current.swiped) {
-      gesture.current.swiped = false;
+    if (gesture.current.dragged) {
+      gesture.current.dragged = false;
       return;
     }
     if (within(e.target, IGNORE)) return;

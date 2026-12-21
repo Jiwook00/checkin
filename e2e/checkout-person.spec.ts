@@ -1,7 +1,7 @@
 import { expect, test } from "./screen";
 
-// #330 체크아웃 자주 쓴 말·주제·한 줄들·이어진 이야기 (V110~V115, F46). 개발 전용 미리보기(/dev/checkout-person)의 지어낸 시드로 본다.
-const path = "/dev/checkout-person";
+// #330 체크아웃 자주 쓴 말·주제·한 줄들·이어진 이야기 (V110~V115, F46). 개발 전용 미리보기(/dev/checkout-story)의 지어낸 시드로 본다.
+const path = "/dev/checkout-story";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -11,7 +11,7 @@ test("F46 많이 쓴 사람: 네 장이 끝 상태로 넘치지 않고, 낱말 3
   page,
   checkScreen,
 }) => {
-  await page.goto(`${path}#c=1`);
+  await page.goto(`${path}?profile=person-many#c=3`);
   const scene = page.locator(".story-scene.done");
   await expect(scene.locator("[data-fly]")).toHaveCount(3);
   await expect(scene.locator("[data-sent]")).toHaveCount(7);
@@ -39,8 +39,7 @@ test("F46 적게 쓴 사람: 빈칸이 접히고 이야기 하나는 카드가 �
   page,
   checkScreen,
 }) => {
-  await page.goto(`${path}#c=1`);
-  await page.getByRole("button", { name: "적게 쓴 사람으로" }).click();
+  await page.goto(`${path}?profile=person-few#c=3`);
   const scene = page.locator(".story-scene.done");
   await expect(scene.locator("[data-fly]")).toHaveCount(2);
   await checkScreen("words-few", false);

@@ -83,3 +83,21 @@ test("V123 V124 V125 겹친 주제가 많으면 네 가지를 표시하고 하�
   await expect(map.getByText("동네를 한 바퀴 걸었어요.")).toBeVisible();
   await checkScreen("overlap-few");
 });
+
+test("V120–V125 공통 미리보기에서 이어진 이야기 다음에 연결 장을 연다", async ({
+  page,
+}) => {
+  await page.goto("/dev/checkout-story?profile=many#c=7");
+  await expect(
+    page.getByRole("group", { name: "이어진 이야기" }),
+  ).toBeVisible();
+  for (const title of [
+    "나의 서랍",
+    "공통 질문의 내 답",
+    "같은 질문, 다른 사람의 답",
+    "나와 겹친 사람",
+  ]) {
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("group", { name: title })).toBeVisible();
+  }
+});

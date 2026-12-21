@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./screen";
 
 // #327 체크아웃 장 틀 (V66~V69, F45). 진짜 장이 없어서 개발 전용 미리보기(/dev/checkout-story)의 빈 장으로 본다.
-const path = "/dev/checkout-story";
+const path = "/dev/checkout-story?shell";
 const stage = (page: Page) => page.getByRole("group", { name: /./ }).first();
 const bar = (page: Page) => page.getByRole("list", { name: /장 중/ });
 
@@ -85,6 +85,7 @@ test("F45 데이터 없는 장은 목록에서 빠지고 진행 칸도 준다", 
 test("F45 가장자리 24px에서 시작한 손짓은 무시하고 가운데에서 밀면 넘긴다", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(path);
   const box = await stage(page).boundingBox();
   if (!box) throw new Error("stage");

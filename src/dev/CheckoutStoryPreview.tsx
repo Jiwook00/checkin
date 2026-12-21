@@ -1,3 +1,7 @@
+import type { VoteResponse } from "../types";
+import { seedResponse, seedVote } from "./checkout-end-seed";
+import { CHECKOUT_CHAPTERS } from "../components/checkout/checkout-chapters";
+import { checkoutFixture } from "./checkout-story-fixtures";
 import { useState } from "react";
 import { CONNECTION_CHAPTERS } from "../components/checkout/chapters/connection-chapters";
 import type { CheckoutConnectionData } from "../components/checkout/chapters/connection-data";
@@ -11,8 +15,7 @@ import {
   type SceneProps,
 } from "../lib/checkout-story";
 
-// 체크아웃 장 틀(#327)의 개발용 미리보기. 제목만 있는 빈 장으로 넘기기·건너뛰기·진행 막대를 확인한다.
-// 장 이슈(#329~#332)가 진짜 장을 `CHAPTERS`에 끼워 넣으면 이 빈 장은 지운다. 운영 빌드에는 마운트되지 않는다 (ADR 0016)
+// 장 틀(#327)과 연결 장(#331)의 경계 조건을 가짜 데이터로 확인한다.
 type Demo = CheckoutConnectionData & { withWords: boolean };
 
 const delay: CssVars = { "--d": "200ms" };
@@ -39,8 +42,47 @@ const CHAPTERS: ChapterDef<Demo>[] = [
 ];
 
 export default function CheckoutStoryPreview() {
+  const params = new URLSearchParams(location.search);
+  if (params.has("shell") || params.has("connections")) {
+    return <ShellPreview mode={params.get("connections")} />;
+  }
+  return (
+    <FullPreview
+      profile={params.get("profile")}
+      owner={params.get("viewer") !== "guest"}
+    />
+  );
+}
+
+function FullPreview({
+  profile,
+  owner,
+}: {
+  profile: string | null;
+  owner: boolean;
+}) {
+  const [responses, setResponses] = useState<VoteResponse[]>([]);
+  const fixture = checkoutFixture(profile);
+  const data = {
+    ...fixture,
+    owner,
+    vote: owner
+      ? seedVote(fixture.memberId, responses, async (hours) => {
+          setResponses([seedResponse(fixture.memberId, hours)]);
+          return { error: null };
+        })
+      : null,
+  };
+  return (
+    <CheckoutStory
+      chapters={pickChapters(CHECKOUT_CHAPTERS, data)}
+      data={data}
+    />
+  );
+}
+
+function ShellPreview({ mode }: { mode: string | null }) {
   const [withWords, setWithWords] = useState(true);
-  const mode = new URLSearchParams(window.location.search).get("connections");
   const fixture =
     mode === "many" || mode === "few"
       ? connectionFixtures[mode]
