@@ -558,6 +558,8 @@ function AppSession({
         }
       >
         <CheckoutPage
+          key={authState.member.id}
+          articles={articles}
           activePoll={pollError ? "error" : activePoll}
           memberId={authState.member.id}
         />

@@ -1,3 +1,4 @@
+import type { CoverPiece } from "./checkout-cover.ts";
 // 연말 결산 "체크아웃" 데이터 (#309, 에픽 #307)
 //
 // 화면은 운영 DB checkin_year_reviews.data(YearReviewData)를 읽는다. 저장소가 공개라 글 발췌·사진 주소는 코드에 두지 않는다.
@@ -519,6 +520,8 @@ export interface YearReviewPerson {
   year: number;
   memberId: string;
   who: string;
+  /** Owner가 검토한 cover-draft.json의 조각. 사진 src는 checkin-images 객체 경로. */
+  cover?: CoverPiece[];
   /** 첫 문장: 그해 첫 글의 첫 줄. 줄이 하나도 없으면 null */
   first: (YearReviewSentence & { title: string }) | null;
   /** 숫자 장: 글 수·공백 뺀 글자 수·글을 쓴 달·그해 모임 수 */

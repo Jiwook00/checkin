@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./screen";
 
 // #327 체크아웃 장 틀 (V66~V69, F45). 진짜 장이 없어서 개발 전용 미리보기(/dev/checkout-story)의 빈 장으로 본다.
-const path = "/dev/checkout-story";
+const path = "/dev/checkout-story?shell";
 const stage = (page: Page) => page.getByRole("group", { name: /./ }).first();
 const bar = (page: Page) => page.getByRole("list", { name: /장 중/ });
 

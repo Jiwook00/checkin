@@ -57,7 +57,7 @@ export function coverPieces(
   return pieces;
 }
 
-type CoverSlot = { width: number; height: number };
+type CoverSlot = { width: number; height: number; monthOnly?: boolean };
 
 export function fitCoverPieces(
   pieces: CoverPiece[],
@@ -77,8 +77,11 @@ export function fitCoverPieces(
     .sort((a, b) => b.area - a.area);
   for (const { i } of spacious.slice(0, 2))
     take(i, (piece) => piece.kind === "photo" && piece.size === "large");
-  slots.forEach(({ height }, i) => {
-    if (height < 60) take(i, short);
+  slots.forEach(({ monthOnly }, i) => {
+    if (monthOnly) take(i, (piece) => piece.kind === "month");
+  });
+  slots.forEach(({ height, monthOnly }, i) => {
+    if (height < 60 && !monthOnly) take(i, short);
   });
   const smallSlots = spacious.filter(({ i }) => placed[i] === null).reverse();
   for (const { i } of smallSlots)

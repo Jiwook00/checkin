@@ -2,8 +2,18 @@
 const PREVIEWS: { path: string; label: string; desc: string }[] = [
   {
     path: "/dev/checkout-story",
-    label: "체크아웃 장 틀 (#327)",
-    desc: "탭해서 넘기는 개인 체크아웃의 틀. 제목만 있는 빈 장으로 넘기기·건너뛰기·진행 막대를 본다.",
+    label: "체크아웃 표지·첫 문장·숫자 (#329)",
+    desc: "가짜 데이터로 첫 세 장을 탭해서 넘겨 본다.",
+  },
+  {
+    path: "/dev/checkout-story?profile=few",
+    label: "체크아웃 · 적게 쓴 사람",
+    desc: "글을 쓴 달만 얼굴이 있는 숫자 장을 본다.",
+  },
+  {
+    path: "/dev/checkout-story?profile=no-photo",
+    label: "체크아웃 · 표지 사진 없음",
+    desc: "사진 없이 달과 글 조각을 배치한 표지를 본다.",
   },
   {
     path: "/dev/vote-time",

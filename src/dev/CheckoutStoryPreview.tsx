@@ -1,3 +1,5 @@
+import { CHECKOUT_CHAPTERS } from "../components/checkout/checkout-chapters";
+import { checkoutFixture } from "./checkout-story-fixtures";
 import { useState } from "react";
 import type { CssVars } from "../components/record/cssVars";
 import CheckoutStory from "../components/checkout/CheckoutStory";
@@ -35,6 +37,18 @@ const CHAPTERS: ChapterDef<Demo>[] = [
 ];
 
 export default function CheckoutStoryPreview() {
+  const params = new URLSearchParams(location.search);
+  if (params.has("shell")) return <ShellPreview />;
+  const data = checkoutFixture(params.get("profile"));
+  return (
+    <CheckoutStory
+      chapters={pickChapters(CHECKOUT_CHAPTERS, data)}
+      data={data}
+    />
+  );
+}
+
+function ShellPreview() {
   const [withWords, setWithWords] = useState(true);
   const data = { withWords };
   return (
