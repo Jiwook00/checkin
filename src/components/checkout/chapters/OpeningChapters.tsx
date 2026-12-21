@@ -36,9 +36,10 @@ const layout = [
 ] as const;
 
 const monthOnly = (i: number) => i === 10 || i === 11;
-const slots = layout.map(([, , width, height], i) => ({
+const slots = layout.map(([, y, width, height], i) => ({
   width,
   height,
+  y: y + height / 2,
   monthOnly: monthOnly(i),
 }));
 const fmt = new Intl.NumberFormat("ko-KR");

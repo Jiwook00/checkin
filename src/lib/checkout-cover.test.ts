@@ -39,9 +39,9 @@ describe("#368", () => {
         months: [1, 2, 3, 4, 5, 6, 7, 8],
         numbers: ["3편", { text: "1,200자" }],
         quotes: ["한 줄 하나", "한 줄 둘"],
-        words: ["방어"],
-        topics: ["내 집 찾기"],
-        shelves: [{ text: "서더리탕", label: "맛집" }],
+        words: ["물주기"],
+        topics: ["화분 고르기"],
+        shelves: [{ text: "된장국", label: "점심" }],
         stories: ["이어진 이야기"],
       },
       [],
@@ -52,6 +52,30 @@ describe("#368", () => {
     expect(pieces.slice(0, 5).filter((p) => p.kind === "month")).toHaveLength(
       0,
     );
+  });
+
+  it("V107 조각이 모자라면 제목 위·아래에 고르게 나눠 놓는다", () => {
+    const pieces = coverPieces(
+      {
+        months: [8, 9],
+        numbers: ["4편", "212자"],
+        quotes: ["한 줄 하나", "한 줄 둘", "한 줄 셋", "한 줄 넷"],
+        words: [],
+        topics: [],
+        shelves: [],
+      },
+      [],
+    );
+    const slots = Array.from({ length: 12 }, (_, i) => ({
+      width: 120,
+      height: 90,
+      y: 40 + i * 70,
+    }));
+    const placed = fitCoverPieces(pieces, slots);
+    const top = placed.slice(0, 6).filter(Boolean).length;
+    const bottom = placed.slice(6).filter(Boolean).length;
+    expect(top + bottom).toBe(pieces.length);
+    expect(Math.abs(top - bottom)).toBeLessThanOrEqual(1);
   });
 
   it("큰 사진은 두 장만 지정하고 작은 사진까지 여덟 장으로 제한한다", () => {

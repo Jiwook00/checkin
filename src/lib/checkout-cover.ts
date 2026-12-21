@@ -103,7 +103,13 @@ export function coverPieces(
   return pieces;
 }
 
-type CoverSlot = { width: number; height: number; monthOnly?: boolean };
+type CoverSlot = {
+  width: number;
+  height: number;
+  monthOnly?: boolean;
+  /** 자리 가운데의 세로 위치. 있으면 조각이 모자랄 때 위·아래에 고르게 나눈다 */
+  y?: number;
+};
 
 export function fitCoverPieces(
   pieces: CoverPiece[],
@@ -132,6 +138,38 @@ export function fitCoverPieces(
   const smallSlots = spacious.filter(({ i }) => placed[i] === null).reverse();
   for (const { i } of smallSlots)
     take(i, (piece) => piece.kind === "photo" && piece.size === "small");
+  const ys = slots.flatMap(({ y }) => (y === undefined ? [] : [y]));
+  const middle = ys.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : 0;
+  const free = () =>
+    slots.flatMap(({ height, y }, i) =>
+      height >= 60 && placed[i] === null ? [{ i, y: y ?? 0 }] : [],
+    );
+  if (ys.length && open.length < free().length) {
+    // 모자라면 위·아래 중 덜 찬 쪽에, 이미 놓인 조각에서 가장 먼 자리를 골라 놓는다.
+    const side = (y: number) => (y < middle ? 0 : 1);
+    const count = [0, 0];
+    placed.forEach((piece, i) => {
+      if (piece) count[side(slots[i]!.y ?? 0)]!++;
+    });
+    while (open.length && free().length) {
+      const candidates = free();
+      const lower = count[0]! <= count[1]! ? 0 : 1;
+      const pool = candidates.some(({ y }) => side(y) === lower)
+        ? candidates.filter(({ y }) => side(y) === lower)
+        : candidates;
+      const gap = ({ y }: { y: number }) =>
+        Math.min(
+          ...placed.flatMap((piece, i) =>
+            piece ? [Math.abs(slots[i]!.y! - y)] : [],
+          ),
+          Infinity,
+        );
+      const pick = pool.reduce((best, c) => (gap(c) > gap(best) ? c : best));
+      take(pick.i, () => true);
+      count[side(pick.y)]!++;
+    }
+    return placed;
+  }
   slots.forEach(({ height }, i) => {
     if (height >= 60 && placed[i] === null) take(i, () => true);
   });
