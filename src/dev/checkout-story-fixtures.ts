@@ -2,10 +2,8 @@ import { SEED_MANY, SEED_FEW } from "./checkout-end-seed";
 import { connectionFixtures } from "./checkout-connection-fixtures";
 import { SEED_HEAVY, SEED_LIGHT } from "./checkout-person-fixtures";
 import { getArticleAvatar } from "../lib/avatar";
-import {
-  checkoutFaces,
-  type CheckoutData,
-} from "../components/checkout/checkout-chapters";
+import { checkoutFaces } from "../lib/checkout-faces";
+import type { CheckoutData } from "../components/checkout/checkout-chapters";
 
 export function checkoutFixture(profile: string | null): CheckoutData {
   const many = profile === "many" || profile === null;
