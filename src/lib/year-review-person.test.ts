@@ -5,6 +5,7 @@ import {
   LINE_MAX,
   SHORT_POST_MAX,
   STANDOUT_COMMENTS,
+  cachedExtract,
   firstSentence,
   linePosts,
   lineMode,
@@ -367,6 +368,22 @@ describe("모으기·검사·캐시", () => {
         (p) => p.id,
       ),
     ).toEqual([early.id, late.id]);
+  });
+
+  it("V88 같은 키면 AI를 다시 부르지 않고 같은 결과를 돌려주고, 키가 바뀌면 다시 부른다", async () => {
+    const store = new Map<string, string>();
+    let calls = 0;
+    const io = {
+      read: async (file: string) => store.get(file) ?? null,
+      write: async (file: string, text: string) => void store.set(file, text),
+      call: async () => ({ n: ++calls }),
+    };
+    const a = await cachedExtract({ ...io, file: "f", key: "k1" });
+    const b = await cachedExtract({ ...io, file: "f", key: "k1" });
+    expect(a).toEqual({ result: { n: 1 }, cached: false });
+    expect(b).toEqual({ result: { n: 1 }, cached: true });
+    const c = await cachedExtract({ ...io, file: "f", key: "k2" });
+    expect(c).toEqual({ result: { n: 2 }, cached: false });
   });
 
   it("V89 올리기 전 검사: 해·멤버·글 id가 맞지 않거나 나의 기록이 없으면 올리지 않는다", () => {

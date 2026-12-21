@@ -9,6 +9,7 @@ import {
   isNoticePost,
   retroPlainText,
   type YearReviewPerson,
+  type YearReviewSentence,
   type YearReviewSourcePost,
 } from "./year-review.ts";
 import {
@@ -428,4 +429,62 @@ export function reviewPersonExtract(
     else themes.push(t!);
   }
   return { problems, kept: { lines, stories, themes } };
+}
+
+// --- 조립 --------------------------------------------------------------------------------
+
+/** 검사를 통과한 이야기에 글 id를 붙인다 */
+export function personStories(
+  posts: YearReviewSourcePost[],
+  extract: PersonExtract | null,
+): YearReviewPerson["stories"] {
+  const at = (x: { month: number; sentence: string }): YearReviewSentence => ({
+    month: x.month,
+    retroId: postWith(posts, x.month, x.sentence)?.id ?? "",
+    text: x.sentence,
+  });
+  return (extract?.stories ?? []).map((s) => ({
+    title: s.title,
+    steps: s.steps,
+    from: at(s.from),
+    to: at(s.to),
+  }));
+}
+
+/** 주제에 대표 문장을 붙인다. 없으면 quote는 null */
+export function personThemeQuotes(
+  posts: YearReviewSourcePost[],
+  themes: { title: string; months: number[] }[],
+  extract: PersonExtract | null,
+): YearReviewPerson["themes"] {
+  return themes.map((t) => {
+    const q = extract?.themes.find((x) => x.theme === t.title);
+    const p = q && postWith(posts, q.month, q.sentence);
+    return {
+      ...t,
+      quote:
+        q && p ? { month: q.month, retroId: p.id, text: q.sentence } : null,
+    };
+  });
+}
+
+// --- 캐시 --------------------------------------------------------------------------------
+
+/** 같은 키(입력·프롬프트·모델)면 AI를 다시 부르지 않고 저장한 결과를 돌려준다 */
+export async function cachedExtract<T>(io: {
+  file: string;
+  key: string;
+  read: (file: string) => Promise<string | null>;
+  write: (file: string, text: string) => Promise<void>;
+  call: () => Promise<T>;
+}): Promise<{ result: T; cached: boolean }> {
+  const raw = await io.read(io.file);
+  const saved: unknown = raw ? JSON.parse(raw) : null;
+  if (isRecord(saved) && saved.key === io.key && "result" in saved)
+    // 같은 키로 이 함수가 쓴 파일이라 모양이 T다
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    return { result: saved.result as T, cached: true };
+  const result = await io.call();
+  await io.write(io.file, JSON.stringify({ key: io.key, result }, null, 2));
+  return { result, cached: false };
 }
