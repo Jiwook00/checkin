@@ -8,6 +8,7 @@ import type { CheckoutConnectionData } from "../components/checkout/chapters/con
 import { connectionFixtures } from "./checkout-connection-fixtures";
 import type { CssVars } from "../components/record/cssVars";
 import CheckoutStory from "../components/checkout/CheckoutStory";
+import { otherTitle } from "../lib/checkout-members";
 import {
   SUMMARY_ID,
   pickChapters,
@@ -66,6 +67,8 @@ function FullPreview({
   const data = {
     ...fixture,
     owner,
+    // 남의 것으로 볼 때 로그인한 사람은 다른 시드 멤버다 (#371)
+    viewerId: owner ? fixture.memberId : "seed-member-7",
     vote: owner
       ? seedVote(fixture.memberId, responses, async (hours) => {
           setResponses([seedResponse(fixture.memberId, hours)]);
@@ -75,8 +78,11 @@ function FullPreview({
   };
   return (
     <CheckoutStory
-      chapters={pickChapters(CHECKOUT_CHAPTERS, data)}
+      chapters={pickChapters(CHECKOUT_CHAPTERS, data).map((c) =>
+        owner ? c : { ...c, title: otherTitle(c.title, data.person.who) },
+      )}
       data={data}
+      remember={owner}
     />
   );
 }

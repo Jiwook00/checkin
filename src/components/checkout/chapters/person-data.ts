@@ -8,4 +8,6 @@ import type { YearReviewPerson } from "../../../lib/year-review";
 export type PersonData = {
   person: YearReviewPerson;
   faces?: Record<number, AvatarConfig | null>;
+  /** false면 남의 체크아웃이라 문구의 "내"를 그 사람 이름으로 쓴다 */
+  owner?: boolean;
 };

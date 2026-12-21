@@ -1,4 +1,5 @@
 import {
+  type ReactNode,
   useEffect,
   useReducer,
   useRef,
@@ -7,6 +8,7 @@ import {
   type PointerEvent,
 } from "react";
 import {
+  MEMBERS_ID,
   SEEN_KEY,
   SLIDE_MS,
   SWIPE_PX,
@@ -37,10 +39,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * 탭해서 넘기는 개인 체크아웃의 틀. `chapters`는 `pickChapters`로 이 사람에게 있는 장만 추린 목록이다.
  * 데이터 읽기·로그인은 부르는 쪽이 맡는다.
  */
-export default function CheckoutStory<D>(props: {
+type StoryProps<D> = {
   chapters: ChapterDef<D>[];
   data: D;
-}) {
+  /** false면 요약부터 다시 열기를 쓰지도 남기지도 않는다(남의 체크아웃, V142) */
+  remember?: boolean;
+  /** 장 아래에 붙는 줄 (남의 체크아웃의 "내 것으로" 칩) */
+  footer?: ReactNode;
+};
+
+export default function CheckoutStory<D>(props: StoryProps<D>) {
   return props.chapters.length === 0 ? (
     <EmptyState kind="empty" title="아직 보여 줄 장이 없어요" />
   ) : (
@@ -48,12 +56,12 @@ export default function CheckoutStory<D>(props: {
   );
 }
 
-function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
+function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
   const [opening] = useState(() =>
     openingIndex(
       chapters,
       location.hash,
-      localStorage.getItem(SEEN_KEY) === "1",
+      remember && localStorage.getItem(SEEN_KEY) === "1",
     ),
   );
   const [state, dispatch] = useReducer(storyReducer, undefined, () => {
@@ -77,6 +85,7 @@ function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
   const chapter = chapters[state.index] ?? chapters[0]!;
   const summaryAt = skipIndex(chapters);
   const onSummary = chapter.id === SUMMARY_ID;
+  const membersAt = chapters.findIndex((c) => c.id === MEMBERS_ID);
 
   // 지금 장 번호를 해시에 덮어쓴다. 장마다 기록을 쌓지 않는다
   useEffect(() => {
@@ -88,8 +97,8 @@ function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
   }, [state.index]);
 
   useEffect(() => {
-    if (onSummary) localStorage.setItem(SEEN_KEY, "1");
-  }, [onSummary]);
+    if (onSummary && remember) localStorage.setItem(SEEN_KEY, "1");
+  }, [onSummary, remember]);
 
   useEffect(() => {
     if (state.phase !== "play") return;
@@ -170,6 +179,15 @@ function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
             />
           ))}
         </ol>
+        {membersAt !== -1 && state.index !== membersAt && (
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "goto", index: membersAt })}
+            className="h-11 shrink-0 px-2 text-sm font-bold text-paper-soft"
+          >
+            멤버
+          </button>
+        )}
         {state.index < summaryAt && (
           <button
             type="button"
@@ -214,6 +232,9 @@ function Story<D>({ chapters, data }: { chapters: ChapterDef<D>[]; data: D }) {
         />
       </div>
 
+      {footer && (
+        <div className="flex shrink-0 justify-start px-4 pb-3">{footer}</div>
+      )}
       {onSummary && (
         <div className="flex shrink-0 justify-center pb-3">
           <button

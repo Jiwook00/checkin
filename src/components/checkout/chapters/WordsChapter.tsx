@@ -67,7 +67,9 @@ export default function WordsScene({ data }: SceneProps<PersonData>) {
         ))}
       </ul>
       <p className="rv mb-3 text-[13px] font-bold text-paper-soft">
-        내 글 속에서
+        {data.owner === false
+          ? `${data.person.who}의 글 속에서`
+          : "내 글 속에서"}
       </p>
       <ul className="space-y-3">
         {sentences.map((s, i) => {

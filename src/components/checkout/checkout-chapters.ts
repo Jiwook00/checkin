@@ -13,9 +13,12 @@ import {
 import { CONNECTION_CHAPTERS } from "./chapters/connection-chapters";
 import type { CheckoutConnectionData } from "./chapters/connection-data";
 import { Cover, First, Numbers } from "./chapters/OpeningChapters";
+import MembersChapter, { type MembersData } from "./chapters/MembersChapter";
+import { MEMBERS_ID } from "../../lib/checkout-story";
 
 export type CheckoutData = EndData &
   PersonData &
+  MembersData &
   Pick<CheckoutConnectionData, "shelves" | "questions"> & {
     articles: Retrospective[];
     photoUrl: (objectPath: string) => string;
@@ -71,4 +74,12 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
   ...PERSON_STORY_CHAPTERS,
   ...CONNECTION_CHAPTERS,
   ...endChapters<CheckoutData>(),
+  {
+    id: MEMBERS_ID,
+    title: "다른 멤버의 체크아웃",
+    has: ({ members }) => members.length > 1,
+    duration: 1100,
+    Scene: MembersChapter,
+    shareImage: false,
+  },
 ];
