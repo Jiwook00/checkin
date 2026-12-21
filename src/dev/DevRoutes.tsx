@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import DevIndex from "./DevIndex";
 import CheckoutStoryPreview from "./CheckoutStoryPreview";
+import CheckoutEndPreview from "./CheckoutEndPreview";
 import CheckoutPersonPreview from "./CheckoutPersonPreview";
 import VoteTimePreview from "./VoteTimePreview";
 
@@ -10,6 +11,7 @@ export default function DevRoutes() {
     <Routes>
       <Route path="/" element={<DevIndex />} />
       <Route path="/checkout-story" element={<CheckoutStoryPreview />} />
+      <Route path="/checkout-end" element={<CheckoutEndPreview />} />
       <Route path="/checkout-person" element={<CheckoutPersonPreview />} />
       <Route path="/vote-time" element={<VoteTimePreview />} />
     </Routes>
