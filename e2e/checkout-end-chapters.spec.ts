@@ -30,7 +30,7 @@ test("V130–V136 전체 미리보기에서 마지막 네 장과 관람자 조�
 });
 
 for (const profile of ["many", "few"]) {
-  test(`V140 이미지로 저장은 1080×1350 이미지를 시트에 띄우고 길게 눌러 저장을 안내한다 (${profile})`, async ({
+  test(`V145 이미지로 저장은 1080×1350 이미지를 시트에 띄우고 길게 눌러 저장을 안내한다 (${profile})`, async ({
     page,
     checkScreen,
   }, info) => {
