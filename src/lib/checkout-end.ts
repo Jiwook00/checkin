@@ -94,6 +94,10 @@ export function recordCards(
 export const hasRecord = (d: Pick<EndData, "records" | "me">) =>
   d.records.some((r) => r.memberId === d.me.memberId);
 
+/** 올해 쓴 글이 있는 사람만 숫자·요약 장을 본다. 없으면 표지 → 모임 → 1월 시간만 (#370) */
+export const hasOwnPosts = (d: { me: { numbers: { months: number[] } } }) =>
+  d.me.numbers.months.length > 0;
+
 export const hasGroup = (d: Pick<EndData, "group">) => d.group.posts > 0;
 
 export const hasJanuary = (d: Pick<EndData, "vote" | "owner">) =>

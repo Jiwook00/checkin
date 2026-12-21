@@ -67,7 +67,7 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
   {
     id: "numbers",
     title: "숫자",
-    has: () => true,
+    has: ({ person }) => person.numbers.months.length > 0,
     duration: 1480,
     Scene: Numbers,
   },

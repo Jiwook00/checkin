@@ -15,13 +15,21 @@ vi.mock("../lib/local-dev", () => ({
 
 import LoginPage from "./LoginPage";
 
-function render(props: { error?: string; local?: boolean; now?: Date } = {}) {
+function render(
+  props: {
+    error?: string;
+    local?: boolean;
+    now?: Date;
+    checkout?: boolean;
+  } = {},
+) {
   local.on = props.local ?? false;
   return renderToStaticMarkup(
     <LoginPage
       onLogin={() => {}}
       onLocalLogin={() => {}}
       error={props.error}
+      checkout={props.checkout}
       now={props.now ?? new Date("2026-12-02T12:00:00+09:00")}
     />,
   );
@@ -112,5 +120,18 @@ describe("로그인 화면", () => {
     expect(render({ error: "접근 권한이 없는 계정입니다." })).toContain(
       'href="/demo"',
     );
+  });
+
+  it("V147 체크아웃 주소로 온 비로그인은 한 장 안내와 로그인 버튼만 본다", () => {
+    const inside = card(render({ checkout: true }));
+    expect(inside).toContain("2026 체크아웃");
+    expect(inside).toContain("모임 멤버만 자기 체크아웃을 볼 수 있어요");
+    expect(inside).toContain("Google로 로그인");
+    expect(inside).not.toContain("로그인 없이 둘러보기");
+    expect(inside).not.toContain("data-demo-face");
+  });
+
+  it("V147 체크아웃이 아니면 안내 문구가 없다", () => {
+    expect(render()).not.toContain("2026 체크아웃");
   });
 });

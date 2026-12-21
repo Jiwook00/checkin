@@ -11,6 +11,8 @@ interface LoginPageProps {
   onLogin: () => void;
   onLocalLogin: (email: string) => void;
   error?: string;
+  /** 체크아웃 주소로 들어온 비로그인(#370, V147) */
+  checkout?: boolean;
   /** 이번 달 색을 정하는 시각. 테스트에서만 넘긴다 */
   now?: Date;
 }
@@ -19,6 +21,7 @@ export default function LoginPage({
   onLogin,
   onLocalLogin,
   error,
+  checkout = false,
   now = new Date(),
 }: LoginPageProps) {
   const month = Number(getRecordToday(now).slice(5, 7));
@@ -47,8 +50,13 @@ export default function LoginPage({
               Checkin
             </h1>
             <p className="mt-1.5 font-paper-ui text-[15px] text-paper-soft">
-              개발자 월간 회고 모임
+              {checkout ? "2026 체크아웃" : "개발자 월간 회고 모임"}
             </p>
+            {checkout && (
+              <p className="mt-3 font-paper-ui text-[14px] text-paper-ink">
+                모임 멤버만 자기 체크아웃을 볼 수 있어요
+              </p>
+            )}
           </div>
 
           {error && (
@@ -91,34 +99,38 @@ export default function LoginPage({
             </span>
             Google로 로그인
           </PaperButton>
-          <div
-            aria-hidden="true"
-            className="my-3 flex items-center gap-2.5 font-paper-ui text-xs text-paper-faint before:h-px before:flex-1 before:bg-paper-line after:h-px after:flex-1 after:bg-paper-line"
-          >
-            또는
-          </div>
-          <a
-            href={DEMO_BASENAME}
-            className={`${paperButtonClass("line")} w-full min-h-12!`}
-          >
-            로그인 없이 둘러보기
-          </a>
-          <div className="mt-[18px]">
-            <div className="flex justify-center pl-2.5">
-              {DEMO_MEMBERS.map(({ id, avatar }) => (
-                <span
-                  key={id}
-                  data-demo-face
-                  className="-ml-2.5 first:ml-0 [&>svg]:size-[34px] max-md:[&>svg]:size-[30px]"
-                >
-                  <EmotionBlob avatar={avatar} size={34} outline />
-                </span>
-              ))}
-            </div>
-            <p className="mt-2 text-center font-paper-ui text-[12.5px] text-paper-soft">
-              가상 멤버 5명이 쓴 1년 치 회고를 먼저 읽어 볼 수 있어요
-            </p>
-          </div>
+          {!checkout && (
+            <>
+              <div
+                aria-hidden="true"
+                className="my-3 flex items-center gap-2.5 font-paper-ui text-xs text-paper-faint before:h-px before:flex-1 before:bg-paper-line after:h-px after:flex-1 after:bg-paper-line"
+              >
+                또는
+              </div>
+              <a
+                href={DEMO_BASENAME}
+                className={`${paperButtonClass("line")} w-full min-h-12!`}
+              >
+                로그인 없이 둘러보기
+              </a>
+              <div className="mt-[18px]">
+                <div className="flex justify-center pl-2.5">
+                  {DEMO_MEMBERS.map(({ id, avatar }) => (
+                    <span
+                      key={id}
+                      data-demo-face
+                      className="-ml-2.5 first:ml-0 [&>svg]:size-[34px] max-md:[&>svg]:size-[30px]"
+                    >
+                      <EmotionBlob avatar={avatar} size={34} outline />
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-2 text-center font-paper-ui text-[12.5px] text-paper-soft">
+                  가상 멤버 5명이 쓴 1년 치 회고를 먼저 읽어 볼 수 있어요
+                </p>
+              </div>
+            </>
+          )}
           <p className="mt-5 text-center font-paper-ui text-[13px] text-paper-faint">
             회고 멤버 전용 서비스예요
           </p>

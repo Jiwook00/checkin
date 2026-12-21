@@ -535,6 +535,7 @@ function AppSession({
         onLogin={() => void signInWithGoogle()}
         onLocalLogin={(email) => void signInAsLocalSeed(email)}
         error={authState.error}
+        checkout={!IS_DEMO && checkoutRoute !== null}
       />
     );
   }

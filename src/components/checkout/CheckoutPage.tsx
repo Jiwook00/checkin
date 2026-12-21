@@ -55,7 +55,7 @@ export default function CheckoutPage({
     async function load() {
       try {
         const person = await fetchYearReviewPerson(YEAR, memberId, signal);
-        if (!person?.numbers.months.length) {
+        if (!person) {
           if (!signal.aborted) setReview(null);
           return;
         }
