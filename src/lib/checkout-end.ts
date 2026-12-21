@@ -130,8 +130,29 @@ export type SummaryRows = {
   record: string | null;
 };
 
-/** 한 장 요약에 들어가는 내용. 다른 사람 이름은 들어가지 않는다 */
-export function summaryRows(me: YearReviewPerson): SummaryRows {
+/**
+ * 이 체크아웃에 나오는 다른 멤버 이름(기록·겹친 사람). 한 글자 이름은 낱말 속 글자와 겹쳐서 뺀다.
+ * 한 장 요약·공유 이미지는 이 이름이 든 항목을 싣지 않는다 (#369)
+ */
+export function otherNames(d: Pick<EndData, "me" | "records">): string[] {
+  const names = new Set<string>([
+    ...d.records.map((r) => r.who),
+    ...d.me.overlap.flatMap((o) => o.people.map((p) => p.who)),
+  ]);
+  names.delete(d.me.who);
+  return [...names].filter((n) => n.length >= 2);
+}
+
+/** 한 장 요약에 들어가는 내용. 다른 사람 이름(`others`)이 든 항목은 뺀다 */
+export function summaryRows(
+  me: YearReviewPerson,
+  others: readonly string[] = [],
+): SummaryRows {
+  const clean = (text: string) => !others.some((n) => text.includes(n));
+  const join = (list: string[]) => {
+    const kept = list.filter(clean);
+    return kept.length ? kept.join(" · ") : null;
+  };
   return {
     numbers: {
       posts: me.numbers.posts,
@@ -140,12 +161,12 @@ export function summaryRows(me: YearReviewPerson): SummaryRows {
       monthsWritten: me.numbers.months.length,
     },
     months: me.numbers.months,
-    words: me.words ? me.words.list.map((w) => w.word).join(" · ") : null,
-    themes: me.themes.length ? me.themes.map((t) => t.title).join(" · ") : null,
-    lines: summaryLines(me.lines).map((l) => ({
+    words: me.words ? join(me.words.list.map((w) => w.word)) : null,
+    themes: join(me.themes.map((t) => t.title)),
+    lines: summaryLines(me.lines.filter((l) => clean(l.text))).map((l) => ({
       month: l.month,
       text: l.text,
     })),
-    record: me.record ? me.record.map((r) => r.name).join(" · ") : null,
+    record: me.record ? join(me.record.map((r) => r.name)) : null,
   };
 }
