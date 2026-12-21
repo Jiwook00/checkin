@@ -38,4 +38,8 @@ describe("진입점 스위치", () => {
       isCheckoutBannerVisible(new Date("2026-12-11T12:00:00+09:00"), true),
     ).toBe(false);
   });
+
+  it("D11 둘러보기에서는 켜도, 기간 안이어도 카드가 없다", () => {
+    expect(isCheckoutBannerVisible(inPeriod, true, true)).toBe(false);
+  });
 });

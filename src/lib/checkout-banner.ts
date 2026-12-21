@@ -1,4 +1,5 @@
 // 기록 화면 왼쪽 칸의 "2026 체크아웃" 카드 (#316·#371, V56·V61)
+import { IS_DEMO } from "./demo/mode";
 import { getRecordToday } from "./record";
 
 // 앱 안의 체크아웃 진입점(카드) 전체 스위치. 출시할 때 true로 켠다.
@@ -14,9 +15,11 @@ export function isCheckoutBannerPeriod(now: Date): boolean {
   return today >= CHECKOUT_BANNER_FROM && today <= CHECKOUT_BANNER_TO;
 }
 
+// 둘러보기(/demo)에는 체크아웃 카드가 없다 (owner 결정, D11)
 export function isCheckoutBannerVisible(
   now: Date,
   enabled: boolean = CHECKOUT_ENTRY_ENABLED,
+  demo: boolean = IS_DEMO,
 ): boolean {
-  return enabled && isCheckoutBannerPeriod(now);
+  return !demo && enabled && isCheckoutBannerPeriod(now);
 }
