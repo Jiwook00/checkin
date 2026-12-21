@@ -28,6 +28,10 @@
       "destination": "/checkout-2026.html"
     },
     {
+      "source": "/checkout/2026/:memberId",
+      "destination": "/checkout-2026.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

@@ -34,7 +34,6 @@ import type {
   RetrospectiveEngagement,
   SessionQuestions,
 } from "../../types";
-import CheckoutBanner from "./CheckoutBanner";
 import type { CssVars } from "./cssVars";
 import MonthBanner from "./MonthBanner";
 import RecordCardGrid from "./RecordCardGrid";
@@ -42,6 +41,7 @@ import RecordContextPanel from "./RecordContextPanel";
 import YearView from "./YearView";
 import EmptyState from "../paper/EmptyState";
 import { loadRecordReader } from "../../lib/screens";
+import { isCheckoutBannerVisible } from "../../lib/checkout-banner";
 
 // react-markdown은 글을 열 때만 쓴다. 첫 화면 코드에서 뺀다 (#280)
 const RecordReader = lazy(loadRecordReader);
@@ -271,6 +271,7 @@ export default function RecordPage({
         poll={poll}
         question={sessionQuestions[shiftRecordMonth(month, -1)]}
         announcement={announcement}
+        checkout={isCheckoutBannerVisible(now)}
         onMonthChange={(delta) =>
           void navigate(recordPath(shiftRecordMonth(month, delta)))
         }
@@ -283,7 +284,6 @@ export default function RecordPage({
         onMeetingHover={setAllFacesUp}
       />
       <div className="px-4 pt-[22px] [grid-area:banner] md:max-w-[1010px] md:px-7">
-        <CheckoutBanner now={now} />
         <MonthBanner
           month={month}
           articles={cards}
