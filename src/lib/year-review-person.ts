@@ -5,6 +5,7 @@
 // 자주 쓴 말은 year-review-words.ts가 센다. Deno 스크립트도 import하므로 year-review*.ts 말고는 import하지 않는다.
 
 import {
+  excerptInSource,
   isNoticePost,
   retroPlainText,
   type YearReviewPerson,
@@ -247,4 +248,184 @@ export function standoutNumbers(
         ? { count: member.comments, since: commentsSince }
         : null,
   };
+}
+
+// --- 나의 한 줄들 ------------------------------------------------------------------------
+
+/** 한 줄 상한 (공백 포함). AI에는 24자 안팎을 부탁하고 이 길이를 넘으면 다시 뽑는다 */
+export const LINE_TARGET = 24;
+export const LINE_MAX = 28;
+/** 이 글자 수(공백 포함, 공백은 하나로) 이하인 글은 요약하지 않고 원문을 쓴다 */
+export const SHORT_POST_MAX = 120;
+
+/** 달마다 한 편: 같은 달에 두 편이면 먼저 올린 글 */
+export function linePosts(
+  posts: YearReviewSourcePost[],
+): YearReviewSourcePost[] {
+  const first = new Map<number, YearReviewSourcePost>();
+  for (const p of [...posts].sort(byCreated))
+    if (!first.has(monthOf(p))) first.set(monthOf(p), p);
+  return [...first.entries()].sort(([a], [b]) => a - b).map(([, p]) => p);
+}
+
+/** 한 줄을 어떻게 만들지: 짧은 글은 원문, 긴 글은 요약, 본문이 비면 제목 */
+export function lineMode(text: string): "summary" | "original" | "title" {
+  const t = squashSpaces(text);
+  if (!t) return "title";
+  return len(t) <= SHORT_POST_MAX ? "original" : "summary";
+}
+
+/** 한 줄이 필요한 달: 요약할 달, 원문을 쓰지만 한 줄에 다 들지 않는 달 */
+function lineNeeds(posts: YearReviewSourcePost[], questionOf: QuestionOf) {
+  return linePosts(posts).map((p) => {
+    const text = squashSpaces(ownText(p.content, questionOf(monthOf(p))));
+    const mode = lineMode(text);
+    return {
+      post: p,
+      month: monthOf(p),
+      text,
+      mode,
+      needsAi:
+        mode === "summary" || (mode === "original" && len(text) > LINE_MAX),
+    };
+  });
+}
+
+/** 나의 한 줄들. AI 한 줄이 없으면 원문 첫 문장을 줄여 쓴다(검토 문서에 경고) */
+export function personLines(
+  posts: YearReviewSourcePost[],
+  extract: PersonExtract | null,
+  questionOf: QuestionOf = noQuestion,
+): YearReviewPerson["lines"] {
+  return lineNeeds(posts, questionOf).map((n) => {
+    const base = { month: n.month, retroId: n.post.id };
+    if (n.mode === "title")
+      return { ...base, text: n.post.title, source: "title" as const };
+    if (!n.needsAi)
+      return { ...base, text: n.text, source: "original" as const };
+    const ai = extract?.lines.find((l) => l.month === n.month)?.line;
+    if (ai) return { ...base, text: ai, source: n.mode };
+    const first = sentences(n.text)[0] ?? n.text;
+    const cut =
+      len(first) > LINE_MAX
+        ? `${[...first].slice(0, LINE_MAX - 1).join("")}…`
+        : first;
+    return { ...base, text: cut, source: "original" as const };
+  });
+}
+
+// --- AI 결과 검사 -------------------------------------------------------------------------
+
+export const STORY_TITLE_MAX = 12;
+export const STORY_STEP_MAX = 20;
+export const STORIES_MAX = 2;
+
+/** 사람마다 글 전체를 읽혀 AI로 뽑는 것 (scripts/year-review/person.ts) */
+export interface PersonExtract {
+  lines: { month: number; line: string }[];
+  stories: {
+    title: string;
+    steps: { month: number; text: string }[];
+    from: { month: number; sentence: string };
+    to: { month: number; sentence: string };
+  }[];
+  themes: { theme: string; month: number; sentence: string }[];
+}
+
+/** 그 달 글 중 문장이 원문에 그대로 있는 글 */
+function postWith(
+  posts: YearReviewSourcePost[],
+  month: number,
+  sentence: string,
+): YearReviewSourcePost | undefined {
+  return posts.find(
+    (p) => monthOf(p) === month && excerptInSource(sentence, p.content),
+  );
+}
+
+/**
+ * AI 결과를 규칙으로 검사한다. 어긋난 항목은 problems에 이유를 남기고 kept에서 뺀다.
+ * problems가 있으면 스크립트가 이유를 붙여 다시 뽑는다.
+ */
+export function reviewPersonExtract(
+  raw: PersonExtract,
+  ctx: {
+    posts: YearReviewSourcePost[];
+    themes: { title: string; months: number[] }[];
+    questionOf?: QuestionOf;
+  },
+): { problems: string[]; kept: PersonExtract } {
+  const problems: string[] = [];
+  const months = new Set(ctx.posts.map(monthOf));
+
+  const lines: PersonExtract["lines"] = [];
+  for (const n of lineNeeds(ctx.posts, ctx.questionOf ?? noQuestion)) {
+    if (!n.needsAi) continue;
+    const l = raw.lines.find((x) => x.month === n.month);
+    if (!l?.line.trim()) problems.push(`${n.month}월 한 줄이 없어요`);
+    else if (len(l.line) > LINE_MAX)
+      problems.push(`${n.month}월 한 줄 "${l.line}"이 ${LINE_MAX}자를 넘어요`);
+    else if (
+      n.mode === "original" &&
+      !excerptInSource(l.line, n.post.content) &&
+      !excerptInSource(l.line, n.post.title)
+    )
+      problems.push(
+        `${n.month}월은 짧은 글이라 원문 그대로여야 하는데 "${l.line}"이 본문·제목에 없어요`,
+      );
+    else lines.push(l);
+  }
+
+  const stories: PersonExtract["stories"] = [];
+  for (const s of raw.stories) {
+    const ms = s.steps.map((x) => x.month);
+    const last = s.steps.at(-1);
+    const problem = !s.title.trim()
+      ? "이름이 없어요"
+      : len(s.title) > STORY_TITLE_MAX
+        ? `이름이 ${STORY_TITLE_MAX}자를 넘어요`
+        : s.steps.length < 2 || ms.some((m, i) => i > 0 && m <= ms[i - 1]!)
+          ? "서로 다른 두 달 이상이 달 순서로 있어야 해요"
+          : ms.some((m) => !months.has(m))
+            ? `글을 쓰지 않은 달이 있어요 (${ms.filter((m) => !months.has(m)).join(", ")}월)`
+            : s.steps.some(
+                  (x) => !x.text.trim() || len(x.text) > STORY_STEP_MAX,
+                )
+              ? `단계 한 줄은 ${STORY_STEP_MAX}자 안쪽이어야 해요`
+              : s.from.month !== ms[0] || s.to.month !== last!.month
+                ? "처음·끝 문장은 첫 단계·끝 단계 달의 글에서 골라야 해요"
+                : [s.from, s.to].some((x) => len(x.sentence) > QUOTE_MAX)
+                  ? `처음·끝 문장은 ${QUOTE_MAX}자 안쪽이어야 해요`
+                  : [s.from, s.to].find(
+                        (x) => !postWith(ctx.posts, x.month, x.sentence),
+                      )
+                    ? "처음·끝 문장이 그 달 글에 그대로 없어요"
+                    : null;
+    if (problem) problems.push(`이어진 이야기 "${s.title}": ${problem}`);
+    else stories.push(s);
+  }
+  if (stories.length > STORIES_MAX) {
+    problems.push(`이어진 이야기는 ${STORIES_MAX}개까지예요`);
+    stories.length = STORIES_MAX;
+  }
+
+  const themes: PersonExtract["themes"] = [];
+  for (const t of raw.themes)
+    if (!ctx.themes.some((x) => x.title === t.theme))
+      problems.push(`주어지지 않은 주제 "${t.theme}"`);
+  for (const theme of ctx.themes) {
+    const t = raw.themes.find((x) => x.theme === theme.title);
+    const problem = !t
+      ? "대표 문장이 없어요"
+      : !theme.months.includes(t.month)
+        ? `${t.month}월은 이 주제를 쓴 달이 아니에요`
+        : len(t.sentence) > QUOTE_MAX
+          ? `대표 문장이 ${QUOTE_MAX}자를 넘어요`
+          : !postWith(ctx.posts, t.month, t.sentence)
+            ? `대표 문장 "${t.sentence}"이 ${t.month}월 글에 그대로 없어요`
+            : null;
+    if (problem) problems.push(`주제 "${theme.title}": ${problem}`);
+    else themes.push(t!);
+  }
+  return { problems, kept: { lines, stories, themes } };
 }
