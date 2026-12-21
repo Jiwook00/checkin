@@ -2,14 +2,21 @@
 import { describe, expect, it } from "vitest";
 import type { YearReviewSourcePost } from "./year-review";
 import {
+  LINE_MAX,
+  SHORT_POST_MAX,
   STANDOUT_COMMENTS,
   firstSentence,
+  linePosts,
+  lineMode,
   overlapFor,
+  personLines,
   personPosts,
   personProblems,
   personThemes,
+  reviewPersonExtract,
   reviewThemeMerge,
   standoutNumbers,
+  type PersonExtract,
 } from "./year-review-person";
 
 let seq = 0;
@@ -26,6 +33,154 @@ function post(p: Partial<YearReviewSourcePost>): YearReviewSourcePost {
     ...p,
   };
 }
+
+describe("나의 한 줄들", () => {
+  it("V81 같은 달에 글이 둘이면 먼저 올린 글로 한 줄을 만든다", () => {
+    const a = post({ session: "2026-03", createdAt: "2026-03-20T00:00:00Z" });
+    const b = post({ session: "2026-03", createdAt: "2026-03-10T00:00:00Z" });
+    const c = post({ session: "2026-01", createdAt: "2026-01-10T00:00:00Z" });
+    expect(linePosts([a, b, c]).map((p) => p.id)).toEqual([c.id, b.id]);
+  });
+
+  it("V81 글이 기준 글자 수 이하면 요약하지 않고 원문을 쓴다. 한 줄 안에 들면 글 전체를 그대로", () => {
+    expect(lineMode("마지막 날 넷플릭스 보기")).toBe("original");
+    expect(lineMode("가".repeat(SHORT_POST_MAX))).toBe("original");
+    expect(lineMode("가".repeat(SHORT_POST_MAX + 1))).toBe("summary");
+    expect(lineMode("  ")).toBe("title");
+
+    const short = post({
+      session: "2026-09",
+      content: "마지막 날 넷플릭스 보기",
+    });
+    const long = post({ session: "2026-10", content: "가".repeat(300) });
+    const empty = post({ session: "2026-11", content: "", title: "바쁜 달" });
+    const lines = personLines([short, long, empty], {
+      lines: [
+        { month: 9, line: "AI가 고친 문장" },
+        { month: 10, line: "새 키보드를 들였다" },
+      ],
+      stories: [],
+      themes: [],
+    });
+    expect(lines).toEqual([
+      {
+        month: 9,
+        retroId: short.id,
+        text: "마지막 날 넷플릭스 보기",
+        source: "original",
+      },
+      {
+        month: 10,
+        retroId: long.id,
+        text: "새 키보드를 들였다",
+        source: "summary",
+      },
+      { month: 11, retroId: empty.id, text: "바쁜 달", source: "title" },
+    ]);
+  });
+
+  it("V81 원문 달의 한 줄은 본문이나 제목의 연속된 부분이면 된다", () => {
+    const short = post({
+      session: "2026-11",
+      title: "재앙은 선명하고, 희망은 희미하다",
+      content: `${"왜 비관적인 사람은 더 똑똑해 보일까요".repeat(2)}?`,
+    });
+    const ok = reviewPersonExtract(
+      {
+        lines: [{ month: 11, line: "재앙은 선명하고, 희망은 희미하다" }],
+        stories: [],
+        themes: [],
+      },
+      { posts: [short], themes: [] },
+    );
+    expect(ok.problems).toEqual([]);
+    expect(personLines([short], ok.kept)[0]).toMatchObject({
+      text: "재앙은 선명하고, 희망은 희미하다",
+      source: "original",
+    });
+  });
+
+  it("V81 한 줄이 상한을 넘거나, 원문 달인데 원문에 없는 한 줄이면 문제로 알리고 뺀다", () => {
+    const long = post({ session: "2026-02", content: "나".repeat(300) });
+    const shortText = `${"다".repeat(LINE_MAX)} 라마바 사아자`;
+    const short = post({ session: "2026-03", content: shortText });
+    const { problems, kept } = reviewPersonExtract(
+      {
+        lines: [
+          { month: 2, line: "가".repeat(LINE_MAX + 1) },
+          { month: 3, line: "원문에 없는 말" },
+        ],
+        stories: [],
+        themes: [],
+      },
+      { posts: [long, short], themes: [] },
+    );
+    expect(problems).toHaveLength(2);
+    expect(kept.lines).toEqual([]);
+  });
+});
+
+describe("이어진 이야기", () => {
+  const jan = post({
+    session: "2026-01",
+    content: "운동을 1세트만이라도 하기로 했다.",
+  });
+  const apr = post({
+    session: "2026-04",
+    content: "이번 달 달리기 50km를 채웠다.",
+  });
+  const story = {
+    title: "운동",
+    steps: [
+      { month: 1, text: "1세트만이라도" },
+      { month: 4, text: "달리기 50km" },
+    ],
+    from: { month: 1, sentence: "운동을 1세트만이라도 하기로 했다." },
+    to: { month: 4, sentence: "이번 달 달리기 50km를 채웠다." },
+  };
+  const extract = (stories: PersonExtract["stories"]) => ({
+    lines: [],
+    stories,
+    themes: [],
+  });
+
+  it("V82 다른 달로 이어진 일을 2개까지, 처음·끝 문장은 그 달 글의 원문 한 쌍이다", () => {
+    const ok = reviewPersonExtract(extract([story]), {
+      posts: [jan, apr],
+      themes: [],
+    });
+    expect(ok.problems).toEqual([]);
+    expect(ok.kept.stories).toEqual([story]);
+
+    const three = reviewPersonExtract(extract([story, story, story]), {
+      posts: [jan, apr],
+      themes: [],
+    });
+    expect(three.kept.stories).toHaveLength(2);
+    expect(three.problems.length).toBeGreaterThan(0);
+  });
+
+  it("V82 한 달에만 나오거나, 글을 안 쓴 달이 있거나, 문장이 원문에 없으면 뺀다", () => {
+    const oneMonth = {
+      ...story,
+      steps: [story.steps[0]!, { month: 1, text: "또" }],
+    };
+    const noPost = {
+      ...story,
+      steps: [story.steps[0]!, { month: 6, text: "달리기" }],
+    };
+    const madeUp = {
+      ...story,
+      to: { month: 4, sentence: "달리기를 그만뒀다." },
+    };
+    const { kept, problems } = reviewPersonExtract(
+      extract([oneMonth, noPost, madeUp]),
+      { posts: [jan, apr], themes: [] },
+    );
+    expect(kept.stories).toEqual([]);
+    expect(problems).toHaveLength(3);
+  });
+});
 
 describe("많이 쓴 주제와 나와 겹친 사람", () => {
   it("V83 주제마다 그 사람이 쓴 달 목록. 달이 많은 주제부터", () => {
@@ -70,6 +225,37 @@ describe("많이 쓴 주제와 나와 겹친 사람", () => {
     );
     expect(long.problems).toHaveLength(1);
     expect(long.rename("독서")).toBe("독서");
+  });
+
+  it("V83 대표 문장은 그 주제의 달 글에 있는 원문이어야 한다", () => {
+    const p = post({
+      session: "2026-03",
+      content: "해피해킹을 두 대째 들였다.",
+    });
+    const { kept, problems } = reviewPersonExtract(
+      {
+        lines: [],
+        stories: [],
+        themes: [
+          { theme: "키보드", month: 3, sentence: "해피해킹을 두 대째 들였다." },
+          { theme: "AI와 같이 일하기", month: 3, sentence: "AI를 썼다." },
+          {
+            theme: "없는 주제",
+            month: 3,
+            sentence: "해피해킹을 두 대째 들였다.",
+          },
+        ],
+      },
+      {
+        posts: [p],
+        themes: [
+          { title: "키보드", months: [3] },
+          { title: "AI와 같이 일하기", months: [3] },
+        ],
+      },
+    );
+    expect(kept.themes.map((t) => t.theme)).toEqual(["키보드"]);
+    expect(problems).toHaveLength(2);
   });
 
   it("V84 주제마다 같은 주제를 쓴 다른 멤버를 모두 담는다 (나는 빼고, 겹친 사람이 많은 주제부터)", () => {
