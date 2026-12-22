@@ -9,8 +9,8 @@ import type { CssVars } from "../../record/cssVars";
 import type { PersonData } from "./person-data";
 import "./chapters.css";
 
-const MARK_AT = 400;
-const MARK_STEP = 160;
+const MARK_AT = 500;
+const MARK_STEP = 180;
 const monthColor = (m: number) => `var(--color-month-${m})`;
 
 export default function WordsScene({ data }: SceneProps<PersonData>) {

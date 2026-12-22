@@ -37,7 +37,7 @@ export default function GroupChapter({ data }: SceneProps<EndData>) {
           >
             {(group.months[i] ?? []).map((p, j) => {
               const mine = p.memberId === me.memberId;
-              const d = 400 + k++ * 30;
+              const d = 700 + k++ * 34;
               return (
                 <span
                   key={j}
@@ -65,14 +65,14 @@ export default function GroupChapter({ data }: SceneProps<EndData>) {
 
       <p
         className="rv mt-5 text-[15px] break-keep"
-        style={{ "--d": `${400 + k * 30 + 200}ms` } as CssVars}
+        style={{ "--d": `${700 + k * 34 + 200}ms` } as CssVars}
       >
         그중 {mineCount}편이 {owner ? "내" : `${me.who}의`} 글.
         <span className="ml-1 text-paper-soft">(테두리 친 얼굴)</span>
       </p>
       <p
         className="rv mt-1 text-xs text-paper-soft break-keep"
-        style={{ "--d": `${400 + k * 30 + 300}ms` } as CssVars}
+        style={{ "--d": `${700 + k * 34 + 300}ms` } as CssVars}
       >
         회색 얼굴은 이달의 얼굴이 생기기 전 글이에요.
       </p>

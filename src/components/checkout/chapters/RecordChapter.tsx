@@ -65,6 +65,13 @@ export default function RecordChapter({ data }: SceneProps<EndData>) {
             <div
               data-record={card.mine ? "mine" : "other"}
               className={`h-full rounded-paper-card p-4 ${card.mine ? "end-me" : "border border-paper-line bg-paper-card text-paper-ink"}`}
+              style={
+                card.mine
+                  ? ({
+                      "--on": `${200 + cards.length * 110 + 200}ms`,
+                    } as CssVars)
+                  : undefined
+              }
             >
               <span className="mb-2 block text-xs font-bold opacity-60">
                 {card.who}
