@@ -1,6 +1,5 @@
-import { coverPieces } from "../../src/lib/checkout-cover.ts";
+import type { CoverPiece } from "../../src/lib/checkout-cover.ts";
 import {
-  countChars,
   retroPlainText,
   type YearReviewSourcePost,
 } from "../../src/lib/year-review.ts";
@@ -14,7 +13,6 @@ import { inspectPhoto } from "./cover-photos.ts";
 type Post = YearReviewSourcePost & { sourceUrl: string | null };
 type Decision = { size: "use" | "small" | "skip"; reason: string };
 type Cache = Awaited<ReturnType<typeof inspectPhoto>>;
-type CoverText = { topics: string[]; shelves: string[] };
 
 function images(content: string): string[] {
   const markdown = retroPlainText(content, { keepImages: true });
@@ -116,26 +114,10 @@ async function json<T>(path: string, fallback: T): Promise<T> {
   }
 }
 
-function words(text: string): string[] {
-  const counts = new Map<string, number>();
-  for (const { segment } of new Intl.Segmenter("ko", {
-    granularity: "word",
-  }).segment(text)) {
-    if (/^[가-힣]{3,}$/.test(segment))
-      counts.set(segment, (counts.get(segment) ?? 0) + 1);
-  }
-  return [...counts]
-    .filter(([, count]) => count >= 2)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
-    .map(([word]) => word);
-}
-
 export async function buildCoverDraft(
   out: string,
   year: number,
   posts: Post[],
-  coverText: (id: string) => CoverText,
   recheck: boolean,
 ) {
   for (const command of ["sips", "ffmpeg"]) {
@@ -158,7 +140,7 @@ export async function buildCoverDraft(
     {},
   );
   const nextEdits: Record<string, Decision> = {};
-  const draft: Record<string, ReturnType<typeof coverPieces>> = {};
+  const draft: Record<string, CoverPiece[]> = {};
   const uploads = new Map<string, string>();
   const report: string[] = [
     "# 표지 사진 검토",
@@ -259,36 +241,14 @@ export async function buildCoverDraft(
         `- ${selected ? edit.size : "skip"} · ${post.session} · ${decisionKey} · ${reason}${preview} · [주소](<${url}>)`,
       );
     }
-    const plain = memberPosts.map((p) => retroPlainText(p.content));
-    const months = [
-      ...new Set(memberPosts.map((p) => Number(p.session.slice(5, 7)))),
-    ].sort((a, b) => a - b);
-    const extracted = memberPosts.map((p) => coverText(p.id));
-    const pieces = coverPieces(
-      {
-        months,
-        numbers: [
-          `${memberPosts.length}편`,
-          `${countChars(plain.join("")).toLocaleString("ko-KR")}자`,
-          `${months.length}번`,
-        ],
-        quotes: plain.map((text) =>
-          [...(text.split(/\n/).find((line) => line.trim()) ?? "")]
-            .slice(0, 24)
-            .join(""),
-        ),
-        words: words(plain.join("\n")),
-        topics: [...new Set(extracted.flatMap((p) => p.topics))],
-        shelves: [...new Set(extracted.flatMap((p) => p.shelves))],
-      },
-      used,
-    );
+    // 표지는 사진만 쓴다(정돈한 콜라주, #395). 순서가 자리 순서이고 4장까지 쓰인다
+    const pieces: CoverPiece[] = used.map(({ src, size }) => ({
+      kind: "photo",
+      src,
+      size: size === "small" ? "small" : "large",
+    }));
     draft[memberId] = pieces;
-    report.push(
-      "",
-      `조각 ${pieces.length}개 · 선택한 사진 ${used.length}장`,
-      "",
-    );
+    report.push("", `선택한 사진 ${used.length}장`, "");
   }
   report.push(
     "## Owner 확인 뒤 올릴 파일",

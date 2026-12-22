@@ -1,5 +1,6 @@
 import type { AvatarConfig } from "../types/index.ts";
 import { getArticleAvatar } from "./avatar.ts";
+import type { YearReviewPerson } from "./year-review.ts";
 
 export function getCheckoutFace(
   post: { avatar: AvatarConfig | null } | null,
@@ -15,163 +16,103 @@ export type CoverTextKind =
   | "shelf"
   | "story";
 
+/** 사람별 데이터의 `cover`. 지금 표지는 사진만 쓰고, 예전 초안의 글·달 조각은 건너뛴다 */
 export type CoverPiece =
-  | { kind: "photo"; src: string; size: "large" | "regular" | "small" }
+  | {
+      kind: "photo";
+      src: string;
+      size: "large" | "regular" | "small";
+      /** 잘릴 때 남길 초점(가로·세로 %). 없으면 가운데 */
+      focus?: { x: number; y: number };
+    }
   | { kind: "month"; month: number }
   | { kind: CoverTextKind; text: string; label?: string; month?: number };
 
-const TEXT_ORDER: CoverTextKind[] = [
-  "quote",
-  "number",
-  "word",
-  "topic",
-  "story",
-  "shelf",
-];
+/** 사진 수로 정하는 표지 틀 (V104): 4장 이상 · 2~3장 · 1장 · 0장 */
+export type CoverTier = "full" | "mid" | "one" | "none";
 
-/**
- * 그 사람 데이터로 표지 조각을 모은다. 같은 조각은 되풀이하지 않고, 모자라면 모자란 대로 둔다
- * (자리가 남으면 종이 바탕). 달 조각은 쓴 달마다 한 번이다.
- */
-export function coverPieces(
-  input: {
-    months: number[];
-    numbers: (string | { text: string; label?: string })[];
-    words: string[];
-    quotes: (string | { text: string; month?: number })[];
-    topics: string[];
-    shelves: (string | { text: string; label?: string })[];
-    stories?: string[];
-  },
-  photos: { src: string; size: "use" | "small" }[],
-): CoverPiece[] {
-  const pieces: CoverPiece[] = [];
-  let large = 0;
-  for (const photo of photos.slice(0, 8)) {
-    pieces.push({
-      kind: "photo",
-      src: photo.src,
-      size:
-        photo.size === "small" ? "small" : large++ < 2 ? "large" : "regular",
-    });
-  }
-
-  const groups: Record<CoverTextKind, CoverPiece[]> = {
-    quote: [],
-    number: [],
-    word: [],
-    topic: [],
-    story: [],
-    shelf: [],
-  };
-  const seen = new Set<string>();
-  function add(
-    kind: CoverTextKind,
-    value: string | { text: string; label?: string; month?: number },
-  ) {
-    const item = typeof value === "string" ? { text: value } : value;
-    const text = item.text.trim();
-    if (!text || seen.has(`${kind}:${text}`)) return;
-    seen.add(`${kind}:${text}`);
-    groups[kind].push({ ...item, kind, text } as CoverPiece);
-  }
-  input.quotes.forEach((value) => add("quote", value));
-  input.numbers.forEach((value) => add("number", value));
-  input.words.forEach((value) => add("word", value));
-  input.topics.forEach((value) => add("topic", value));
-  (input.stories ?? []).forEach((value) => add("story", value));
-  input.shelves.forEach((value) => add("shelf", value));
-
-  const months = [...new Set(input.months)].sort((a, b) => a - b);
-  let nextMonth = 0;
-  // 달 조각은 앞쪽(제목 옆 자리)에 둘 몫을 남기고, 다섯 조각마다 하나씩 섞는다.
-  let count = 0;
-  for (let round = 0; ; round++) {
-    let added = false;
-    for (const kind of TEXT_ORDER) {
-      const piece = groups[kind][round];
-      if (!piece) continue;
-      pieces.push(piece);
-      added = true;
-      if (++count % 5 === 0 && months[nextMonth] !== undefined)
-        pieces.push({ kind: "month", month: months[nextMonth++]! });
-    }
-    if (!added) break;
-  }
-  for (; nextMonth < months.length; nextMonth++)
-    pieces.push({ kind: "month", month: months[nextMonth]! });
-  return pieces;
+export interface CoverLine {
+  text: string;
+  /** 카드 앞의 작은 표시. 1년 요약이면 "올해", 대신 쓴 문장이면 그 달 */
+  label: string;
+  month?: number;
 }
 
-type CoverSlot = {
-  width: number;
-  height: number;
-  monthOnly?: boolean;
-  /** 자리 가운데의 세로 위치. 있으면 조각이 모자랄 때 위·아래에 고르게 나눈다 */
-  y?: number;
-};
+export interface CoverPick {
+  tier: CoverTier;
+  /** checkin-images 객체 경로, 최대 4장 */
+  photos: string[];
+  /** 사진마다 CSS object-position ("x% y%") */
+  positions: string[];
+  line: CoverLine | null;
+  stats: { value: string; unit: string }[];
+}
 
-export function fitCoverPieces(
-  pieces: CoverPiece[],
-  slots: CoverSlot[],
-): (CoverPiece | null)[] {
-  const open = [...pieces];
-  const placed: (CoverPiece | null)[] = slots.map(() => null);
-  function take(index: number, matches: (piece: CoverPiece) => boolean) {
-    const next = open.findIndex(matches);
-    if (next !== -1) placed[index] = open.splice(next, 1)[0]!;
-  }
-  const short = (piece: CoverPiece) =>
-    piece.kind === "month" || piece.kind === "word" || piece.kind === "number";
-  const spacious = slots
-    .map(({ width, height }, i) => ({ i, area: width * height, height }))
-    .filter(({ height }) => height >= 60)
-    .sort((a, b) => b.area - a.area);
-  for (const { i } of spacious.slice(0, 2))
-    take(i, (piece) => piece.kind === "photo" && piece.size === "large");
-  slots.forEach(({ monthOnly }, i) => {
-    if (monthOnly) take(i, (piece) => piece.kind === "month");
-  });
-  slots.forEach(({ height, monthOnly }, i) => {
-    if (height < 60 && !monthOnly) take(i, short);
-  });
-  const smallSlots = spacious.filter(({ i }) => placed[i] === null).reverse();
-  for (const { i } of smallSlots)
-    take(i, (piece) => piece.kind === "photo" && piece.size === "small");
-  const ys = slots.flatMap(({ y }) => (y === undefined ? [] : [y]));
-  const middle = ys.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : 0;
-  const free = () =>
-    slots.flatMap(({ height, y }, i) =>
-      height >= 60 && placed[i] === null ? [{ i, y: y ?? 0 }] : [],
-    );
-  if (ys.length && open.length < free().length) {
-    // 모자라면 위·아래 중 덜 찬 쪽에, 이미 놓인 조각에서 가장 먼 자리를 골라 놓는다.
-    const side = (y: number) => (y < middle ? 0 : 1);
-    const count = [0, 0];
-    placed.forEach((piece, i) => {
-      if (piece) count[side(slots[i]!.y ?? 0)]!++;
-    });
-    while (open.length && free().length) {
-      const candidates = free();
-      const lower = count[0]! <= count[1]! ? 0 : 1;
-      const pool = candidates.some(({ y }) => side(y) === lower)
-        ? candidates.filter(({ y }) => side(y) === lower)
-        : candidates;
-      const gap = ({ y }: { y: number }) =>
-        Math.min(
-          ...placed.flatMap((piece, i) =>
-            piece ? [Math.abs(slots[i]!.y! - y)] : [],
-          ),
-          Infinity,
-        );
-      const pick = pool.reduce((best, c) => (gap(c) > gap(best) ? c : best));
-      take(pick.i, () => true);
-      count[side(pick.y)]!++;
-    }
-    return placed;
-  }
-  slots.forEach(({ height }, i) => {
-    if (height >= 60 && placed[i] === null) take(i, () => true);
-  });
-  return placed;
+const MAX_PHOTOS = 4;
+const fmt = new Intl.NumberFormat("ko-KR");
+
+export function pickCover(
+  person: Pick<
+    YearReviewPerson,
+    "cover" | "coverLine" | "numbers" | "themes" | "lines"
+  >,
+): CoverPick {
+  const picked = (person.cover ?? [])
+    .flatMap((piece) => (piece.kind === "photo" ? [piece] : []))
+    .slice(0, MAX_PHOTOS);
+  const photos = picked.map(({ src }) => src);
+  const positions = picked.map(({ focus }) =>
+    focus ? `${focus.x}% ${focus.y}%` : "50% 50%",
+  );
+  const tier: CoverTier =
+    photos.length >= 4
+      ? "full"
+      : photos.length >= 2
+        ? "mid"
+        : photos.length === 1
+          ? "one"
+          : "none";
+  const { posts, chars, meetings } = person.numbers;
+  // 글이 없는 멤버(V148)는 숫자도 한 줄도 없이 제목만 남는다
+  if (!posts) return { tier, photos, positions, line: null, stats: [] };
+  return {
+    tier,
+    photos,
+    positions,
+    line: coverLine(person),
+    stats: [
+      { value: fmt.format(posts), unit: "편" },
+      { value: fmt.format(chars), unit: "자" },
+      { value: fmt.format(meetings), unit: "번 모임" },
+    ],
+  };
+}
+
+// owner가 검토한 1년 요약(coverLine)이 없으면 첫 주제의 대표 문장, 그것도 없으면 마지막 한 줄로 대신한다 (V106)
+function coverLine(
+  person: Pick<YearReviewPerson, "coverLine" | "themes" | "lines">,
+): CoverLine | null {
+  const summary = person.coverLine?.trim();
+  if (summary) return { text: summary, label: "올해" };
+  const sentence =
+    person.themes.find(({ quote }) => quote)?.quote ?? person.lines.at(-1);
+  return sentence
+    ? {
+        text: sentence.text,
+        label: `${sentence.month}월`,
+        month: sentence.month,
+      }
+    : null;
+}
+
+/** 바닥 띠 1~11월 (V107). 쓴 달은 그 달 글의 얼굴(숫자 장과 같은 규칙), 안 쓴 달은 null */
+export function coverStrip(
+  months: number[],
+  faces: Partial<Record<number, AvatarConfig | null>> | undefined,
+): (AvatarConfig | null)[] {
+  return Array.from({ length: 11 }, (_, i) =>
+    getCheckoutFace(
+      months.includes(i + 1) ? { avatar: faces?.[i + 1] ?? null } : null,
+    ),
+  );
 }

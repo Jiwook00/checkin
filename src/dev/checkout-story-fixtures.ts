@@ -8,13 +8,24 @@ import type { CheckoutData } from "../components/checkout/checkout-chapters";
 export function checkoutFixture(profile: string | null): CheckoutData {
   const many = profile === "many" || profile === null;
   const months = many ? Array.from({ length: 10 }, (_, i) => i + 1) : [1, 6];
+  // 표지 틀(V104): many는 사진 4장(꽉 참), few는 1장(한 장), no-photo는 0장
   const photos =
     profile === "no-photo"
       ? undefined
-      : ([
-          { kind: "photo", size: "large", src: "/galpi/holding-pencil.png" },
-          { kind: "photo", size: "large", src: "/galpi/peeking-out.png" },
-        ] as const);
+      : (
+          [
+            "/galpi/holding-pencil.png",
+            "/galpi/peeking-out.png",
+            "/galpi/waving-hello.png",
+            "/galpi/offering-letter.png",
+          ] as const
+        )
+          .slice(0, many ? 4 : 1)
+          .map((src) => ({
+            kind: "photo" as const,
+            size: "large" as const,
+            src,
+          }));
   const end = many ? SEED_MANY : SEED_FEW;
   const memberId = end.me.memberId;
   const connections = many ? connectionFixtures.many : connectionFixtures.few;
@@ -76,7 +87,11 @@ export function checkoutFixture(profile: string | null): CheckoutData {
       stories: [],
       overlap: connections.person.overlap,
       record: null,
-      cover: photos ? [...photos] : undefined,
+      cover: photos,
+      // 가짜 1년 요약. few는 비워서 주제 문장으로 대신하는 경우를 본다 (V106)
+      coverLine: many
+        ? "창가 화분을 하나씩 늘리며 물 주는 날을 적었다"
+        : undefined,
     },
   };
   const personSeed =

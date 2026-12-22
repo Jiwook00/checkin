@@ -520,8 +520,10 @@ export interface YearReviewPerson {
   year: number;
   memberId: string;
   who: string;
-  /** Owner가 검토한 cover-draft.json의 조각. 사진 src는 checkin-images 객체 경로. */
+  /** Owner가 고른 표지 사진. 순서가 자리 순서이고 src는 checkin-images 객체 경로 (upload.ts --cover) */
   cover?: CoverPiece[];
+  /** Owner가 검토한 1년 요약 한 줄. 없으면 표지는 주제 문장으로 대신한다 (V106) */
+  coverLine?: string;
   /** 첫 문장: 그해 첫 글의 첫 줄. 줄이 하나도 없으면 null */
   first: (YearReviewSentence & { title: string }) | null;
   /** 숫자 장: 글 수·공백 뺀 글자 수·글을 쓴 달·그해 모임 수 */
