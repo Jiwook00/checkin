@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.12.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.11.0...checkin-v1.12.0) (2026-12-22)
+
+
+### Features
+
+* 개인 체크아웃 표지를 정돈한 콜라주로 바꾸기 ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([19a1809](https://github.com/Jiwook00/checkin/commit/19a18091378613d6bdb91cdfa482fc3810f57d84))
+* 개인 체크아웃 표지를 정돈한 콜라주로 바꾸기 ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([36784d9](https://github.com/Jiwook00/checkin/commit/36784d9f7eca227a7d198e9616154572008a6b11))
+* 체크아웃 겹친 사람 장을 세로 연결로 개편 ([7607375](https://github.com/Jiwook00/checkin/commit/76073750dc8e602ed4a539a057241ef9d010b9b5))
+* 체크아웃 겹친 사람 장을 세로 연결로 개편 ([be923f9](https://github.com/Jiwook00/checkin/commit/be923f9d2af113d64116191f1bac0966e11313cc)), closes [#394](https://github.com/Jiwook00/checkin/issues/394)
+* 체크아웃 비로그인 안내와 글 없는 멤버 장 구성 ([#370](https://github.com/Jiwook00/checkin/issues/370)) ([30c4801](https://github.com/Jiwook00/checkin/commit/30c48014b09ab120c661d08835f27ba0101d5d16))
+* 체크아웃 비로그인 안내와 글 없는 멤버 장 구성 ([#370](https://github.com/Jiwook00/checkin/issues/370)) ([392b146](https://github.com/Jiwook00/checkin/commit/392b1460f778d3a94d318a5e753242cd8b6aa730))
+* 표지 사진·1년 요약 한 줄을 사람별 행에 합치는 upload.ts --cover ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([028ecd4](https://github.com/Jiwook00/checkin/commit/028ecd40d36ddfe8c4b3b53da432329e825bccaf))
+* 표지 사진·1년 요약 한 줄을 사람별 행에 합치는 upload.ts --cover ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([06e23c2](https://github.com/Jiwook00/checkin/commit/06e23c25e11e376119c5b57299fcc6b99b9f0edc))
+* 표지 사진마다 초점 위치를 둔다 ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([0644ab5](https://github.com/Jiwook00/checkin/commit/0644ab5c305fc3285f7d7b5cfced4dc7984eb746))
+* 표지 합치기가 사진 초점(focus)을 옮기고 범위를 검사한다 ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([b9d3a9d](https://github.com/Jiwook00/checkin/commit/b9d3a9d560a99e4511d19b8b33a733b3f59a689e))
+* 표지에서 숫자 장으로 숫자·얼굴 줄을 옮겨 잇는 전환 ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([dc3da3b](https://github.com/Jiwook00/checkin/commit/dc3da3b81fcc78dd87e909bac2d16d893fb67b04))
+* 표지에서 숫자 장으로 숫자·얼굴 줄을 옮겨 잇는 전환 ([#395](https://github.com/Jiwook00/checkin/issues/395)) ([94e59c9](https://github.com/Jiwook00/checkin/commit/94e59c9b31b2de4c42b6eeed71ac4a5f2caaf44f))
+
+
+### Bug Fixes
+
+* 체크아웃 장 움직임을 시안대로 다듬기 ([6711af6](https://github.com/Jiwook00/checkin/commit/6711af6abc2770c89ca6f0b76c3c6fcca22f35c2))
+* 체크아웃 장 움직임을 시안대로 다듬기 ([#392](https://github.com/Jiwook00/checkin/issues/392)) ([034955d](https://github.com/Jiwook00/checkin/commit/034955de67415add77637a09222687a08b78e69c))
+
 ## [1.11.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.10.1...checkin-v1.11.0) (2026-12-21)
 
 
