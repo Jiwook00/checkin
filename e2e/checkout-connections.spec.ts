@@ -50,38 +50,127 @@ test("V121 V122 내 답이 있는 질문만 두 장에 두고 다른 사람의 �
   await expect(page.getByRole("group", { name: "한 장 요약" })).toBeVisible();
 });
 
-test("V123 V124 V125 겹친 주제가 많으면 네 가지를 표시하고 하나면 두 답을 잇는다", async ({
+test("V155 V156 겹친 사람을 주제별로 한 명도 빠짐없이 읽는다", async ({
   page,
   checkScreen,
 }) => {
-  await page.goto(path + "many#c=8");
-  const map = page.getByRole("group", { name: "나와 겹친 사람" });
-  await expect(map.getByRole("heading")).toHaveText([
-    "일상의 속도를 늦추는 연습",
-    "서로의 취향",
-    "공간을 만드는 일",
-    "작은 여행의 기록",
+  const overlap = page.getByRole("group", { name: "나와 겹친 사람" });
+  for (const { mode, chapter, themes, names } of [
+    { mode: "many", chapter: 8, themes: 7, names: 21 },
+    { mode: "few", chapter: 7, themes: 4, names: 12 },
+  ]) {
+    await page.goto(path + mode + "#c=" + chapter);
+    await expect(overlap.getByRole("heading", { level: 2 })).toHaveCount(
+      themes,
+    );
+    await expect(overlap.getByRole("listitem")).toHaveCount(names);
+    await expect(overlap.getByText(/^외 \d+명$/)).toHaveCount(0);
+    await expect(
+      overlap.getByText(/공유 이미지에는 넣지 않아요/),
+    ).toBeVisible();
+    await checkScreen("overlap-" + mode);
+  }
+  await expect(overlap.getByRole("heading", { level: 2 })).toHaveText([
+    "낯선 동네",
+    "도시 산책",
+    "저녁의 식탁",
+    "집에서 보내는 시간",
   ]);
-  await expect(map.getByRole("list").nth(0).getByRole("listitem")).toHaveText([
-    "가람",
-    "나래",
-    "외 2명",
-  ]);
-  await expect(map.getByRole("list").nth(1).getByRole("listitem")).toHaveText([
-    "다솜",
-    "라온",
-    "가람",
-  ]);
-  await expect(map.getByText(/공유 이미지에는 넣지 않아요/)).toBeVisible();
-  await checkScreen("overlap-many");
-  await page.goto(path + "few#c=7");
-  await expect(map.getByRole("heading")).toHaveText([
+  await expect(
+    overlap.getByRole("list").first().getByRole("listitem"),
+  ).toHaveText(["가람", "나래"]);
+});
+
+test("V124 V125 겹친 사람이 한 명이면 함께 답한 두 답을 잇는다", async ({
+  page,
+}) => {
+  await page.goto(path + "single#c=7");
+  const overlap = page.getByRole("group", { name: "나와 겹친 사람" });
+  await expect(overlap.getByRole("heading")).toHaveText([
     "일상의 속도를 늦추는 연습",
     "5월 · 어떤 순간에 쉬어 갔나요?",
   ]);
-  await expect(map.getByText("창가에서 차를 마셨어요.")).toBeVisible();
-  await expect(map.getByText("동네를 한 바퀴 걸었어요.")).toBeVisible();
-  await checkScreen("overlap-few");
+  await expect(overlap.getByText("창가에서 차를 마셨어요.")).toBeVisible();
+  await expect(overlap.getByText("동네를 한 바퀴 걸었어요.")).toBeVisible();
+});
+
+test("V157 장을 끝까지 스크롤한 뒤 별도 탭으로 다음 장을 연다", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "390px", "390px 세로 스크롤");
+  await page.goto(path + "many#c=8");
+  const overlap = page.getByRole("group", { name: "나와 겹친 사람" });
+  const scene = overlap.locator(".story-scene");
+  const bounds = (await scene.boundingBox())!;
+  const x = bounds.x + bounds.width - 24;
+  const y = bounds.y + 250;
+  await page.mouse.click(x, y);
+  await expect(overlap).toBeVisible();
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, 2000);
+  await expect
+    .poll(() =>
+      scene.evaluate(
+        (element) =>
+          element.scrollTop > 0 &&
+          element.scrollHeight - element.scrollTop - element.clientHeight <= 1,
+      ),
+    )
+    .toBe(true);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 90);
+  await page.mouse.up();
+  await expect(overlap).toBeVisible();
+  await page.waitForTimeout(180);
+  await page.mouse.click(x, y);
+  await expect(page.getByRole("group", { name: "한 장 요약" })).toBeVisible();
+});
+
+test("V156 V157 주제와 이름이 순서대로 나타나고 탭으로 끝 상태를 연다", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "390px", "390px 움직임 기록");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const pause = document.createElement("style");
+      pause.textContent =
+        ".story-scene.play * { animation-play-state: paused !important; }";
+      document.head.append(pause);
+    });
+  });
+  const scene = page.locator(".story-scene");
+  for (const [mode, chapter] of [
+    ["many", 8],
+    ["few", 7],
+  ] as const) {
+    await page.goto(path + mode + "#c=" + chapter);
+    await expect(
+      scene.getByRole("heading", { level: 2 }).first(),
+    ).toBeVisible();
+    const delays = await scene.evaluate((element) =>
+      Array.from(element.querySelectorAll("h2, h2 + ul li")).map((item) =>
+        parseFloat(getComputedStyle(item).getPropertyValue("--d")),
+      ),
+    );
+    expect(new Set(delays).size).toBe(delays.length);
+    expect(delays[0]).toBeLessThan(delays[1]!);
+    for (const ms of [0, 400, 800, 1600]) {
+      const count = await scene.evaluate((element, time) => {
+        const animations = element.getAnimations({ subtree: true });
+        for (const animation of animations) animation.currentTime = time;
+        return animations.length;
+      }, ms);
+      expect(count).toBeGreaterThan(0);
+      const name = `overlap-${mode}-${ms}ms`;
+      const path = info.outputPath(name + ".png");
+      await page.screenshot({ path });
+      await info.attach(name, { path, contentType: "image/png" });
+    }
+    await scene.click({ position: { x: 300, y: 100 } });
+    await expect(scene).toHaveClass(/\bdone\b/);
+    await expect(page).toHaveURL(new RegExp("#c=" + chapter + "$"));
+  }
 });
 
 test("V120–V125 공통 미리보기에서 이어진 이야기 다음에 연결 장을 연다", async ({
