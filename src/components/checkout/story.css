@@ -123,3 +123,30 @@
     animation: none;
   }
 }
+
+/* 장 잇기 전환 (V154). 나가는 장은 제자리에 두고 morph.ts가 짝 요소를 옮기고 나머지를 빼낸다.
+   들어오는 장은 바탕을 비워 나가는 장이 보이게 하고, 옮겨 오는 요소 말고는 이동이 끝나 갈 즈음부터 나타난다 */
+.story-morph-in {
+  background: transparent;
+}
+.story-scene.play.story-morph-in .rv {
+  animation-delay: calc(var(--d, 0ms) + 420ms), calc(var(--d, 0ms) + 420ms);
+}
+/* 장 머리는 표지가 빠지는 동안 겹치지 않게 늦게 들어온다 */
+.story-scene.play.story-morph-in > p:first-child {
+  animation: story-fade 280ms ease 380ms both;
+}
+/* 숫자 장의 줄 긋기도 표지 위에 먼저 그어지지 않게 늦게 들어온다 */
+.story-scene.play.story-morph-in .morph-rule,
+.story-scene.play.story-morph-in .morph-rule > :not(.rv) {
+  animation: story-rule-in 280ms ease 420ms both;
+}
+@keyframes story-rule-in {
+  from {
+    border-color: transparent;
+  }
+}
+.story-scene.story-morph-in [data-morph] {
+  animation: none !important;
+  opacity: 1;
+}

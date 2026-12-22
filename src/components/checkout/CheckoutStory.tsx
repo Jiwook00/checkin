@@ -1,6 +1,7 @@
 import {
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
@@ -11,6 +12,8 @@ import {
   MEMBERS_ID,
   SEEN_KEY,
   SLIDE_MS,
+  MORPH_MS,
+  StoryArrival,
   SWIPE_PX,
   SUMMARY_ID,
   chapterHash,
@@ -22,6 +25,7 @@ import {
   type ChapterDef,
 } from "../../lib/checkout-story";
 import { fontsFor } from "../../lib/checkout-fonts";
+import { runMorph } from "./morph";
 import EmptyState from "../paper/EmptyState";
 import "./story.css";
 
@@ -138,11 +142,37 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     return () => clearTimeout(t);
   }, [state.index, state.phase, waiting, chapter.duration]);
 
+  const leaving = state.from === null ? null : chapters[state.from];
+  // 표지 → 숫자 장처럼 이어지는 장이면 미끄러지지 않고 짝 요소를 옮긴다 (V154). 뒤로 가기·움직임 줄이기는 그대로
+  const morph =
+    state.dir === 1 &&
+    leaving !== null &&
+    leaving?.morphTo === chapter.id &&
+    state.from === state.index - 1;
+
   useEffect(() => {
-    if (state.from === null) return;
+    if (state.from === null || morph) return;
     const t = setTimeout(() => dispatch({ type: "settle" }), SLIDE_MS);
     return () => clearTimeout(t);
-  }, [state.from]);
+  }, [state.from, morph]);
+
+  // 들어오는 장이 글꼴을 기다린 뒤 그려지면 옮기기 시작한다. 탭으로 끝 상태가 되면 바로 끝낸다
+  const morphing = useRef<Animation[]>([]);
+  useLayoutEffect(() => {
+    if (!morph || waiting || state.phase !== "play") return;
+    const from = stage.current?.querySelector(".story-morph-out");
+    const to = stage.current?.querySelector(".story-morph-in");
+    morphing.current = from && to ? runMorph(from, to) : [];
+    const t = setTimeout(() => dispatch({ type: "settle" }), MORPH_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 장이 바뀌거나 글꼴이 준비될 때 한 번
+  }, [morph, waiting, state.index]);
+  useEffect(() => {
+    if (!morph || state.phase !== "done") return;
+    for (const a of morphing.current) a.finish();
+    morphing.current = [];
+    dispatch({ type: "settle" });
+  }, [morph, state.phase]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -212,7 +242,6 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     }
   };
 
-  const leaving = state.from === null ? null : chapters[state.from];
   const dirName = state.dir === -1 ? "prev" : "next";
 
   return (
@@ -279,7 +308,7 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
             data={data}
             index={state.from!}
             phase="done"
-            className={`story-out-${dirName} pointer-events-none`}
+            className={`${morph ? "story-morph-out" : `story-out-${dirName}`} pointer-events-none`}
             hidden
           />
         )}
@@ -290,7 +319,14 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
           index={state.index}
           phase={state.phase}
           waiting={waiting}
-          className={state.dir === 0 ? "" : `story-in-${dirName}`}
+          arriving={morph}
+          className={
+            morph
+              ? "story-morph-in"
+              : state.dir === 0
+                ? ""
+                : `story-in-${dirName}`
+          }
         />
       </div>
 
@@ -320,6 +356,7 @@ function Page<D>({
   className,
   hidden,
   waiting,
+  arriving = false,
 }: {
   def: ChapterDef<D>;
   data: D;
@@ -328,6 +365,7 @@ function Page<D>({
   className: string;
   hidden?: boolean;
   waiting?: boolean;
+  arriving?: boolean;
 }) {
   return (
     <section
@@ -345,7 +383,9 @@ function Page<D>({
         data-waiting={waiting || undefined}
         className={waiting ? "contents invisible" : "contents"}
       >
-        <def.Scene key={waiting ? "wait" : "go"} data={data} phase={phase} />
+        <StoryArrival.Provider value={arriving}>
+          <def.Scene key={waiting ? "wait" : "go"} data={data} phase={phase} />
+        </StoryArrival.Provider>
       </div>
     </section>
   );

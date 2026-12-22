@@ -1,7 +1,7 @@
 import { expect, test } from "./screen";
 
 for (const profile of ["many", "few", "no-photo"]) {
-  test(`V100–V107 표지·첫 문장·숫자 ${profile}`, async ({
+  test(`V100–V107 V154 표지·숫자·첫 문장 ${profile}`, async ({
     page,
     checkScreen,
   }, info) => {
@@ -47,11 +47,6 @@ for (const profile of ["many", "few", "no-photo"]) {
       await checkScreen(`${width}-cover`);
 
       await page.keyboard.press("ArrowRight");
-      await expect(page.getByText("작은 화분을 창가에 옮겼다.")).toBeVisible();
-      await expect(page.getByText(/1월.*창가의 화분/)).toBeVisible();
-      await checkScreen(`${width}-first`);
-
-      await page.keyboard.press("ArrowRight");
       const many = profile === "many";
       await expect(
         page
@@ -75,6 +70,10 @@ for (const profile of ["many", "few", "no-photo"]) {
         page.getByText(many ? "12,345" : "890", { exact: true }),
       ).toBeVisible();
       await checkScreen(`${width}-numbers`);
+      await page.keyboard.press("ArrowRight");
+      await expect(page.getByText("작은 화분을 창가에 옮겼다.")).toBeVisible();
+      await expect(page.getByText(/1월.*창가의 화분/)).toBeVisible();
+      await checkScreen(`${width}-first`);
     }
   });
 }

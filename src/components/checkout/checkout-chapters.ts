@@ -56,13 +56,8 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
     has: () => true,
     duration: 1240,
     Scene: Cover,
-  },
-  {
-    id: "first",
-    title: "첫 문장",
-    has: ({ person }) => Boolean(person.first),
-    duration: 1800,
-    Scene: First,
+    // 표지의 숫자·얼굴 줄이 숫자 장의 같은 자리로 이어진다 (V154)
+    morphTo: "numbers",
   },
   {
     id: "numbers",
@@ -70,6 +65,13 @@ export const CHECKOUT_CHAPTERS: ChapterDef<CheckoutData>[] = [
     has: ({ person }) => person.numbers.months.length > 0,
     duration: 3100,
     Scene: Numbers,
+  },
+  {
+    id: "first",
+    title: "첫 문장",
+    has: ({ person }) => Boolean(person.first),
+    duration: 1800,
+    Scene: First,
   },
   ...PERSON_STORY_CHAPTERS,
   ...CONNECTION_CHAPTERS,

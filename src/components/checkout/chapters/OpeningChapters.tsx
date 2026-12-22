@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   coverStrip,
   getCheckoutFace,
   pickCover,
   type CoverLine,
 } from "../../../lib/checkout-cover";
-import type { Phase, SceneProps } from "../../../lib/checkout-story";
+import {
+  StoryArrival,
+  type Phase,
+  type SceneProps,
+} from "../../../lib/checkout-story";
 import EmotionBlob from "../../EmotionBlob";
 import type { CssVars } from "../../record/cssVars";
 import type { CheckoutData } from "../checkout-chapters";
@@ -48,7 +52,10 @@ function CoverCell({
     <div
       className={`${card} flex size-full flex-col items-start justify-end gap-0.5 px-3 py-2.5`}
     >
-      <b className="font-paper-display text-[28px] leading-none font-normal tracking-[-0.02em]">
+      <b
+        data-morph={`num-${cell.unit}`}
+        className="font-paper-display text-[28px] leading-none font-normal tracking-[-0.02em]"
+      >
         {cell.value}
       </b>
       <span className="text-[11px] text-paper-soft">{cell.unit}</span>
@@ -174,7 +181,10 @@ export function Cover({
               className="rv flex h-[92px] flex-col justify-end gap-0.5 border-l border-paper-line px-3 py-2.5"
               style={rise(380 + i * 70)}
             >
-              <b className="font-paper-display text-[28px] leading-none font-normal">
+              <b
+                data-morph={`num-${s.unit}`}
+                className="font-paper-display text-[28px] leading-none font-normal"
+              >
                 {s.value}
               </b>
               <span className="text-[11px] text-paper-soft">{s.unit}</span>
@@ -205,6 +215,8 @@ export function Cover({
         {coverStrip(months, faces).map((face, i) => (
           <li
             key={i}
+            // 숫자 장의 같은 달 얼굴로 이어진다 (V154)
+            data-morph={face ? `face-${i + 1}` : undefined}
             className="rv flex h-7 items-center justify-center"
             style={rise(700 + i * 45, "6px")}
           >
@@ -276,15 +288,19 @@ function Count({
   phase,
   unit,
   after,
+  morph,
 }: {
   value: number;
   phase: Phase;
   unit: string;
   after: number;
+  /** 표지에서 옮겨 오는 숫자(V154). 옮겨 오면 0부터 세지 않고 그 값이다 */
+  morph?: string;
 }) {
+  const arriving = useContext(StoryArrival) && morph !== undefined;
   const [current, setCurrent] = useState(0);
   useEffect(() => {
-    if (phase === "done") return;
+    if (phase === "done" || arriving) return;
     const start = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
       const ratio = Math.min(1, Math.max(0, (now - start - after) / 900));
@@ -292,7 +308,7 @@ function Count({
       if (ratio < 1) frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [phase, value, after]);
+  }, [phase, value, after, arriving]);
   return (
     <span className="whitespace-nowrap">
       <span className="sr-only">
@@ -300,10 +316,15 @@ function Count({
         {unit}
       </span>
       <span aria-hidden="true">
-        <strong className="font-paper-display text-5xl leading-none tabular-nums">
-          {fmt.format(phase === "done" ? value : current)}
+        <strong
+          data-morph={morph}
+          className="inline-block font-paper-display text-5xl leading-none tabular-nums"
+        >
+          {fmt.format(phase === "done" || arriving ? value : current)}
         </strong>
-        {unit}
+        <span className={arriving ? "rv" : undefined} style={delay(140)}>
+          {unit}
+        </span>
       </span>
     </span>
   );
@@ -319,9 +340,13 @@ export function Numbers({
   } = person;
   const cells = Array.from({ length: 11 }, (_, i) => i + 1);
   const missing = cells.filter((month) => !months.includes(month));
+  // 표지에서 이어져 들어오면 숫자·얼굴은 이미 놓여 있고, 둘레 글자만 이어서 나타난다 (V154)
+  const arriving = useContext(StoryArrival);
   return (
     <div className="space-y-5">
-      <div className="divide-y divide-paper-line border-y border-paper-line font-bold">
+      <div
+        className={`${arriving ? "morph-rule" : ""} divide-y divide-paper-line border-y border-paper-line font-bold`}
+      >
         {(
           [
             [posts, "편", "회고"],
@@ -331,11 +356,20 @@ export function Numbers({
         ).map(([value, unit, label], i) => (
           <p
             key={unit}
-            className="rv flex flex-wrap items-baseline gap-x-2 py-3"
+            className={`${arriving && i < 2 ? "" : "rv"} flex flex-wrap items-baseline gap-x-2 py-3`}
             style={delay(i * 140)}
           >
-            <Count {...{ value, phase, unit }} after={80 + i * 140} />
-            <span className="text-sm text-paper-soft">{label}</span>
+            <Count
+              {...{ value, phase, unit }}
+              after={80 + i * 140}
+              morph={i < 2 ? `num-${unit}` : undefined}
+            />
+            <span
+              className={`${arriving && i < 2 ? "rv" : ""} text-sm text-paper-soft`}
+              style={delay(140 + i * 140)}
+            >
+              {label}
+            </span>
           </p>
         ))}
       </div>
@@ -352,17 +386,25 @@ export function Numbers({
             <li
               key={month}
               aria-label={`${month}월 · ${face ? (avatar ? "이달의 얼굴" : "기본 얼굴") : "글 없음"}`}
-              className="rv pop min-w-0 text-[11px] font-bold text-paper-soft"
+              className={`${arriving && face ? "" : "rv pop"} min-w-0 text-[11px] font-bold text-paper-soft`}
               style={delay(900 + (month - 1) * 70)}
             >
-              <span className="flex h-8 items-center justify-center">
+              <span
+                data-morph={face ? `face-${month}` : undefined}
+                className="flex h-8 items-center justify-center"
+              >
                 {face ? (
                   <EmotionBlob avatar={face} size={27} className="max-w-full" />
                 ) : (
                   "–"
                 )}
               </span>
-              <span>{month}월</span>
+              <span
+                className={arriving && face ? "rv" : undefined}
+                style={delay(month * 40)}
+              >
+                {month}월
+              </span>
             </li>
           );
         })}
