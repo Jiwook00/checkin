@@ -75,6 +75,17 @@ describe("#368", () => {
     expect(cover).toMatchObject({ tier: "one", photos: ["a.jpg"] });
   });
 
+  it("V104 사진마다 초점(가로·세로 %)이 있으면 그 자리를, 없으면 가운데를 보인다", () => {
+    const cover = pickCover({
+      ...person({ photos: 0 }),
+      cover: [
+        { kind: "photo", src: "a.jpg", size: "large", focus: { x: 30, y: 15 } },
+        { kind: "photo", src: "b.jpg", size: "large" },
+      ],
+    });
+    expect(cover.positions).toEqual(["30% 15%", "50% 50%"]);
+  });
+
   it("V105 숫자는 편·자·번 모임을 환산 없이 보인다", () => {
     expect(pickCover(person({ photos: 0 })).stats).toEqual([
       { value: "12", unit: "편" },
