@@ -29,7 +29,7 @@ const rise = (ms: number, from = "8px"): CssVars => ({
 const card = "rounded border border-paper-line bg-paper-card";
 
 type Cell =
-  | { kind: "photo"; src: string }
+  | { kind: "photo"; src: string; position: string }
   | { kind: "number"; value: string; unit: string };
 
 function CoverCell({
@@ -45,6 +45,7 @@ function CoverCell({
         src={photoUrl(cell.src)}
         alt=""
         className="size-full rounded object-cover"
+        style={{ objectPosition: cell.position }}
       />
     );
   return (
@@ -106,9 +107,11 @@ export function Cover({
   data: { person, faces, photoUrl },
 }: SceneProps<CheckoutData>) {
   const { year, who, numbers } = person;
-  const { tier, photos, line, stats } = pickCover(person);
+  const { tier, photos, positions, line, stats } = pickCover(person);
   const photo = (i: number): Cell[] =>
-    photos[i] ? [{ kind: "photo", src: photos[i] }] : [];
+    photos[i]
+      ? [{ kind: "photo", src: photos[i], position: positions[i]! }]
+      : [];
   const stat = (i: number): Cell[] =>
     stats[i] ? [{ kind: "number", ...stats[i] }] : [];
   const top: Cell[] =
