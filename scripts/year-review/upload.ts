@@ -13,6 +13,10 @@
 // - --cover(#395): 표지 사진 선택 파일(--picks)과 1년 요약 한 줄 파일(--lines, 없어도 됨)을 운영의 사람별 행에 합친다.
 //   스토리지에 없는 표지 사진은 --assets-root(기본: 저장소의 부모 폴더) 기준 localFile을 올린다.
 //   --yes 없이 또는 --dry-run이면 바꿀 행과 올릴 사진만 보인다. 문제가 하나라도 있으면 사진도 행도 쓰지 않는다
+// - --drawer(V158): 서랍 칸 입력 파일(--input)대로 멤버의 선반 칸과 사진을 바꾼다. 입력 파일은 local에 둔다(이름·사진이 공개 저장소에 들어가면 안 된다).
+//   {year, people:[{who, shelves:[{key, items:[{name, sub?, month?, file}]}]}]}, file은 사진 경로(상대 경로면 --assets-root 기준).
+//   사진은 JPEG 변환·메타데이터 제거·크기 검사 뒤 year-review/<해>/drawer/<sha256>.jpg로 올린다.
+//   --yes 없이 또는 --dry-run이면 바뀔 칸과 올릴 사진만 보인다. 문제가 하나라도 있으면 사진도 데이터도 쓰지 않는다
 // - 운영 반영이므로 owner가 초안을 확인한 뒤에만 돌린다 (AGENTS.md "운영 반영은 메인테이너만")
 
 import { createClient } from "@supabase/supabase-js";
@@ -22,6 +26,11 @@ import type {
 } from "../../src/lib/year-review.ts";
 import { personProblems } from "../../src/lib/year-review-person.ts";
 import { mergeCover, type CoverLines, type CoverPicks } from "./cover-merge.ts";
+import {
+  mergeDrawer,
+  type DrawerInput,
+} from "../../src/lib/year-review-drawer.ts";
+import { prepareDrawerPhoto } from "./drawer-photos.ts";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const args = Deno.args;
@@ -44,6 +53,10 @@ async function env(name: string): Promise<string> {
 
 if (people) {
   await uploadPeople();
+  Deno.exit(0);
+}
+if (args.includes("--drawer")) {
+  await uploadDrawer();
   Deno.exit(0);
 }
 if (args.includes("--cover")) {
@@ -80,7 +93,7 @@ if (typeof data.stats?.posts !== "number")
 // 모든 retroId를 모아 그해 글인지 본다
 const retroIds = new Set<string>();
 JSON.stringify(data, (k, v) => {
-  if (k === "retroId" && typeof v === "string") retroIds.add(v);
+  if (k === "retroId" && typeof v === "string" && v) retroIds.add(v);
   return v;
 });
 
@@ -309,4 +322,138 @@ async function uploadCover() {
   console.log(
     `✓ 표지 사진 ${files.size}장을 올리고 사람별 행 ${changed.length}개를 고쳤어요`,
   );
+}
+
+async function uploadDrawer() {
+  const inputFile = opt("--input");
+  if (!inputFile) throw new Error("--input <서랍 입력 파일>이 필요해요");
+  const assetsRoot =
+    opt("--assets-root") ?? new URL("..", `file://${ROOT}`).pathname;
+  const write = args.includes("--yes") && !args.includes("--dry-run");
+  const raw = JSON.parse(await Deno.readTextFile(inputFile)) as {
+    year: number;
+    people: {
+      who: string;
+      shelves: {
+        key: string;
+        items: {
+          name: string;
+          sub?: string;
+          from?: string;
+          month?: number;
+          file: string;
+        }[];
+      }[];
+    }[];
+  };
+  const problems: string[] = [];
+
+  // 사진을 먼저 만들어 보고 경로(sha256)를 정한다
+  const prepared = new Map<string, Uint8Array>();
+  const input: DrawerInput = {
+    year: raw.year,
+    people: [],
+  };
+  for (const p of raw.people) {
+    const shelves: DrawerInput["people"][number]["shelves"] = [];
+    for (const sh of p.shelves) {
+      const items: DrawerInput["people"][number]["shelves"][number]["items"] =
+        [];
+      for (const it of sh.items) {
+        const local = it.file.startsWith("/")
+          ? it.file
+          : `${assetsRoot.replace(/\/$/, "")}/${it.file}`;
+        const photo = await prepareDrawerPhoto(local);
+        if ("reason" in photo) {
+          problems.push(`${p.who}/${sh.key} ${it.name}: ${photo.reason}`);
+          continue;
+        }
+        const path = `year-review/${year}/drawer/${photo.sha}.jpg`;
+        prepared.set(path, photo.bytes);
+        items.push({
+          name: it.name,
+          from: it.from,
+          sub: it.sub,
+          month: it.month,
+          image: path,
+        });
+      }
+      shelves.push({ key: sh.key, items });
+    }
+    input.people.push({ who: p.who, shelves });
+  }
+
+  const sb = createClient(
+    await env("VITE_SUPABASE_URL"),
+    await env("SUPABASE_SERVICE_ROLE_KEY"),
+    { auth: { persistSession: false } },
+  );
+  const { data: row, error } = await sb
+    .from("checkin_year_reviews")
+    .select("data")
+    .eq("year", year)
+    .single();
+  if (error) throw new Error(error.message);
+  const data = row.data as YearReviewData;
+  const merged = mergeDrawer(
+    data.shelves,
+    data.people,
+    input,
+    year,
+    (path) =>
+      sb.storage.from("checkin-images").getPublicUrl(path).data.publicUrl,
+  );
+  problems.push(...merged.problems);
+
+  const { data: objects, error: listError } = await sb.storage
+    .from("checkin-images")
+    .list(`year-review/${year}/drawer`, { limit: 1000 });
+  if (listError) throw new Error(listError.message);
+  const present = new Set((objects ?? []).map((o: { name: string }) => o.name));
+  const pending = merged.photos.filter(
+    (p) => !present.has(p.split("/").pop()!),
+  );
+
+  for (const p of input.people) {
+    for (const sh of p.shelves) {
+      const now = merged.shelves.find((s) => s.key === sh.key);
+      const mine = (now?.items ?? []).filter((i) => i.entry.who === p.who);
+      console.log(
+        `${p.who} · ${sh.key}: ${mine.length}칸 — ${mine
+          .map((i) => i.name + (i.entry.month ? `(${i.entry.month}월)` : ""))
+          .join(", ")}`,
+      );
+    }
+  }
+  console.log(
+    `\n사진 ${merged.photos.length}장 중 스토리지에 있는 것 ${merged.photos.length - pending.length}장, 올릴 것 ${pending.length}장`,
+  );
+  if (problems.length) {
+    console.error(
+      `\n✗ 아무것도 쓰지 않았어요:\n${problems.map((p) => `  - ${p}`).join("\n")}`,
+    );
+    Deno.exit(1);
+  }
+  if (!write) {
+    console.log("\n문제 0건. 확인만 했어요(dry-run). 쓰려면 --yes를 붙이세요.");
+    return;
+  }
+  for (const path of pending) {
+    const { error: e } = await sb.storage
+      .from("checkin-images")
+      .upload(path, prepared.get(path)!, {
+        contentType: "image/jpeg",
+        upsert: false,
+      });
+    if (e) throw new Error(`${path}: ${e.message}`);
+  }
+  const { error: updateError } = await sb
+    .from("checkin_year_reviews")
+    .update({
+      data: { ...data, shelves: merged.shelves },
+      updated_at: new Date().toISOString(),
+    })
+    .eq("year", year);
+  if (updateError) throw new Error(updateError.message);
+  console.log(`✓ 사진 ${pending.length}장을 올리고 서랍을 고쳤어요`);
 }
