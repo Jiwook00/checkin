@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.12.1](https://github.com/Jiwook00/checkin/compare/checkin-v1.12.0...checkin-v1.12.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 겹친 사람 장의 터치 넘김 복구 ([12ed0a7](https://github.com/Jiwook00/checkin/commit/12ed0a74ea599f555344f1586dccadfe72e25eb3))
+* 겹친 사람 장의 터치 넘김 복구 ([a316bd8](https://github.com/Jiwook00/checkin/commit/a316bd80a4a1e69b4f34c473f105eed3842a4fb2)), closes [#402](https://github.com/Jiwook00/checkin/issues/402)
+* 표지에서 숫자 장으로 넘어간 뒤 숫자 장이 다시 그려지지 않게 ([#400](https://github.com/Jiwook00/checkin/issues/400)) ([5e07890](https://github.com/Jiwook00/checkin/commit/5e0789011e051db865e1631391eedea4121c70a9))
+* 표지에서 숫자 장으로 넘어간 뒤 숫자 장이 다시 그려지지 않게 ([#400](https://github.com/Jiwook00/checkin/issues/400)) ([2739c48](https://github.com/Jiwook00/checkin/commit/2739c48b57ae18be07579b5592200b2913fd092e))
+
 ## [1.12.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.11.0...checkin-v1.12.0) (2026-12-22)
 
 
