@@ -1,6 +1,7 @@
 import type {
   YearReviewData,
   YearReviewPerson,
+  YearReviewShelf,
 } from "../../../lib/year-review";
 
 export type CheckoutConnectionData = Pick<
@@ -12,7 +13,13 @@ export type CheckoutConnectionData = Pick<
 
 const MIN_DRAWER_ITEMS = 3;
 
-export function personalDrawers({ person, shelves }: CheckoutConnectionData) {
+export function personalDrawers({
+  person,
+  shelves,
+}: {
+  person: Pick<YearReviewPerson, "who">;
+  shelves: YearReviewShelf[];
+}) {
   return shelves
     .map((shelf) => ({
       ...shelf,
