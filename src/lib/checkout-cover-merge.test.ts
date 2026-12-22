@@ -71,6 +71,19 @@ describe("V153 표지 합치기", () => {
     expect(out.photos.map((p) => p.storagePath)).toEqual([3, 1, 2].map(path));
   });
 
+  it("V153 사진의 초점(focus)은 cover에 그대로 옮기고, 범위를 벗어나면 문제로 남긴다", () => {
+    const pick = picks([{ memberId: "a", slots: [1, 2] }]);
+    pick.people[0]!.photos[0]!.focus = { x: 30, y: 15 };
+    const out = mergeCover([row("a")], pick, null, 2026);
+    expect(out.problems).toEqual([]);
+    expect(out.rows[0]!.cover).toEqual([
+      { kind: "photo", src: path(1), size: "large", focus: { x: 30, y: 15 } },
+      { kind: "photo", src: path(2), size: "large" },
+    ]);
+    pick.people[0]!.photos[1]!.focus = { x: 120, y: 50 };
+    expect(mergeCover([row("a")], pick, null, 2026).problems).toHaveLength(1);
+  });
+
   it("V153 사진 0장으로 고른 멤버는 사진 없는 표지가 된다", () => {
     const out = mergeCover(
       [row("a")],

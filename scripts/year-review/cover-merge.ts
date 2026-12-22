@@ -16,6 +16,8 @@ export interface CoverPicks {
       uploaded?: boolean;
       /** 올릴 파일. 상대 경로면 --assets-root 기준 */
       localFile?: string;
+      /** 잘릴 때 남길 초점(가로·세로 0~100%). 없으면 가운데 */
+      focus?: { x: number; y: number };
     }[];
   }[];
 }
@@ -68,11 +70,24 @@ export function mergeCover(
     for (const x of p.photos)
       if (!photoPath.test(x.storagePath))
         problems.push(`${p.who}: 표지 경로가 아니에요 (${x.storagePath})`);
+    for (const x of p.photos)
+      if (
+        x.focus &&
+        ![x.focus.x, x.focus.y].every(
+          (v) => Number.isFinite(v) && v >= 0 && v <= 100,
+        )
+      )
+        problems.push(`${p.who}: 초점은 0~100%여야 해요 (${x.storagePath})`);
     const sorted = [...p.photos].sort((a, b) => a.slot - b.slot);
     photos.push(...sorted);
     covers.set(
       p.memberId,
-      sorted.map((x) => ({ kind: "photo", src: x.storagePath, size: "large" })),
+      sorted.map((x) => ({
+        kind: "photo",
+        src: x.storagePath,
+        size: "large",
+        ...(x.focus ? { focus: { x: x.focus.x, y: x.focus.y } } : {}),
+      })),
     );
   }
 
