@@ -79,7 +79,7 @@ test("V149 장 안 요소는 나타난 뒤 다시 사라지지 않고 끝나기 
 test("V150 첫 문장 낱말은 한꺼번에 뜨지 않고 70ms 간격으로 차례로 나타난다", async ({
   page,
 }) => {
-  await page.goto("/dev/checkout-story?profile=many#c=2");
+  await page.goto("/dev/checkout-story?profile=many#c=3");
   await page.locator("blockquote .rv").first().waitFor({ state: "attached" });
   const delays = await page
     .locator("blockquote .rv")

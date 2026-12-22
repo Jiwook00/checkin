@@ -4,7 +4,7 @@
 // 데이터 모양은 모른다(제네릭 D). 뒤 이슈가 장을 `CHAPTERS` 배열에 끼워 넣는다.
 // 장 안의 움직임은 CSS 변수 `--d`(지연)와 틀이 붙이는 `.play`/`.done` 두 상태로 통일한다. JS가 필요한 장은
 // 컴포넌트가 받는 `phase`를 본다.
-import type { ComponentType } from "react";
+import { createContext, type ComponentType } from "react";
 
 export type Phase = "play" | "done";
 
@@ -23,7 +23,14 @@ export type ChapterDef<D> = {
   /** 장 안 움직임이 끝나는 시각(ms). 지나면 `.done` */
   duration: number;
   Scene: ComponentType<SceneProps<D>>;
+  /** 다음 장이 이 id면 미끄러지지 않고 `data-morph`가 같은 요소를 그 자리로 옮겨 잇는다 (V154) */
+  morphTo?: string;
 };
+
+/** 잇기 전환(V154)이 끝날 때까지의 시간(ms). 짝 요소 이동 520ms, 빠지는 요소는 0.6초 안 */
+export const MORPH_MS = 900;
+/** 잇기 전환으로 들어온 장이면 true. 옮겨 온 요소는 처음부터 끝 값으로 그린다 */
+export const StoryArrival = createContext(false);
 
 /** 한 장 요약 장의 id. 건너뛰기와 다시 열기가 여기로 간다 */
 export const SUMMARY_ID = "summary";

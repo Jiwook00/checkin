@@ -8,7 +8,7 @@ import type { CheckoutData } from "../components/checkout/checkout-chapters";
 export function checkoutFixture(profile: string | null): CheckoutData {
   const many = profile === "many" || profile === null;
   const months = many ? Array.from({ length: 10 }, (_, i) => i + 1) : [1, 6];
-  // 표지 틀(V104): many는 사진 4장(꽉 참), few는 1장(한 장), no-photo는 0장
+  // 표지 틀(V104): many는 사진 4장(꽉 참), mid는 3장(보통), few는 1장(한 장), no-photo는 0장
   const photos =
     profile === "no-photo"
       ? undefined
@@ -20,7 +20,7 @@ export function checkoutFixture(profile: string | null): CheckoutData {
             "/galpi/offering-letter.png",
           ] as const
         )
-          .slice(0, many ? 4 : 1)
+          .slice(0, many ? 4 : profile === "mid" ? 3 : 1)
           .map((src) => ({
             kind: "photo" as const,
             size: "large" as const,
