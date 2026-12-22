@@ -141,6 +141,15 @@ export function isNoticePost(title: string): boolean {
   return /^\s*[<[(][^>\])]*공지[^>\])]*[>\])]/.test(title);
 }
 
+/**
+ * 통계·뽑기·체크아웃 얼굴 격자에서 뺄 글. 운영 DB 글은 지우지 않는다.
+ * 결산 스크립트(scripts/year-review/build.ts)와 앱(checkoutGroup)이 같은 목록을 본다 (#411)
+ */
+export const EXCLUDED_POSTS: { id: string; reason: string }[] = [
+  // 같은 글을 두 번 올림: 먼저 올린 글을 빼고 고쳐 올린 글을 남긴다 (owner 결정)
+  { id: "044743c6-dba0-47a8-8541-b212f427cb26", reason: "같은 글 중복 올림" },
+];
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null;
 

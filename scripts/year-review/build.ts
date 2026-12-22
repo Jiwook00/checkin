@@ -22,6 +22,7 @@
 import { createClient } from "@supabase/supabase-js";
 import {
   computeYearStats,
+  EXCLUDED_POSTS,
   excerptInSource,
   isNoticePost,
   pickImages,
@@ -147,11 +148,6 @@ const questionRows = must(
 
 // --- 숫자 -------------------------------------------------------------------------------
 
-// 통계·뽑기에서 뺄 글. 운영 DB 글은 지우지 않는다
-const EXCLUDED_POSTS: { id: string; reason: string }[] = [
-  // 2026-07 두도 같은 글 두 번 올림: 먼저 올린 "워크트리 그는 신이야."를 빼고 고쳐 올린 글(댓글·반응 있음)을 남긴다 (owner 결정)
-  { id: "044743c6-dba0-47a8-8541-b212f427cb26", reason: "같은 글 중복 올림" },
-];
 const excludeIds = EXCLUDED_POSTS.map((x) => x.id);
 
 const computed = computeYearStats({
