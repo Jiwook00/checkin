@@ -79,3 +79,72 @@ test("V154 뒤로 가기와 움직임 줄이기에서는 옮기지 않는다", a
   await expect(page.getByText("번 썼어요").first()).toBeVisible();
   await expect(out(page)).toHaveCount(0);
 });
+
+// 전환이 끝난 뒤 숫자 장이 다시 그려지지 않는다 (운영 1.12.0 버그). CPU를 4배 느리게 해 폰과 비슷하게 본다
+test("V154 옮겨 온 뒤 숫자 장은 다시 그려지지 않고 등장은 한 번만 돈다", async ({
+  page,
+}) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await open(page);
+  await page.evaluate(() => {
+    const w = window as unknown as {
+      starts: Map<Element, number>;
+      frames: { text: string; face: number; label: number }[];
+    };
+    w.starts = new Map();
+    document.addEventListener("animationstart", (e) => {
+      if (e.animationName !== "story-fade") return;
+      const el = e.target as Element;
+      w.starts.set(el, (w.starts.get(el) ?? 0) + 1);
+    });
+    w.frames = [];
+  });
+  await page.keyboard.press("ArrowRight");
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const w = window as unknown as {
+          frames: { text: string; face: number; label: number }[];
+        };
+        const t0 = performance.now();
+        const tick = () => {
+          const scene = document.querySelector(
+            ".story-scene:not([aria-hidden])",
+          );
+          const num = scene?.querySelector('[data-morph="num-편"]');
+          const face = scene?.querySelector('[data-morph="face-6"]');
+          const label = scene?.querySelector('[aria-label="1월 · 기본 얼굴"]');
+          if (num && face && label)
+            w.frames.push({
+              text: num.textContent ?? "",
+              face: Number(getComputedStyle(face.closest("li")!).opacity),
+              label: Number(getComputedStyle(face).opacity),
+            });
+          if (performance.now() - t0 < 4000) requestAnimationFrame(tick);
+          else done();
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  const { frames, twice } = await page.evaluate(() => {
+    const w = window as unknown as {
+      starts: Map<Element, number>;
+      frames: { text: string; face: number; label: number }[];
+    };
+    return {
+      frames: w.frames,
+      twice: [...w.starts.values()].filter((n) => n > 1).length,
+    };
+  });
+  expect(frames.length).toBeGreaterThan(10);
+  // 옮겨 온 숫자는 처음부터 끝까지 그 값이고, 얼굴은 한 번 보인 뒤 다시 숨지 않는다
+  expect(new Set(frames.map((f) => f.text))).toEqual(new Set(["12"]));
+  const shown = frames.findIndex((f) => f.face > 0.99 && f.label > 0.99);
+  expect(shown).toBeGreaterThanOrEqual(0);
+  expect(
+    frames.slice(shown).filter((f) => f.face < 0.99 || f.label < 0.99),
+  ).toEqual([]);
+  // 숫자 장 요소의 등장 움직임은 한 번만 시작한다
+  expect(twice).toBe(0);
+});
