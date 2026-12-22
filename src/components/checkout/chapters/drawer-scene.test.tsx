@@ -17,11 +17,11 @@ const item = (name: string, month: number, images: string[], sub?: string) => ({
     images,
   },
 });
-const html = (items: ReturnType<typeof item>[]) => {
+const html = (items: ReturnType<typeof item>[], key = "restaurant") => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- 장이 읽는 칸만 채운 시험용 값
   const data = {
     person: { who: "나", overlap: [] },
-    shelves: [{ key: "restaurant", title: "맛집", by: "", items }],
+    shelves: [{ key, title: "맛집", by: "", items }],
     questions: [],
   } as unknown as CheckoutConnectionData;
   return renderToStaticMarkup(<DrawerScene data={data} phase="play" />);
@@ -55,5 +55,13 @@ describe("V159 서랍 칸 표시", () => {
       item("곡3", 3, []),
     ]);
     expect(out).toContain("가수");
+  });
+
+  it("V159 노래 선반은 앨범 표지가 잘리지 않게 1:1로, 다른 선반은 3:2로 보인다", () => {
+    const three = [1, 2, 3].map((n) => item(`곡${n}`, 3, ["https://x/a.jpg"]));
+    const music = html(three, "music");
+    expect(music).toContain("aspect-square");
+    expect(music).not.toContain("aspect-[3/2]");
+    expect(html(three)).toContain("aspect-[3/2]");
   });
 });

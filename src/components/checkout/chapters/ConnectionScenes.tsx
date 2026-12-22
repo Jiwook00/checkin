@@ -55,12 +55,12 @@ export function DrawerScene({ data }: Props) {
                   <img
                     src={entry.images[0]}
                     alt=""
-                    className="aspect-[3/2] w-full object-cover"
+                    className={`${key === "music" ? "aspect-square" : "aspect-[3/2]"} w-full object-cover`}
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex aspect-[3/2] items-center justify-center bg-(--mc) p-3 text-center font-black break-words text-(--on)"
+                    className={`${key === "music" ? "aspect-square" : "aspect-[3/2]"} flex items-center justify-center bg-(--mc) p-3 text-center font-black break-words text-(--on)`}
                     style={monthColor(entry.month || shelfAccentMonth(key))}
                   >
                     {name}
