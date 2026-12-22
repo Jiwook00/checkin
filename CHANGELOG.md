@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.14.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.13.0...checkin-v1.14.0) (2026-12-22)
+
+
+### Features
+
+* 2026 체크아웃 출시와 사진 순차 로딩 ([c9360a6](https://github.com/Jiwook00/checkin/commit/c9360a688c1ac15cf4de12f27ce3d8de17dffbef))
+* 2026 체크아웃 출시와 사진 순차 로딩 ([cf7d740](https://github.com/Jiwook00/checkin/commit/cf7d740014ed6e9467df8d57d1bffb74b0874c5f)), closes [#333](https://github.com/Jiwook00/checkin/issues/333)
+* 체크아웃 링크 미리보기 이미지를 모임 장의 기분 얼굴 격자로 바꾼다 (Refs [#333](https://github.com/Jiwook00/checkin/issues/333)) ([e019e9b](https://github.com/Jiwook00/checkin/commit/e019e9b17f90fe2479f8c98823dde5a37e08cd27))
+* 체크아웃 링크 미리보기를 모임 장의 기분 얼굴 격자로 바꾼다 ([bc47925](https://github.com/Jiwook00/checkin/commit/bc47925b364c3de3f94c58ac874e59bc40d4d6e0))
+
+
+### Bug Fixes
+
+* 모임 장 얼굴 격자에서 결산이 빼는 글을 뺀다 ([c24a7f4](https://github.com/Jiwook00/checkin/commit/c24a7f4fc31c64bf75b67f146a42aec404894f5f))
+* 모임 장 얼굴 격자에서 결산이 빼는 글을 뺀다 (Closes [#411](https://github.com/Jiwook00/checkin/issues/411)) ([7a98db0](https://github.com/Jiwook00/checkin/commit/7a98db07056817a17e260524e2f72b37365eb87a))
+
 ## [1.13.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.12.1...checkin-v1.13.0) (2026-12-22)
 
 
