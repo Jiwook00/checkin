@@ -31,7 +31,7 @@ import "./story.css";
 
 // 장 안의 조작(시간 칸 드래그, 버튼, 링크)에서 시작한 손짓·탭은 장 넘김으로 보지 않는다
 const IGNORE = "[data-gesture-ignore],button,a,input,textarea,select";
-const OVERLAP_SCROLL_IDLE_MS = 160;
+const TOUCH_TAP_PX = 10;
 
 const prefersReduced = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -82,7 +82,6 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     };
   });
   const stage = useRef<HTMLDivElement>(null);
-  const lastOverlapScroll = useRef<{ scene: EventTarget; at: number }>(null);
   // 글꼴이 준비된 장 번호. 움직이는 장은 글꼴이 받아진 뒤에 시작한다 (V150)
   const [readyAt, setReadyAt] = useState<number>();
   const waiting = state.phase === "play" && readyAt !== state.index;
@@ -193,14 +192,24 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
       dragged: false,
     };
   };
+  const trackTouch = (e: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (!overlap || e.pointerType !== "touch" || !g.tracking || g.dragged)
+      return;
+    const left = e.currentTarget.getBoundingClientRect().left;
+    g.dragged =
+      Math.hypot(e.clientX - left - g.startX, e.clientY - g.startY) >=
+      TOUCH_TAP_PX;
+  };
   const up = (e: PointerEvent<HTMLDivElement>) => {
+    trackTouch(e);
     const g = gesture.current;
     if (!g.tracking) return;
     const r = e.currentTarget.getBoundingClientRect();
     const dx = e.clientX - r.left - g.startX;
     const dy = e.clientY - g.startY;
     // 가장자리에서 시작하거나 세로로 그은 손짓도 뒤따르는 click을 탭으로 보지 않는다.
-    g.dragged = Math.max(Math.abs(dx), Math.abs(dy)) > SWIPE_PX;
+    g.dragged ||= Math.max(Math.abs(dx), Math.abs(dy)) > SWIPE_PX;
     const intent = swipeIntent({ startX: g.startX, dx, dy, width: r.width });
     if (!intent) return;
     dispatch({ type: intent === "next" ? "advance" : "prev" });
@@ -212,26 +221,7 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     }
     if (within(e.target, IGNORE)) return;
     const r = e.currentTarget.getBoundingClientRect();
-    const type = tapZone(e.clientX - r.left, r.width);
-    if (overlap) {
-      const scene = e.currentTarget.querySelector(
-        ".story-scene:not([aria-hidden])",
-      );
-      const scroll = lastOverlapScroll.current;
-      if (
-        scroll?.scene === scene &&
-        performance.now() - scroll.at < OVERLAP_SCROLL_IDLE_MS
-      )
-        return;
-      if (
-        type === "next" &&
-        state.phase === "done" &&
-        scene &&
-        scene.scrollHeight - scene.scrollTop - scene.clientHeight > 1
-      )
-        return;
-    }
-    dispatch({ type });
+    dispatch({ type: tapZone(e.clientX - r.left, r.width) });
   };
   // 키보드로 장을 여는 사람을 위한 같은 조작. 스테이지에 초점이 있을 때 Enter·Space는 다음 장이다
   const stageKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -286,16 +276,10 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
         aria-roledescription="장"
         aria-label={chapter.title}
         onPointerDown={down}
+        onPointerMove={trackTouch}
         onPointerUp={up}
         onPointerCancel={() => {
           if (overlap) gesture.current.dragged = true;
-        }}
-        onScrollCapture={(e) => {
-          if (overlap && !within(e.target, "[aria-hidden=true]"))
-            lastOverlapScroll.current = {
-              scene: e.target,
-              at: performance.now(),
-            };
         }}
         onClick={click}
         onKeyDown={stageKey}

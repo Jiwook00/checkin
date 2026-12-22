@@ -94,36 +94,62 @@ test("V124 V125 겹친 사람이 한 명이면 함께 답한 두 답을 잇는�
   await expect(overlap.getByText("동네를 한 바퀴 걸었어요.")).toBeVisible();
 });
 
-test("V157 장을 끝까지 스크롤한 뒤 별도 탭으로 다음 장을 연다", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "390px", "390px 세로 스크롤");
-  await page.goto(path + "many#c=8");
-  const overlap = page.getByRole("group", { name: "나와 겹친 사람" });
-  const scene = overlap.locator(".story-scene");
-  const bounds = (await scene.boundingBox())!;
-  const x = bounds.x + bounds.width - 24;
-  const y = bounds.y + 250;
-  await page.mouse.click(x, y);
-  await expect(overlap).toBeVisible();
-  await page.mouse.move(x, y);
-  await page.mouse.wheel(0, 2000);
-  await expect
-    .poll(() =>
-      scene.evaluate(
-        (element) =>
-          element.scrollTop > 0 &&
-          element.scrollHeight - element.scrollTop - element.clientHeight <= 1,
-      ),
-    )
-    .toBe(true);
-  await page.mouse.down();
-  await page.mouse.move(x, y - 90);
-  await page.mouse.up();
-  await expect(overlap).toBeVisible();
-  await page.waitForTimeout(180);
-  await page.mouse.click(x, y);
-  await expect(page.getByRole("group", { name: "한 장 요약" })).toBeVisible();
+test.describe("겹친 사람 장 터치", () => {
+  test.use({ hasTouch: true });
+  for (const [mode, chapter] of [
+    ["many", 8],
+    ["few", 7],
+  ] as const) {
+    test(`V157 ${mode}에서 세로 손짓은 장을 유지하고 오른쪽 한 번은 넘긴다`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== "390px", "390px 터치");
+      await page.goto(path + mode + "#c=" + chapter);
+      const overlap = page.getByRole("group", { name: "나와 겹친 사람" });
+      const scene = overlap.locator(".story-scene");
+      const { x: left, y: top, width } = (await scene.boundingBox())!;
+      const x = Math.round(left + width - 60);
+      const y = Math.round(top + 320);
+      const touch = await page.context().newCDPSession(page);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      });
+      for (const dy of [20, 40, 60, 80, 100]) {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x, y: y - dy }],
+        });
+      }
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await expect(overlap).toBeVisible();
+      if (mode === "many") {
+        await expect
+          .poll(() => scene.evaluate((element) => element.scrollTop))
+          .toBeGreaterThan(0);
+        await scene.evaluate((element) => {
+          element.scrollTop = (element.scrollHeight - element.clientHeight) / 2;
+        });
+        await expect
+          .poll(() =>
+            scene.evaluate(
+              (element) =>
+                element.scrollTop > 0 &&
+                element.scrollTop + element.clientHeight <
+                  element.scrollHeight - 1,
+            ),
+          )
+          .toBe(true);
+      }
+      await page.touchscreen.tap(x, y);
+      await expect(
+        page.getByRole("group", { name: "한 장 요약" }),
+      ).toBeVisible();
+    });
+  }
 });
 
 test("V156 V157 주제와 이름이 순서대로 나타나고 탭으로 끝 상태를 연다", async ({
