@@ -6,6 +6,7 @@ import {
   personalDrawers,
   personalQuestions,
 } from "./connection-data";
+import { shelfAccentMonth } from "../../../lib/checkout-peek";
 import "./overlap.css";
 
 type Props = SceneProps<CheckoutConnectionData>;
@@ -44,7 +45,7 @@ export function DrawerScene({ data }: Props) {
             </span>
           </h2>
           <ul className="grid grid-cols-2 gap-3">
-            {items.map(({ name, entry }, index) => (
+            {items.map(({ name, sub, entry }, index) => (
               <li
                 key={`${entry.retroId}-${index}`}
                 className="rv sx min-w-0 overflow-hidden rounded-paper-field border border-paper-line bg-paper-card"
@@ -54,24 +55,36 @@ export function DrawerScene({ data }: Props) {
                   <img
                     src={entry.images[0]}
                     alt=""
-                    className="aspect-[3/2] w-full object-cover"
+                    className={`${key === "music" ? "aspect-square" : "aspect-[3/2]"} w-full object-cover`}
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex aspect-[3/2] items-center justify-center bg-(--mc) p-3 text-center font-black break-words text-(--on)"
-                    style={monthColor(entry.month)}
+                    className={`${key === "music" ? "aspect-square" : "aspect-[3/2]"} flex items-center justify-center bg-(--mc) p-3 text-center font-black break-words text-(--on)`}
+                    style={monthColor(entry.month || shelfAccentMonth(key))}
                   >
                     {name}
                   </div>
                 )}
                 <div className="flex items-baseline justify-between gap-2 px-3 py-2 text-sm">
-                  <span className="truncate font-bold" title={name}>
-                    {name}
+                  <span className="min-w-0">
+                    <span className="block truncate font-bold" title={name}>
+                      {name}
+                    </span>
+                    {sub && (
+                      <span
+                        className="block truncate text-xs text-paper-soft"
+                        title={sub}
+                      >
+                        {sub}
+                      </span>
+                    )}
                   </span>
-                  <span className="shrink-0 text-xs text-paper-soft">
-                    {entry.month}월
-                  </span>
+                  {entry.month > 0 && (
+                    <span className="shrink-0 text-xs text-paper-soft">
+                      {entry.month}월
+                    </span>
+                  )}
                 </div>
               </li>
             ))}

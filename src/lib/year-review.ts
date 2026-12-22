@@ -56,7 +56,9 @@ export interface YearReviewShelf {
   key: "game" | "homecook" | "restaurant" | "music" | "made" | "bought";
   title: string;
   by: string;
-  items: { name: string; meta: string; entry: YearReviewEntry }[];
+  // sub: 이름 옆에 작게 붙는 부제(곡이면 가수). 없어도 된다
+  // entry: 글에서 뽑은 칸이 아니면 retroId는 ""이고 month는 0(달 모름)이다
+  items: { name: string; sub?: string; meta: string; entry: YearReviewEntry }[];
 }
 
 export interface YearReviewQuestion {
