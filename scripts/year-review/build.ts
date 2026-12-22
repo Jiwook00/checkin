@@ -286,13 +286,6 @@ if (args.includes("--cover")) {
     OUT,
     year,
     yearPosts,
-    (id) => {
-      const extracted = extracts.get(id);
-      return {
-        topics: extracted?.topics.map((topic) => topic.theme) ?? [],
-        shelves: extracted?.shelf.map((item) => item.name) ?? [],
-      };
-    },
     args.includes("--recheck-photos"),
   );
 }

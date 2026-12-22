@@ -1,7 +1,7 @@
 import { expect, test } from "./screen";
 
 for (const profile of ["many", "few", "no-photo"]) {
-  test(`V100–V102 표지·첫 문장·숫자 ${profile}`, async ({
+  test(`V100–V107 표지·첫 문장·숫자 ${profile}`, async ({
     page,
     checkScreen,
   }, info) => {
@@ -13,41 +13,36 @@ for (const profile of ["many", "few", "no-photo"]) {
       await expect(
         page.getByRole("heading", { name: "2026 체크아웃" }),
       ).toBeVisible();
-      // V104 달 조각은 쓴 달마다 한 번, V105 달 말고 그 사람 데이터 조각도 있다
-      const months = await page
-        .locator("[data-cover-piece='month']")
-        .allTextContents();
-      expect(new Set(months).size).toBe(months.length);
-      const kinds = new Set(
-        await page
-          .locator("[data-cover-piece]")
-          .evaluateAll((els) =>
-            els.map((el) => el.getAttribute("data-cover-piece")),
-          ),
+      // V104 사진 수로 틀이 정해진다 (many 4장 · few 1장 · no-photo 0장)
+      const photos = { many: 4, few: 1, "no-photo": 0 }[profile]!;
+      await expect(page.locator("[data-cover-tier]")).toHaveAttribute(
+        "data-cover-tier",
+        { many: "full", few: "one", "no-photo": "none" }[profile]!,
       );
-      for (const kind of profile === "many"
-        ? ["quote", "number", "word", "topic"]
-        : ["quote", "number", "word"])
-        expect(kinds).toContain(kind);
-      await expect(
-        page.locator("[data-cover-flank]:not([data-cover-piece='month'])"),
-      ).toHaveCount(0);
-      // V106 제목 칸에는 조각이 올라오지 않는다
+      await expect(page.locator("[data-cover-piece='photo']")).toHaveCount(
+        photos,
+      );
+      // V105 숫자는 환산 없이, V106 한 줄은 coverLine이 있으면 "올해"
+      await expect(page.locator("[data-cover-piece='line']")).toContainText(
+        profile === "many" ? "올해" : "6월",
+      );
+      // V100 조각은 제목 칸에 겹치지 않는다
       const title = await page
         .getByRole("heading", { name: "2026 체크아웃" })
         .boundingBox();
       for (const box of await page
-        .locator("[data-cover-piece]:not([data-cover-flank])")
+        .locator("[data-cover-piece]")
         .evaluateAll((els) =>
           els.map((el) => el.getBoundingClientRect().toJSON()),
         )) {
         expect(
-          box.bottom <= title!.y + 6 || // 기울기 몫
-            box.top >= title!.y + title!.height,
+          box.bottom <= title!.y || box.top >= title!.y + title!.height,
         ).toBe(true);
       }
-      await expect(page.locator("[data-cover-piece='photo']")).toHaveCount(
-        profile === "no-photo" ? 0 : 2,
+      // V107 바닥 띠는 11칸, 쓴 달만 얼굴
+      await expect(page.locator("[data-cover-strip] li")).toHaveCount(11);
+      await expect(page.locator("[data-cover-strip] li svg")).toHaveCount(
+        profile === "many" ? 10 : 2,
       );
       await checkScreen(`${width}-cover`);
 
