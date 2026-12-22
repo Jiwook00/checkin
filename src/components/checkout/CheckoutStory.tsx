@@ -320,13 +320,7 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
           phase={state.phase}
           waiting={waiting}
           arriving={morph}
-          className={
-            morph
-              ? "story-morph-in"
-              : state.dir === 0
-                ? ""
-                : `story-in-${dirName}`
-          }
+          className={morph ? "" : state.dir === 0 ? "" : `story-in-${dirName}`}
         />
       </div>
 
@@ -367,10 +361,13 @@ function Page<D>({
   waiting?: boolean;
   arriving?: boolean;
 }) {
+  // 잇기 전환으로 들어온 장인지는 장이 떠 있는 동안 바뀌지 않는다. 전환이 끝나(settle) arriving이 false가 돼도
+  // 그대로 두어야 숫자 장이 가로 전환이나 등장 움직임을 처음부터 다시 돌리지 않는다 (V154, 1.12.0 버그)
+  const [arrived] = useState(arriving);
   return (
     <section
       aria-hidden={hidden || undefined}
-      className={`story-scene ${phase} absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto bg-paper-bg px-5 py-4 ${def.id === "overlap" ? "overscroll-y-contain" : ""} ${className}`}
+      className={`story-scene ${phase} absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto bg-paper-bg px-5 py-4 ${def.id === "overlap" ? "overscroll-y-contain" : ""} ${arrived ? "story-morph-in" : className}`}
     >
       {!def.bare && (
         <p className="mb-4 text-[15px] font-bold text-paper-soft">
@@ -383,7 +380,7 @@ function Page<D>({
         data-waiting={waiting || undefined}
         className={waiting ? "contents invisible" : "contents"}
       >
-        <StoryArrival.Provider value={arriving}>
+        <StoryArrival.Provider value={arrived}>
           <def.Scene key={waiting ? "wait" : "go"} data={data} phase={phase} />
         </StoryArrival.Provider>
       </div>
