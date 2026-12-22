@@ -2,11 +2,11 @@
 
 단톡방(카카오톡)에 `https://monthly-checkin.vercel.app/checkout/2026`을 붙이면 미리보기 카드가 뜬다 (#316, 에픽 #307). 카드 정보는 **이 주소 하나에만** 있고, 다른 주소의 응답은 그대로다.
 
-| 항목   | 값                                       |
-| ------ | ---------------------------------------- |
-| 제목   | 2026년, 체크아웃할 시간                  |
-| 설명   | 8명 · 11번의 체크인 · 50편의 회고        |
-| 이미지 | `public/og/checkout-2026.png` (1200×630) |
+| 항목   | 값                                                                    |
+| ------ | --------------------------------------------------------------------- |
+| 제목   | 2026년, 체크아웃할 시간                                               |
+| 설명   | 8명 · 11번의 체크인 · 50편의 회고                                     |
+| 이미지 | `public/og/checkout-2026-v2.png` (1200×630, 모임 장의 기분 얼굴 격자) |
 
 ## 어떻게 동작하나
 
@@ -29,9 +29,12 @@ og 태그의 주소(`og:url`·`og:image`)는 운영 주소로 고정돼 있다(`
 
 ## 이미지·문구를 바꿀 때
 
-1. 문구·숫자는 `scripts/checkout-og.mjs`의 `CHECKOUT_OG`와 `scripts/og/checkout-2026.html`을 같이 고친다 (숫자는 결산 데이터의 `stats`와 맞춘다)
-2. `node scripts/og/render.mjs`로 `public/og/checkout-2026.png`를 다시 만든다 (Playwright Chromium, 글꼴을 받으므로 네트워크 필요)
-3. 한 번 공유한 링크는 카카오가 카드를 저장해 두므로 아래 "카카오 캐시 지우기"를 한다. **이미지 파일 이름을 바꾸고(`checkout-2026-v2.png`) `image` 주소도 바꾸면** 캐시를 지우지 않아도 새 이미지가 뜬다
+이미지는 체크아웃 "모임" 장의 모양이다. 위에 "11번 모임 · 50편 · 8명", 아래에 1~11월 열마다 그달 글의 기분 얼굴이 쌓인다. 공개 이미지라 이름·사진·글·"내 글" 표시는 없고, 같은 달 안 얼굴 순서는 섞는다(`scripts/og/faces.ts`). 카카오가 2:1로 자르면 위아래 15px씩 잘리고(1~11월 열은 그대로), 1:1로 자르면 가운데 6~7개 달만 남는다.
+
+1. 문구·숫자는 `scripts/checkout-og.mjs`의 `CHECKOUT_OG`와 `scripts/og/checkout-2026.html`의 숫자를 같이 고친다 (숫자는 결산 데이터의 `stats`와 맞춘다)
+2. 달별 기분 목록(`months.json`: 11칸, 칸마다 그달 글의 `avatar` 배열. 멤버 id·이름 없이 얼굴만)을 **저장소 밖 `local/`에** 만든다. 멤버 데이터라 커밋하지 않는다. 운영 DB 읽기(`checkin_retrospectives`의 `session`, `avatar`, `session like '2026-%'`)로 뽑는다
+3. `node scripts/og/render.mjs local/og/months.json`으로 `public/og/checkout-2026-v2.png`를 다시 만든다 (Playwright Chromium, 글꼴(Jua·Pretendard)을 받으므로 네트워크 필요. 얼굴은 앱의 `EmotionBlob`, 색은 `src/index.css` 토큰을 그대로 쓴다)
+4. 한 번 공유한 링크는 카카오가 카드를 저장해 두므로 아래 "카카오 캐시 지우기"를 한다. **이미지 파일 이름을 바꾸고(`-v3.png`) `image` 주소(`scripts/checkout-og.mjs`)와 `render.mjs`의 출력 이름도 바꾸면** 캐시를 지우지 않아도 새 이미지가 뜬다
 
 ## 카카오 캐시 지우기
 

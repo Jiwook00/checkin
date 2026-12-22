@@ -1,5 +1,11 @@
 // V58 체크아웃 링크 미리보기 (docs/acceptance.md, #316)
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -18,6 +24,18 @@ const html = `<!doctype html>
   </head>
   <body><div id="root"></div></body>
 </html>`;
+
+describe("미리보기 이미지", () => {
+  it("V58 이미지는 카카오 캐시를 피하려 바꾼 이름(-v2)이고 public에 있는 1200×630 PNG다", () => {
+    expect(CHECKOUT_OG.image).toBe(
+      "https://monthly-checkin.vercel.app/og/checkout-2026-v2.png",
+    );
+    const file = readFileSync(join("public", "og", "checkout-2026-v2.png"));
+    expect(file.subarray(1, 4).toString()).toBe("PNG");
+    expect(file.readUInt32BE(16)).toBe(1200);
+    expect(file.readUInt32BE(20)).toBe(630);
+  });
+});
 
 describe("미리보기 HTML", () => {
   it("V58 제목·설명·이미지(1200×630 절대 주소)·주소가 든 og 태그를 head에 넣는다", () => {
