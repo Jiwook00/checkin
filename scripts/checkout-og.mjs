@@ -10,10 +10,10 @@ export const SITE_URL = "https://monthly-checkin.vercel.app";
 
 export const CHECKOUT_OG = {
   title: "2026년, 체크아웃할 시간",
-  // 숫자를 바꾸면 이미지(public/og/checkout-2026.png)도 같이 다시 만든다 (docs/checkout-link-preview.md)
+  // 숫자를 바꾸면 이미지(public/og/checkout-2026-v2.png)도 같이 다시 만든다 (docs/checkout-link-preview.md)
   description: "8명 · 11번의 체크인 · 50편의 회고",
   path: "/checkout/2026",
-  image: `${SITE_URL}/og/checkout-2026.png`,
+  image: `${SITE_URL}/og/checkout-2026-v2.png`,
   width: 1200,
   height: 630,
 };

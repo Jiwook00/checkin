@@ -3,199 +3,101 @@
   <head>
     <meta charset="utf-8" />
     <title>2026 체크아웃 링크 미리보기 이미지 (1200×630)</title>
-    <!-- public/og/checkout-2026.png의 원본. 다시 만드는 법: docs/checkout-link-preview.md -->
+    <!-- public/og/checkout-2026-v2.png의 원본. 다시 만드는 법: docs/checkout-link-preview.md -->
+    <!-- 색 토큰은 render.mjs가 src/index.css에서 읽어 넣고, 얼굴 격자(#grid)도 render.mjs가 채운다 -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;family=Jua&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Jua&amp;display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
     <style>
-      body {
+      * {
+        box-sizing: border-box;
         margin: 0;
+        padding: 0;
+      }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--color-paper-bg);
+        color: var(--color-paper-ink);
+        font-family: "Pretendard Variable", system-ui, sans-serif;
+      }
+      .jua {
+        font-family: Jua, "Pretendard Variable", sans-serif;
+        font-weight: 400;
+      }
+      /* 카카오가 2:1로 자르면 위아래 15px씩 잘린다. 글자·얼굴은 그 안쪽에 둔다 */
+      .stats {
+        position: absolute;
+        top: 34px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: 48px;
+      }
+      .stats b {
+        font-size: 84px;
+        line-height: 1;
+      }
+      .stats span {
+        margin-left: 8px;
+        font-size: 30px;
+        color: var(--color-paper-soft);
+      }
+      #grid {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 138px;
+        height: 420px;
+        display: flex;
+        align-items: flex-end;
+      }
+      .col {
+        flex: 1;
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 4px;
+      }
+      .col svg {
+        display: block;
+        width: 66px;
+        height: 66px;
+      }
+      #months {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 566px;
+        display: flex;
+        font-size: 22px;
+        text-align: center;
+        color: var(--color-paper-soft);
+      }
+      #months span {
+        flex: 1;
       }
     </style>
   </head>
   <body>
-    <div
-      style="
-        width: 1200px;
-        height: 630px;
-        position: relative;
-        overflow: hidden;
-        background: #1b1714;
-        color: #f5f0e6;
-        font-family: &quot;Noto Sans KR&quot;, system-ui, sans-serif;
-      "
-    >
-      <div
-        aria-hidden="true"
-        style="
-          position: absolute;
-          left: 720px;
-          top: 315px;
-          width: 900px;
-          height: 900px;
-          margin: -450px 0 0 -450px;
-          border-radius: 50%;
-          background: radial-gradient(
-            closest-side,
-            rgba(245, 240, 230, 0.16),
-            rgba(245, 240, 230, 0)
-          );
-        "
-      ></div>
-      <div
-        style="
-          position: absolute;
-          left: 80px;
-          top: 0;
-          bottom: 0;
-          width: 540px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          gap: 22px;
-        "
-      >
-        <span
-          style="
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: 0.2em;
-            color: #c9bfae;
-          "
-          >CHECKIN · 2026</span
-        >
-        <span
-          style="
-            font-size: 64px;
-            font-weight: 900;
-            line-height: 1.15;
-            letter-spacing: -0.02em;
-          "
-          >2026년,<br />체크아웃할 시간</span
-        >
-        <span style="font-size: 24px; color: #c9bfae"
-          >8명 · 11번의 체크인 · 50편의 회고</span
-        >
-      </div>
-      <div
-        style="
-          position: absolute;
-          left: 680px;
-          top: 120px;
-          width: 300px;
-          display: flex;
-          gap: 10px;
-          transform: rotate(-6deg);
-        "
-      >
-        <div
-          style="
-            flex: none;
-            width: 92px;
-            height: 124px;
-            border-radius: 10px;
-            background: #2f4f7a;
-            color: #ffffff;
-            padding: 10px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-          "
-        >
-          <span style="font-size: 12px; font-weight: 700">2026</span
-          ><span
-            style="
-              font-family: Jua, sans-serif;
-              font-size: 40px;
-              line-height: 1;
-            "
-            >1</span
-          >
-        </div>
-        <div
-          style="
-            flex: none;
-            width: 92px;
-            height: 124px;
-            border-radius: 10px;
-            background: #e7b23a;
-            color: #241f1a;
-            padding: 10px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-          "
-        >
-          <span style="font-size: 12px; font-weight: 700">2026</span
-          ><span
-            style="
-              font-family: Jua, sans-serif;
-              font-size: 40px;
-              line-height: 1;
-            "
-            >7</span
-          >
-        </div>
-        <div
-          style="
-            flex: none;
-            width: 92px;
-            height: 124px;
-            border-radius: 10px;
-            background: #38566a;
-            color: #ffffff;
-            padding: 10px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-          "
-        >
-          <span style="font-size: 12px; font-weight: 700">2026</span
-          ><span
-            style="
-              font-family: Jua, sans-serif;
-              font-size: 40px;
-              line-height: 1;
-            "
-            >11</span
-          >
-        </div>
-      </div>
-      <div
-        style="
-          position: absolute;
-          left: 760px;
-          top: 250px;
-          width: 300px;
-          height: 300px;
-          border-radius: 50%;
-          border: 9px solid #c4414f;
-          color: #c4414f;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 4px;
-          box-sizing: border-box;
-          transform: rotate(-8deg);
-          background: rgba(27, 23, 20, 0.85);
-        "
-      >
-        <span style="font-size: 16px; font-weight: 900; letter-spacing: 0.2em"
-          >CHECKED OUT</span
-        >
-        <span
-          style="font-family: Jua, sans-serif; font-size: 100px; line-height: 1"
-          >2026</span
-        >
-        <span style="font-size: 14px; font-weight: 900; letter-spacing: 0.1em"
-          >8명 · 11번의 체크인</span
-        >
-      </div>
+    <div class="stats jua">
+      <p><b>11</b><span>번 모임</span></p>
+      <p><b>50</b><span>편</span></p>
+      <p><b>8</b><span>명</span></p>
+    </div>
+    <div id="grid"></div>
+    <div id="months">
+      <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+      ><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span
+      ><span>11</span>
     </div>
   </body>
 </html>
