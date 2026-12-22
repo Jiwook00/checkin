@@ -47,11 +47,16 @@ const many: CheckoutConnectionData = {
       { theme: "서로의 취향", people: people("라온", "가람", "다솜") },
       {
         theme: sharedTheme,
-        people: people("라온", "다솜", "나래", "가람"),
+        people: people("라온", "다솜", "나래", "가람", "소담"),
       },
-      { theme: "공간을 만드는 일", people: people("나래", "가람") },
+      {
+        theme: "공간을 만드는 일",
+        people: people("나래", "가람", "다솜", "소담", "온유"),
+      },
       { theme: "작은 여행의 기록", people: people("가람", "나래") },
       { theme: "사진 일기", people: people("다솜") },
+      { theme: "계절의 소리", people: people("온유", "나래", "라온") },
+      { theme: "오래된 물건", people: people("가람", "소담") },
     ],
   },
   shelves: [drawer],
@@ -83,7 +88,15 @@ const many: CheckoutConnectionData = {
 const few: CheckoutConnectionData = {
   person: {
     who,
-    overlap: [{ theme: sharedTheme, people: people("가람") }],
+    overlap: [
+      {
+        theme: "도시 산책",
+        people: people("나래", "가람", "소담", "온유", "라온"),
+      },
+      { theme: "저녁의 식탁", people: people("가람", "다솜", "온유", "소담") },
+      { theme: "낯선 동네", people: people("가람", "나래") },
+      { theme: "집에서 보내는 시간", people: people("다솜") },
+    ],
   },
   shelves: [{ ...drawer, items: drawer.items.slice(0, 2) }],
   questions: many.questions.slice(0, 2),
@@ -92,5 +105,9 @@ const few: CheckoutConnectionData = {
 export const connectionFixtures = {
   many,
   few,
+  single: {
+    ...few,
+    person: { who, overlap: [{ theme: sharedTheme, people: people("가람") }] },
+  },
   none: { person: { who, overlap: [] }, shelves: [], questions: [] },
 };

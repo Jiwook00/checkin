@@ -27,6 +27,7 @@ import "./story.css";
 
 // 장 안의 조작(시간 칸 드래그, 버튼, 링크)에서 시작한 손짓·탭은 장 넘김으로 보지 않는다
 const IGNORE = "[data-gesture-ignore],button,a,input,textarea,select";
+const OVERLAP_SCROLL_IDLE_MS = 160;
 
 const prefersReduced = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,6 +78,7 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     };
   });
   const stage = useRef<HTMLDivElement>(null);
+  const lastOverlapScroll = useRef<{ scene: EventTarget; at: number }>(null);
   // 글꼴이 준비된 장 번호. 움직이는 장은 글꼴이 받아진 뒤에 시작한다 (V150)
   const [readyAt, setReadyAt] = useState<number>();
   const waiting = state.phase === "play" && readyAt !== state.index;
@@ -87,6 +89,7 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     dragged: false,
   });
   const chapter = chapters[state.index] ?? chapters[0]!;
+  const overlap = chapter.id === "overlap";
   const summaryAt = skipIndex(chapters);
   const onSummary = chapter.id === SUMMARY_ID;
   const membersAt = chapters.findIndex((c) => c.id === MEMBERS_ID);
@@ -179,7 +182,26 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     }
     if (within(e.target, IGNORE)) return;
     const r = e.currentTarget.getBoundingClientRect();
-    dispatch({ type: tapZone(e.clientX - r.left, r.width) });
+    const type = tapZone(e.clientX - r.left, r.width);
+    if (overlap) {
+      const scene = e.currentTarget.querySelector(
+        ".story-scene:not([aria-hidden])",
+      );
+      const scroll = lastOverlapScroll.current;
+      if (
+        scroll?.scene === scene &&
+        performance.now() - scroll.at < OVERLAP_SCROLL_IDLE_MS
+      )
+        return;
+      if (
+        type === "next" &&
+        state.phase === "done" &&
+        scene &&
+        scene.scrollHeight - scene.scrollTop - scene.clientHeight > 1
+      )
+        return;
+    }
+    dispatch({ type });
   };
   // 키보드로 장을 여는 사람을 위한 같은 조작. 스테이지에 초점이 있을 때 Enter·Space는 다음 장이다
   const stageKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -236,6 +258,16 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
         aria-label={chapter.title}
         onPointerDown={down}
         onPointerUp={up}
+        onPointerCancel={() => {
+          if (overlap) gesture.current.dragged = true;
+        }}
+        onScrollCapture={(e) => {
+          if (overlap && !within(e.target, "[aria-hidden=true]"))
+            lastOverlapScroll.current = {
+              scene: e.target,
+              at: performance.now(),
+            };
+        }}
         onClick={click}
         onKeyDown={stageKey}
         className="relative min-h-0 flex-1 touch-pan-y overflow-hidden outline-none select-none"
@@ -300,7 +332,7 @@ function Page<D>({
   return (
     <section
       aria-hidden={hidden || undefined}
-      className={`story-scene ${phase} absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto bg-paper-bg px-5 py-4 ${className}`}
+      className={`story-scene ${phase} absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto bg-paper-bg px-5 py-4 ${def.id === "overlap" ? "overscroll-y-contain" : ""} ${className}`}
     >
       {!def.bare && (
         <p className="mb-4 text-[15px] font-bold text-paper-soft">
