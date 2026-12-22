@@ -1,4 +1,9 @@
-import type { YearReviewData, YearReviewPerson } from "../../lib/year-review";
+import {
+  EXCLUDED_POSTS,
+  isNoticePost,
+  type YearReviewData,
+  type YearReviewPerson,
+} from "../../lib/year-review";
 import type { Retrospective, VotePoll } from "../../types";
 import type { ChapterDef } from "../../lib/checkout-story";
 import type { EndData, GroupData } from "../../lib/checkout-end";
@@ -34,7 +39,13 @@ export function checkoutGroup(
   const months = Array.from({ length: 11 }, (_, i) => {
     const session = `${person.year}-${String(i + 1).padStart(2, "0")}`;
     return articles
-      .filter((article) => article.session === session)
+      .filter(
+        (article) =>
+          article.session === session &&
+          // 결산 통계가 빼는 글은 얼굴로도 그리지 않는다 (#411)
+          !isNoticePost(article.title) &&
+          !EXCLUDED_POSTS.some(({ id }) => id === article.id),
+      )
       .map(({ member_id, avatar }) => ({ memberId: member_id, avatar }));
   });
   const posts = months.flat();
