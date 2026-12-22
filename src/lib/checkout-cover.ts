@@ -51,15 +51,19 @@ export interface CoverPick {
 const MAX_PHOTOS = 4;
 const fmt = new Intl.NumberFormat("ko-KR");
 
+export function checkoutCoverPhotos(cover: YearReviewPerson["cover"]) {
+  return (cover ?? [])
+    .flatMap((piece) => (piece.kind === "photo" ? [piece] : []))
+    .slice(0, MAX_PHOTOS);
+}
+
 export function pickCover(
   person: Pick<
     YearReviewPerson,
     "cover" | "coverLine" | "numbers" | "themes" | "lines"
   >,
 ): CoverPick {
-  const picked = (person.cover ?? [])
-    .flatMap((piece) => (piece.kind === "photo" ? [piece] : []))
-    .slice(0, MAX_PHOTOS);
+  const picked = checkoutCoverPhotos(person.cover);
   const photos = picked.map(({ src }) => src);
   const positions = picked.map(({ focus }) =>
     focus ? `${focus.x}% ${focus.y}%` : "50% 50%",

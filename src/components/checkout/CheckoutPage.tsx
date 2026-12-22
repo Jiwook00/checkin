@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { pickChapters } from "../../lib/checkout-story";
 import { supabase } from "../../lib/supabase";
 import {
+  fetchOtherYearReviewCovers,
   fetchYearReview,
   fetchYearReviewPerson,
   fetchYearReviewRows,
@@ -14,6 +15,7 @@ import {
   otherTitle,
 } from "../../lib/checkout-members";
 import type { YearReviewData, YearReviewPerson } from "../../lib/year-review";
+import { startCheckoutPhotos } from "./checkout-photos";
 import { useCheckoutVote } from "./useCheckoutVote";
 import EmptyState from "../paper/EmptyState";
 import CheckoutStory from "./CheckoutStory";
@@ -59,18 +61,29 @@ export default function CheckoutPage({
           if (!signal.aborted) setReview(null);
           return;
         }
+        if (signal.aborted) return;
+        const warmPhotos = startCheckoutPhotos(person, photoUrl, signal);
         const [shared, rows] = await Promise.all([
           fetchYearReview(YEAR, signal),
           fetchYearReviewRows(YEAR, signal),
         ]);
-        if (!signal.aborted) setReview({ person, shared, rows });
+        if (signal.aborted) return;
+        setReview({ person, shared, rows });
+        void warmPhotos(
+          shared?.shelves ?? [],
+          owner && rows.some((row) => row.memberId !== viewerId)
+            ? () => fetchOtherYearReviewCovers(YEAR, viewerId, signal)
+            : undefined,
+        ).catch(() => {
+          // 미리 받기에 실패해도 장을 열면 브라우저가 사진을 요청한다.
+        });
       } catch {
         if (!signal.aborted) setReview("error");
       }
     }
     void load();
     return () => request.abort();
-  }, [memberId]);
+  }, [memberId, owner, viewerId]);
 
   // 남의 주소인데 그 사람 체크아웃이 없으면 내 것으로 바꿔 연다
   if (!owner && review === null) return <Navigate to={CHECKOUT_PATH} replace />;

@@ -2,9 +2,9 @@
 import { IS_DEMO } from "./demo/mode";
 import { getRecordToday } from "./record";
 
-// 앱 안의 체크아웃 진입점(카드) 전체 스위치. 출시할 때 true로 켠다.
+// 앱 안의 체크아웃 진입점(카드) 전체 스위치. 출시 상태에서 켜져 있다.
 // /checkout/2026 경로는 이 값과 상관없이 URL로 열린다.
-export const CHECKOUT_ENTRY_ENABLED = false;
+export const CHECKOUT_ENTRY_ENABLED = true;
 
 // 서울 날짜 기준, 양 끝 포함
 export const CHECKOUT_BANNER_FROM = "2026-12-12";

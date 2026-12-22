@@ -27,9 +27,10 @@ describe("카드 기간", () => {
 describe("진입점 스위치", () => {
   const inPeriod = new Date("2026-12-20T12:00:00+09:00");
 
-  it("V61 지금은 꺼져 있어 기간 안이어도 카드가 보이지 않는다", () => {
-    expect(CHECKOUT_ENTRY_ENABLED).toBe(false);
-    expect(isCheckoutBannerVisible(inPeriod)).toBe(false);
+  it("V61 출시 스위치는 켜져 있어 기간 안에 카드가 보인다", () => {
+    expect(CHECKOUT_ENTRY_ENABLED).toBe(true);
+    expect(isCheckoutBannerVisible(inPeriod)).toBe(true);
+    expect(isCheckoutBannerVisible(inPeriod, false)).toBe(false);
   });
 
   it("V61 켜면 기간 안에서만 보인다", () => {

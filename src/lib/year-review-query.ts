@@ -66,3 +66,25 @@ export async function fetchYearReviewRows(
     record: record ?? [],
   }));
 }
+
+/** 다른 멤버의 사진을 미리 받을 때 표지 경로와 서랍을 찾을 이름만 읽는다. */
+export async function fetchOtherYearReviewCovers(
+  year: number,
+  viewerId: string,
+  signal: AbortSignal,
+) {
+  if (IS_DEMO) return [];
+  const { data, error } = await supabase
+    .from("checkin_year_review_people")
+    .select("who:data->>who,cover:data->cover")
+    .eq("year", year)
+    .neq("member_id", viewerId)
+    .order("member_id")
+    .abortSignal(signal)
+    .overrideTypes<
+      Pick<YearReviewPerson, "who" | "cover">[],
+      { merge: false }
+    >();
+  if (error) throw error;
+  return data;
+}

@@ -43,6 +43,7 @@ function CoverCell({
     return (
       <img
         src={photoUrl(cell.src)}
+        fetchPriority="high"
         alt=""
         className="size-full rounded object-cover"
         style={{ objectPosition: cell.position }}
