@@ -42,28 +42,12 @@ export function personalQuestions({
   });
 }
 
-export function overlapBranches(overlap: YearReviewPerson["overlap"]) {
-  const counts = new Map<string, number>();
-  for (const { people } of overlap) {
-    for (const { memberId } of people) {
-      counts.set(memberId, (counts.get(memberId) ?? 0) + 1);
-    }
-  }
-  const shown = new Set<string>();
-  return [...overlap]
-    .filter(({ people }) => people.length)
-    .sort((a, b) => b.people.length - a.people.length)
-    .slice(0, 4)
-    .map(({ theme, people }) => {
-      const visible = [...people]
-        .sort(
-          (a, b) =>
-            Number(shown.has(a.memberId)) - Number(shown.has(b.memberId)) ||
-            (counts.get(b.memberId) ?? 0) - (counts.get(a.memberId) ?? 0) ||
-            a.who.localeCompare(b.who, "ko"),
-        )
-        .slice(0, people.length > 3 ? 2 : 3);
-      for (const { memberId } of visible) shown.add(memberId);
-      return { theme, people: visible, hidden: people.length - visible.length };
-    });
+export function overlapTopics(overlap: YearReviewPerson["overlap"]) {
+  return overlap
+    .filter(({ people }) => people.length > 0)
+    .map(({ theme, people }) => ({
+      theme,
+      people: [...people].sort((a, b) => a.who.localeCompare(b.who, "ko")),
+    }))
+    .sort((a, b) => a.theme.localeCompare(b.theme, "ko"));
 }

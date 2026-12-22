@@ -2,18 +2,14 @@ import type { CssVars } from "../../record/cssVars";
 import type { SceneProps } from "../../../lib/checkout-story";
 import {
   type CheckoutConnectionData,
-  overlapBranches,
+  overlapTopics,
   personalDrawers,
   personalQuestions,
 } from "./connection-data";
+import "./overlap.css";
 
 type Props = SceneProps<CheckoutConnectionData>;
 type Question = ReturnType<typeof personalQuestions>[number];
-type Branch = ReturnType<typeof overlapBranches>[number];
-
-const delay = (index: number): CssVars => ({
-  "--d": `${Math.min(index, 6) * 75}ms`,
-});
 const at = (ms: number, from?: string, rot?: string): CssVars => ({
   "--d": `${ms}ms`,
   ...(from ? { "--from": from } : {}),
@@ -154,8 +150,8 @@ export function QuestionsScene({ data }: Props) {
   );
 }
 
-const ShareNote = () => (
-  <p className="rv mt-auto pt-5 text-xs text-paper-soft">
+const ShareNote = ({ start }: { start: number }) => (
+  <p className="rv mt-auto pt-5 text-xs text-paper-soft" style={at(start)}>
     다른 사람 이름이 나오는 장이라 공유 이미지에는 넣지 않아요.
   </p>
 );
@@ -218,62 +214,14 @@ export function AnswersScene({ data }: Props) {
   );
 }
 
-function BranchRow({
-  branches,
-  above,
-}: {
-  branches: Branch[];
-  above?: boolean;
-}) {
-  if (!branches.length) return null;
-  const two = branches.length === 2;
-  return (
-    <div
-      className={`rv relative grid gap-3 ${two ? "grid-cols-2" : "grid-cols-1"}`}
-    >
-      {two && (
-        <div
-          aria-hidden="true"
-          className={`absolute inset-x-[calc(25%_-_3px)] border-t border-paper-line ${above ? "bottom-0" : "top-0"}`}
-        />
-      )}
-      {branches.map(({ theme, people, hidden }) => (
-        <section
-          key={theme}
-          className={`flex min-w-0 items-center ${above ? "flex-col-reverse" : "flex-col"}`}
-        >
-          <span aria-hidden="true" className="h-4 border-l border-paper-line" />
-          <h2 className="max-w-full rounded-paper-field border border-paper-ink bg-paper-card px-2 py-1 text-center text-sm font-black break-words">
-            {theme}
-          </h2>
-          <span aria-hidden="true" className="h-3 border-l border-paper-line" />
-          <ul className="flex flex-wrap justify-center gap-1">
-            {people.map(({ memberId, who }) => (
-              <li
-                key={memberId}
-                className="max-w-full rounded-paper-pill bg-paper-card px-2 py-1 text-xs font-bold break-words"
-              >
-                {who}
-              </li>
-            ))}
-            {hidden > 0 && (
-              <li className="px-2 py-1 text-xs text-paper-soft">
-                외 {hidden}명
-              </li>
-            )}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
-
 export function OverlapScene({ data }: Props) {
-  const branches = overlapBranches(data.person.overlap);
-  const split = Math.ceil(branches.length / 2);
-  const [first] = branches;
+  const topics = overlapTopics(data.person.overlap);
+  // 시안의 박자를 유지하되, 주제가 많아도 마지막까지 차례로 나타난다.
+  const step = Math.min(147, 1050 / topics.length);
+  const end = 130 + topics.length * step + 140;
+  const [first] = topics;
   const other =
-    branches.length === 1 && first?.people.length === 1
+    topics.length === 1 && first?.people.length === 1
       ? first.people[0]
       : undefined;
   const shared = other
@@ -286,25 +234,66 @@ export function OverlapScene({ data }: Props) {
     : undefined;
   return (
     <>
-      <div className="my-auto py-8">
-        <BranchRow branches={branches.slice(0, split)} above />
-        <div className="rv flex flex-col items-center" style={delay(1)}>
-          <span aria-hidden="true" className="h-5 border-l border-paper-line" />
-          <p className="max-w-full rounded-paper-pill bg-paper-ink px-5 py-2 text-base font-black break-words text-paper-card">
+      <div>
+        <div
+          className="rv border-b border-paper-line pb-4"
+          style={at(0, "7px")}
+        >
+          <p className="text-[33px] leading-tight font-extrabold break-words tracking-tight">
             {data.person.who}
           </p>
-          {branches.length > split && (
-            <span
-              aria-hidden="true"
-              className="h-5 border-l border-paper-line"
-            />
-          )}
+          <p className="mt-1 text-[15px] text-paper-soft">
+            {
+              new Set(
+                topics.flatMap(({ people }) =>
+                  people.map(({ memberId }) => memberId),
+                ),
+              ).size
+            }
+            명과 겹친 {topics.length}개 주제
+          </p>
         </div>
-        <BranchRow branches={branches.slice(split)} />
+        <div className="ml-2.5">
+          {topics.map(({ theme, people }, index) => {
+            const start = 130 + index * step;
+            const nameStep = Math.min(28, 140 / people.length);
+            return (
+              <section key={theme} className="relative pl-5 pt-5 pb-3.5">
+                <span
+                  aria-hidden="true"
+                  className="overlap-stem absolute inset-y-0 left-0 w-px origin-top bg-paper-line"
+                  style={at(start)}
+                />
+                <span
+                  aria-hidden="true"
+                  className="overlap-tick absolute top-[33px] left-0 h-px w-3 origin-left bg-paper-soft"
+                  style={at(start + 65)}
+                />
+                <h2
+                  className="rv text-2xl leading-tight font-bold break-words tracking-tight"
+                  style={at(start + 65, "7px")}
+                >
+                  {theme}
+                </h2>
+                <ul className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-base leading-snug font-medium break-words">
+                  {people.map(({ memberId, who }, slot) => (
+                    <li
+                      key={memberId}
+                      className="rv max-w-full"
+                      style={at(start + 170 + slot * nameStep, "7px")}
+                    >
+                      {who}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
         {shared?.answer && (
           <section
             className="rv mt-6 rounded-paper-card border border-paper-line bg-paper-card p-4"
-            style={delay(3)}
+            style={at(end)}
           >
             <QuestionTitle month={shared.month} question={shared.question} />
             <dl className="mt-3 space-y-2 text-sm">
@@ -323,7 +312,7 @@ export function OverlapScene({ data }: Props) {
           </section>
         )}
       </div>
-      <ShareNote />
+      <ShareNote start={end} />
     </>
   );
 }

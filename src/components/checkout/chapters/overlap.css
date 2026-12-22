@@ -1,0 +1,20 @@
+.story-scene.play .overlap-stem {
+  animation: overlap-grow-down 320ms ease-out var(--d) backwards;
+}
+
+.story-scene.play .overlap-tick {
+  animation: story-grow 150ms ease-out var(--d) backwards;
+}
+
+@keyframes overlap-grow-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-scene.play .overlap-stem,
+  .story-scene.play .overlap-tick {
+    animation: none;
+  }
+}
