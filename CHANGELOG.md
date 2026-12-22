@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.13.0](https://github.com/Jiwook00/checkin/compare/checkin-v1.12.1...checkin-v1.13.0) (2026-12-22)
+
+
+### Features
+
+* 서랍 칸 바꾸기 도구와 달 모르는 칸 표시 ([6559fdb](https://github.com/Jiwook00/checkin/commit/6559fdbfcce7eea462d29e5ba39cbc9187e6c109))
+* 서랍 칸 바꾸기 도구와 달 모르는 칸 표시 ([eb5112a](https://github.com/Jiwook00/checkin/commit/eb5112ac4b6e586c390624d5626c737a685217c4)), closes [#307](https://github.com/Jiwook00/checkin/issues/307) [#405](https://github.com/Jiwook00/checkin/issues/405)
+
+
+### Bug Fixes
+
+* 노래 선반 사진 칸을 1:1로 보여 앨범 표지가 잘리지 않게 ([d1b8807](https://github.com/Jiwook00/checkin/commit/d1b8807743d38bd83f63c6c31ca8b5f64ad5a445)), closes [#307](https://github.com/Jiwook00/checkin/issues/307)
+
 ## [1.12.1](https://github.com/Jiwook00/checkin/compare/checkin-v1.12.0...checkin-v1.12.1) (2026-12-22)
 
 
