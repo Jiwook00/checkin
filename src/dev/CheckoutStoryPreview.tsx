@@ -90,7 +90,7 @@ function FullPreview({
 function ShellPreview({ mode }: { mode: string | null }) {
   const [withWords, setWithWords] = useState(true);
   const fixture =
-    mode === "many" || mode === "few"
+    mode === "many" || mode === "few" || mode === "single"
       ? connectionFixtures[mode]
       : connectionFixtures.none;
   const data = { withWords, ...fixture };
