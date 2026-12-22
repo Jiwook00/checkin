@@ -36,7 +36,7 @@ export default function SummaryChapter({ data }: SceneProps<EndData>) {
   let i = 0;
   const row = (label: string, children: ReactNode) => {
     const [sx, sy, sr] = SCATTER[i % SCATTER.length] ?? ["0px", "0px", "0deg"];
-    const d = 250 + i++ * 120;
+    const d = 300 + i++ * 120;
     return (
       <div
         key={label}
@@ -149,7 +149,7 @@ export default function SummaryChapter({ data }: SceneProps<EndData>) {
       {owner && (
         <div
           className="rv mt-4 flex gap-2"
-          style={{ "--d": `${250 + i * 120 + 300}ms` } as CssVars}
+          style={{ "--d": `${300 + i * 120 + 400}ms` } as CssVars}
         >
           <button
             type="button"

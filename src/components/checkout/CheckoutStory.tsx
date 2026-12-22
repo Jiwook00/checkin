@@ -21,6 +21,7 @@ import {
   tapZone,
   type ChapterDef,
 } from "../../lib/checkout-story";
+import { fontsFor } from "../../lib/checkout-fonts";
 import EmptyState from "../paper/EmptyState";
 import "./story.css";
 
@@ -76,6 +77,9 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
     };
   });
   const stage = useRef<HTMLDivElement>(null);
+  // 글꼴이 준비된 장 번호. 움직이는 장은 글꼴이 받아진 뒤에 시작한다 (V150)
+  const [readyAt, setReadyAt] = useState<number>();
+  const waiting = state.phase === "play" && readyAt !== state.index;
   const gesture = useRef({
     startX: 0,
     startY: 0,
@@ -101,10 +105,35 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
   }, [onSummary, remember]);
 
   useEffect(() => {
-    if (state.phase !== "play") return;
-    const t = setTimeout(() => dispatch({ type: "finish" }), chapter.duration);
+    if (!waiting) return;
+    let live = true;
+    const text = stage.current?.textContent ?? "";
+    void fontsFor(text).then(() => {
+      if (live) setReadyAt(state.index);
+    });
+    return () => {
+      live = false;
+    };
+  }, [waiting, state.index]);
+
+  // 끝나는 시각은 장이 정한 값과 장 안 움직임이 실제로 끝나는 시각 중 늦은 쪽이다. 남은 요소가 한꺼번에 뜨지 않게 (V149)
+  useEffect(() => {
+    if (state.phase !== "play" || waiting) return;
+    const rest = Math.max(
+      0,
+      ...(stage.current?.getAnimations?.({ subtree: true }) ?? []).map((a) => {
+        const end = a.effect?.getComputedTiming().endTime;
+        return typeof end === "number" && Number.isFinite(end)
+          ? end - Number(a.currentTime ?? 0)
+          : 0;
+      }),
+    );
+    const t = setTimeout(
+      () => dispatch({ type: "finish" }),
+      Math.max(chapter.duration, rest + 60),
+    );
     return () => clearTimeout(t);
-  }, [state.index, state.phase, chapter.duration]);
+  }, [state.index, state.phase, waiting, chapter.duration]);
 
   useEffect(() => {
     if (state.from === null) return;
@@ -228,6 +257,7 @@ function Story<D>({ chapters, data, remember = true, footer }: StoryProps<D>) {
           data={data}
           index={state.index}
           phase={state.phase}
+          waiting={waiting}
           className={state.dir === 0 ? "" : `story-in-${dirName}`}
         />
       </div>
@@ -257,6 +287,7 @@ function Page<D>({
   phase,
   className,
   hidden,
+  waiting,
 }: {
   def: ChapterDef<D>;
   data: D;
@@ -264,6 +295,7 @@ function Page<D>({
   phase: "play" | "done";
   className: string;
   hidden?: boolean;
+  waiting?: boolean;
 }) {
   return (
     <section
@@ -271,12 +303,18 @@ function Page<D>({
       className={`story-scene ${phase} absolute inset-0 flex flex-col overflow-x-hidden overflow-y-auto bg-paper-bg px-5 py-4 ${className}`}
     >
       {!def.bare && (
-        <p className="rv mb-4 text-[15px] font-bold text-paper-soft">
+        <p className="mb-4 text-[15px] font-bold text-paper-soft">
           <span className="mr-2 text-paper-ink">{pad(index + 1)}</span>
           {def.title}
         </p>
       )}
-      <def.Scene data={data} phase={phase} />
+      {/* 글꼴을 기다리는 동안은 숨기고, 준비되면 장을 새로 그려 움직임이 그때부터 시작한다 */}
+      <div
+        data-waiting={waiting || undefined}
+        className={waiting ? "contents invisible" : "contents"}
+      >
+        <def.Scene key={waiting ? "wait" : "go"} data={data} phase={phase} />
+      </div>
     </section>
   );
 }

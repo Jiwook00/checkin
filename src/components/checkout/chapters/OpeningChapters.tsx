@@ -256,19 +256,27 @@ export function First({
   },
 }: SceneProps<CheckoutData>) {
   if (!first) return null;
+  const words = first.text.split(/(\s+)/);
+  const count = words.filter((word) => !/^\s+$/.test(word)).length;
+  // 시안: 낱말마다 70ms, 200ms 뒤 시작. 긴 문장은 1.5초 안에 끝나게 간격만 줄인다
+  const step = Math.min(70, 1500 / Math.max(1, count));
+  const end = 200 + count * step + 200;
+  let n = 0;
   return (
-    <figure className="my-auto space-y-5 pb-10">
-      <p className="rv text-sm font-bold text-paper-soft">올해 첫 글의 첫 줄</p>
-      <blockquote className="text-[clamp(27px,8vw,40px)] leading-snug font-black break-words break-keep">
+    <figure className="my-auto flex flex-col pb-10">
+      <p className="rv text-[14.5px] font-bold text-paper-soft">
+        올해 첫 글의 첫 줄
+      </p>
+      <blockquote className="mt-[26px] text-[25px] leading-[1.55] font-semibold tracking-[-0.3px] break-keep [overflow-wrap:anywhere]">
         “
-        {first.text.split(/(\s+)/).map((word, i) =>
+        {words.map((word, i) =>
           /^\s+$/.test(word) ? (
             word
           ) : (
             <span
               key={i}
-              className="rv"
-              style={delay(80 + Math.min(i * 22, 680))}
+              className="rv inline-block"
+              style={delay(200 + n++ * step)}
             >
               {word}
             </span>
@@ -276,15 +284,18 @@ export function First({
         )}
         ”
       </blockquote>
-      <figcaption
-        className="rv border-t border-paper-line pt-3 text-sm font-bold text-paper-soft"
-        style={delay(720)}
-      >
-        <span
-          className="mr-2 inline-block size-2 rounded-full bg-(--month)"
-          style={monthColor(first.month)}
-        />
-        {first.month}월 · 「{first.title}」
+      <figcaption className="mt-10">
+        <div className="grow mb-3 h-px w-14 bg-paper-ink" style={delay(end)} />
+        <p
+          className="rv text-sm font-bold text-paper-soft"
+          style={delay(end + 250)}
+        >
+          <span
+            className="mr-2 inline-block size-2 rounded-full bg-(--month)"
+            style={monthColor(first.month)}
+          />
+          {first.month}월 · 「{first.title}」
+        </p>
       </figcaption>
     </figure>
   );
@@ -294,22 +305,24 @@ function Count({
   value,
   phase,
   unit,
+  after,
 }: {
   value: number;
   phase: Phase;
   unit: string;
+  after: number;
 }) {
   const [current, setCurrent] = useState(0);
   useEffect(() => {
     if (phase === "done") return;
     const start = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
-      const ratio = Math.min(1, (now - start) / 640);
+      const ratio = Math.min(1, Math.max(0, (now - start - after) / 900));
       setCurrent(Math.round(value * (1 - (1 - ratio) ** 3)));
       if (ratio < 1) frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [phase, value]);
+  }, [phase, value, after]);
   return (
     <span className="whitespace-nowrap">
       <span className="sr-only">
@@ -349,9 +362,9 @@ export function Numbers({
           <p
             key={unit}
             className="rv flex flex-wrap items-baseline gap-x-2 py-3"
-            style={delay(i * 90)}
+            style={delay(i * 140)}
           >
-            <Count {...{ value, phase, unit }} />
+            <Count {...{ value, phase, unit }} after={80 + i * 140} />
             <span className="text-sm text-paper-soft">{label}</span>
           </p>
         ))}
@@ -369,8 +382,8 @@ export function Numbers({
             <li
               key={month}
               aria-label={`${month}월 · ${face ? (avatar ? "이달의 얼굴" : "기본 얼굴") : "글 없음"}`}
-              className="rv min-w-0 text-[11px] font-bold text-paper-soft"
-              style={delay(430 + month * 55)}
+              className="rv pop min-w-0 text-[11px] font-bold text-paper-soft"
+              style={delay(900 + (month - 1) * 70)}
             >
               <span className="flex h-8 items-center justify-center">
                 {face ? (
@@ -385,7 +398,7 @@ export function Numbers({
         })}
       </ol>
       {missing.length > 0 && missing.length <= 2 && (
-        <p className="rv text-sm font-bold text-paper-soft" style={delay(920)}>
+        <p className="rv text-sm font-bold text-paper-soft" style={delay(1870)}>
           {missing.map((month) => `${month}월`).join("·")}{" "}
           {missing.length === 1 ? "한 번 빠졌어요" : "두 번 빠졌어요"}
         </p>
@@ -393,7 +406,7 @@ export function Numbers({
       {(firsts || comments) && (
         <section
           className="rv border-t border-paper-line pt-3"
-          style={delay(960)}
+          style={delay(2170)}
         >
           <h2 className="text-sm font-bold text-paper-soft">두드러진 숫자</h2>
           <dl className="mt-2 flex gap-6">

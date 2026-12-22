@@ -40,8 +40,10 @@ function Card({
   );
 }
 
-const LINE_AT = 450;
-const LINE_MS = 900;
+// 시안: 선은 500ms에 시작해 1.5초 동안 내려오고, 사이 달은 선이 지나는 자리에서 켜지고, 끝 카드는 선이 닿기 100ms 전에 놓인다
+const LINE_AT = 500;
+const LINE_MS = 1500;
+const STORY_MS = 2600;
 
 function StoryBlock({
   story,
@@ -89,7 +91,9 @@ function StoryBlock({
             key={s.month}
             className="rv mt-1 text-sm text-paper-soft"
             style={
-              { "--d": `${offset + LINE_AT + 350 + i * 150}ms` } as CssVars
+              {
+                "--d": `${offset + LINE_AT + (LINE_MS * (i + 1)) / (bridge.between.length + 1)}ms`,
+              } as CssVars
             }
           >
             <span className="mr-2 font-bold text-paper-ink">
@@ -118,7 +122,7 @@ export default function StoriesScene({ data }: SceneProps<PersonData>) {
           key={s.title}
           story={s}
           big={stories.length === 1}
-          offset={i * 1600}
+          offset={i * STORY_MS}
         />
       ))}
     </div>
